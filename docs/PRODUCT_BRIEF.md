@@ -1,0 +1,239 @@
+# Briefing do produto — Gerenciador de Projetos e Tarefas
+
+**Status:** discovery / definição do MVP  
+**Última consolidação:** 2026-12-16  
+**Referência principal:** ClickUp  
+**Referência complementar:** Notion, exclusivamente para documentação contextual mínima.
+
+## 1. Visão do produto
+
+Construir uma plataforma web responsiva para centralizar projetos, tarefas e demandas operacionais de uma equipe. O foco é gestão e execução do trabalho: responsabilidades, prazos, prioridades, andamento e visibilidade da operação.
+
+O produto deve oferecer a capacidade operacional do ClickUp com uma experiência objetiva e menos complexa. O Notion é apenas uma referência para pequenas descrições e informações ligadas diretamente a projetos e tarefas. Não criar wiki, base de conhecimento ou repositório documental independente.
+
+## 2. Contexto inicial
+
+- A equipe possui atualmente dois projetos.
+- Também existem tarefas e demandas do dia a dia que não pertencem a projeto algum.
+- A quantidade de projetos deve poder crescer; não limitar a arquitetura a dois.
+- O sistema será utilizado por uma equipe multidisciplinar.
+- O tamanho exato da equipe, departamentos, perfis e regras de acesso ainda precisam ser confirmados.
+
+## 3. Princípios e decisões já confirmadas
+
+1. **Tarefas independentes:** é possível criar uma tarefa sem associá-la a projeto.
+2. **Tarefas compartilhadas:** uma tarefa pode estar associada a um ou mais projetos.
+3. **Identidade única:** tarefa compartilhada é um único registro, nunca cópias sincronizadas.
+4. **Dados globais da tarefa:** status, responsável, datas, prioridade, descrição, comentários, subtarefas e histórico são únicos e iguais em todos os projetos relacionados.
+5. **Central global:** deve existir uma visualização que reúna todas as tarefas, inclusive as sem projeto.
+6. **Documentação enxuta:** descrições, comentários, anexos e links devem ficar contextualizados no projeto ou tarefa correspondente. Sem módulo autônomo de documentação.
+7. **ClickUp-first:** ClickUp é a principal referência de funcionalidades e experiência; Notion é complementar e limitado.
+8. **Datas opcionais:** início e entrega são campos independentes e opcionais.
+9. **Prioridade padrão:** Urgent, High, Medium, Low e None.
+
+## 4. Modelo conceitual de organização
+
+- Workspace / ambiente da equipe
+- Projetos
+- Tarefas
+- Subtarefas
+
+Uma tarefa pode ter zero, um ou vários vínculos com projetos. O vínculo é muitos-para-muitos. A ausência de vínculo significa tarefa geral/independente.
+
+**Regra de implementação:** não armazenar uma cópia da tarefa por projeto. Usar uma entidade Task e uma tabela/coleção associativa de vínculos Task–Project. Alterações feitas a partir de qualquer projeto devem refletir na mesma tarefa global.
+
+## 5. Status oficiais
+
+Os status padrão, nesta ordem, são:
+
+| Ordem | Status | Significado |
+|---:|---|---|
+| 1 | Backlog | Demanda registrada, ainda não planejada |
+| 2 | To plan | Demanda selecionada para planejamento |
+| 3 | To do | Planejada e pronta para execução |
+| 4 | Doing | Em execução |
+| 5 | Waiting | Aguardando dependência, retorno ou condição externa |
+| 6 | To Review | Aguardando revisão ou aprovação |
+| 7 | Done | Concluída |
+
+Esses status devem ser usados no Kanban, listagens, filtros e indicadores. Manter os rótulos em inglês. Personalização de status pode ser avaliada posteriormente, mas não está confirmada para o MVP.
+
+## 6. Datas e pontualidade
+
+Cada tarefa pode ter:
+- **Start date:** data prevista de início, opcional.
+- **Due date:** data limite de entrega, opcional.
+
+Nenhuma data é obrigatória para criar ou movimentar uma tarefa.
+
+Classificações de prazo previstas:
+- **Overdue:** tarefa não concluída cujo prazo de entrega já passou.
+- **On time:** tarefa não concluída cujo prazo ainda não passou.
+- **Done on time:** tarefa concluída na data limite ou antes dela.
+- **Done late:** tarefa concluída depois da data limite.
+- **No deadline:** tarefa sem data de entrega.
+
+A classificação deve ser calculada pelo sistema a partir do due date, status/data real de conclusão e data corrente. Tarefas sem prazo não devem ser tratadas como atrasadas. A definição do fuso horário e se o prazo considera horário ou apenas dia ainda precisa ser fechada.
+
+## 7. Prioridades oficiais
+
+Valores:
+1. Urgent
+2. High
+3. Medium
+4. Low
+5. None
+
+A prioridade é independente do status e pode mudar durante a execução. O padrão quando não definida é **None**.
+
+## 8. Central de tarefas — módulo prioritário
+
+Criar uma área **All Tasks / Todas as tarefas** que reúna todas as tarefas da equipe, com ou sem vínculo a projetos.
+
+### Filtros requeridos
+- Período de Start date.
+- Período de Due date.
+- Responsável.
+- Projeto (incluindo opção de tarefas sem projeto e tarefas compartilhadas).
+- Status (um ou vários).
+- Situação do prazo: Overdue, On time, Done on time, Done late e No deadline.
+- Prioridade.
+- Criador da tarefa.
+
+### Recursos requeridos
+- Busca por título/nome e descrição.
+- Combinação simultânea de filtros.
+- Ordenação por prazo, prioridade e data de criação.
+- Limpeza rápida dos filtros.
+- Visualizações personalizadas salvas foram propostas e devem ser confirmadas no escopo do MVP.
+
+### Visualizações previstas
+- **List View:** tabela/listagem de tarefas.
+- **Board View:** Kanban organizado pelos sete status.
+- **Calendar View:** tarefas distribuídas por datas.
+- **Workload View:** distribuição das atividades por responsável.
+
+As visualizações devem operar sobre os mesmos registros de tarefas; não criar dados duplicados.
+
+## 9. Módulos inicialmente previstos
+
+- **Dashboard:** visão geral da operação.
+- **My Tasks:** tarefas atribuídas ao usuário.
+- **All Tasks:** central global de tarefas.
+- **Projects:** gestão dos projetos.
+- **Calendar:** calendário de entregas.
+- **Indicators:** indicadores e relatórios.
+- **Team:** usuários e permissões.
+
+A lista é uma direção inicial, não uma decisão fechada de escopo do MVP. Priorizar All Tasks, Projects e gestão básica de usuários antes de expandir.
+
+## 10. Campos e recursos de tarefa já identificados
+
+Confirmados ou previstos:
+- Título.
+- Descrição/instruções contextuais.
+- Um ou mais projetos associados (zero permitido).
+- Status padrão.
+- Prioridade padrão.
+- Start date opcional.
+- Due date opcional.
+- Responsável(is): quantidade ainda não definida.
+- Criador.
+- Comentários.
+- Subtarefas.
+- Anexos e links relacionados.
+- Histórico de alterações.
+
+A lista final de campos obrigatórios/opcionais, múltiplos responsáveis, estimativas, etiquetas, dependências, recorrência e campos personalizados ainda precisa ser definida.
+
+## 11. Perfis e permissões — proposta ainda não validada
+
+Perfis considerados:
+- Administrador.
+- Gestores / Líderes.
+- Colaboradores.
+- Visualizadores (somente leitura).
+
+Premissa discutida: visibilidade ampla dos projetos, com permissões diferentes para criação, edição, gerenciamento e exclusão. A matriz detalhada de permissões e a existência de clientes/usuários externos ainda precisam ser confirmadas.
+
+## 12. Interface e plataforma
+
+Diretrizes iniciais:
+- Aplicação web responsiva, utilizável em computador e celular.
+- Estilo minimalista e profissional.
+- Experiência inspirada principalmente no ClickUp.
+- Evitar excesso de complexidade e informação visual.
+
+A identidade visual, navegação definitiva e design system ainda serão definidos.
+
+## 13. Documentação contextual
+
+Permitido:
+- Descrição e objetivo do projeto.
+- Instruções e critérios de conclusão na tarefa.
+- Comentários e histórico de discussão.
+- Anexos diretamente relacionados.
+- Links e referências externas.
+
+Fora do escopo:
+- Wiki.
+- Base de conhecimento independente.
+- Repositório geral de documentos.
+- Funcionalidades completas de Notion.
+
+## 14. Tecnologia e arquitetura
+
+Ainda não há stack aprovada neste briefing. A escolha deverá considerar:
+- Banco de dados relacional, adequado a relações muitos-para-muitos entre tarefas e projetos.
+- Autenticação individual.
+- Controle de acesso por perfil.
+- Integridade referencial para tarefas compartilhadas.
+- Auditoria/histórico de alterações.
+- Armazenamento de anexos apenas se necessário, sempre contextualizado.
+- Arquitetura extensível sem antecipar complexidade desnecessária.
+
+Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos até uma decisão explícita.
+
+## 15. Questões em aberto para o discovery
+
+1. Quantas pessoas usarão o sistema e quais áreas/departamentos?
+2. Uma tarefa pode ter vários responsáveis ou somente um?
+3. Quais campos devem existir na criação/edição de tarefa? Etiquetas, estimativas, dependências, checklist, campos personalizados?
+4. Como subtarefas funcionam? Podem ter responsáveis, datas, prioridade e subtarefas próprias?
+5. Tarefas recorrentes são necessárias (diárias, semanais, mensais)?
+6. Quais indicadores são realmente úteis no Dashboard?
+7. Quais notificações são necessárias e por quais canais?
+8. Qual matriz de permissões por perfil?
+9. As visualizações salvas entram no MVP?
+10. Como serão tratados anexos: quais formatos, limites e armazenamento?
+11. Datas usam apenas dia ou também horário? Qual fuso horário?
+12. O status Done registra data de conclusão e permite reabrir tarefas?
+13. Há necessidade de dependências entre tarefas?
+14. Quais são os nomes e contextos dos dois projetos iniciais?
+15. Qual stack, identidade visual e ambiente de deploy serão adotados?
+
+## 16. Direção recomendada para o MVP
+
+Priorizar:
+1. Autenticação e usuários.
+2. Projetos: criar, editar e visualizar.
+3. Tarefas: CRUD completo, independentes ou vinculadas a vários projetos.
+4. Status, prioridades e datas opcionais.
+5. All Tasks com filtros combináveis e busca.
+6. List View e Board View.
+7. Detalhe da tarefa com descrição, comentários e histórico básico.
+8. Subtarefas, após definir suas regras.
+9. Dashboard operacional básico.
+
+Calendar, Workload, relatórios avançados, automações, recorrência, notificações sofisticadas e personalizações devem ser avaliados após validar o fluxo central.
+
+## 17. Regras para continuidade por qualquer agente ou conversa
+
+- Ler primeiro `README.md`, este documento e `docs/DECISIONS.md`.
+- Ler `docs/NEXT_STEPS.md` antes de iniciar trabalho novo.
+- Tratar este repositório como fonte de verdade do produto.
+- Não inventar decisões para itens em aberto; registrar propostas como propostas e pedir validação quando necessário.
+- Ao tomar uma decisão com aprovação explícita, atualizar este briefing e `docs/DECISIONS.md`.
+- Ao implementar funcionalidades, atualizar o status em `docs/NEXT_STEPS.md` e documentar mudanças de arquitetura.
+- Preservar as regras fundamentais: tarefa sem projeto é válida; tarefa pode pertencer a vários projetos; tarefa compartilhada é uma única entidade com dados globais.
+- Não iniciar desenvolvimento antes de fechar requisitos críticos e definir o MVP, salvo solicitação explícita.
