@@ -24,6 +24,9 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 - Deve existir uma central All Tasks com filtros por prazo, responsável, projeto, status, pontualidade e prioridade.
 - A equipe inicial terá até cinco pessoas; permissões serão personalizáveis e projetos poderão ter acesso restrito.
 - Claude e ChatGPT poderão receber autorização explícita para criar, editar e excluir tarefas.
+- Dashboard reunirá indicadores operacionais, por projeto/responsável e produtividade.
+- Notificações serão oferecidas dentro da plataforma e via WhatsApp, com eventos configuráveis.
+- MVP incluirá List, Board, Calendar e Workload Views; filtros/visualizações salvos serão pessoais.
 
 ## Instrução para agentes e novas conversas
 
