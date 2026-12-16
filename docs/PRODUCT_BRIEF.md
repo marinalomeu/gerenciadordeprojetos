@@ -30,6 +30,7 @@ O produto deve oferecer a capacidade operacional do ClickUp com uma experiência
 7. **ClickUp-first:** ClickUp é a principal referência de funcionalidades e experiência; Notion é complementar e limitado.
 8. **Datas opcionais:** início e entrega são campos independentes e opcionais.
 9. **Prioridade padrão:** Urgent, High, Medium, Low e None.
+10. **Responsáveis:** uma tarefa pode ter de zero a três responsáveis simultaneamente; o limite máximo é três.
 
 ## 4. Modelo conceitual de organização
 
@@ -137,14 +138,14 @@ Confirmados ou previstos:
 - Prioridade padrão.
 - Start date opcional.
 - Due date opcional.
-- Responsável(is): quantidade ainda não definida.
+- Responsáveis: de zero a três usuários por tarefa (máximo de três).
 - Criador.
 - Comentários.
 - Subtarefas.
 - Anexos e links relacionados.
 - Histórico de alterações.
 
-A lista final de campos obrigatórios/opcionais, múltiplos responsáveis, estimativas, etiquetas, dependências, recorrência e campos personalizados ainda precisa ser definida.
+A lista final de campos obrigatórios/opcionais, estimativas, etiquetas, dependências, recorrência e campos personalizados ainda precisa ser definida. O limite de responsáveis está definido: até três por tarefa.
 
 ## 11. Perfis e permissões — proposta ainda não validada
 
@@ -197,7 +198,7 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 ## 15. Questões em aberto para o discovery
 
 1. Quantas pessoas usarão o sistema e quais áreas/departamentos?
-2. Uma tarefa pode ter vários responsáveis ou somente um?
+2. (Resolvida) Uma tarefa pode ter até três responsáveis simultaneamente.
 3. Quais campos devem existir na criação/edição de tarefa? Etiquetas, estimativas, dependências, checklist, campos personalizados?
 4. Como subtarefas funcionam? Podem ter responsáveis, datas, prioridade e subtarefas próprias?
 5. Tarefas recorrentes são necessárias (diárias, semanais, mensais)?
