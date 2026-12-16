@@ -141,7 +141,7 @@ Confirmados ou previstos:
 - Responsáveis: de zero a três usuários por tarefa (máximo de três).
 - Criador.
 - Comentários.
-- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis.
+- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis. O status da tarefa principal é manual e independente dos status das subtarefas; o sistema pode exibir o progresso agregado (por exemplo, 3 de 5 concluídas), mas não altera automaticamente o status da tarefa principal.
 - Anexos e links relacionados.
 - Histórico de alterações.
 
@@ -200,7 +200,7 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 1. Quantas pessoas usarão o sistema e quais áreas/departamentos?
 2. (Resolvida) Uma tarefa pode ter até três responsáveis simultaneamente.
 3. Quais campos devem existir na criação/edição de tarefa? Etiquetas, estimativas, dependências, checklist, campos personalizados?
-4. Como o status da tarefa principal se relaciona com o andamento das subtarefas? O checklist da descrição terá algum comportamento automático ou permanecerá independente do status da tarefa?
+4. O checklist da descrição terá algum comportamento automático ou permanecerá independente do status da tarefa?
 5. Tarefas recorrentes são necessárias (diárias, semanais, mensais)?
 6. Quais indicadores são realmente úteis no Dashboard?
 7. Quais notificações são necessárias e por quais canais?
@@ -223,7 +223,7 @@ Priorizar:
 5. All Tasks com filtros combináveis e busca.
 6. List View e Board View.
 7. Detalhe da tarefa com descrição, comentários e histórico básico.
-8. Subtarefas completas, com campos e ciclo de vida próprios, hierarquia limitada a um nível e checklist opcional na descrição de tarefas e subtarefas.
+8. Subtarefas completas, com campos e ciclo de vida próprios, hierarquia limitada a um nível, checklist opcional na descrição de tarefas e subtarefas e status principal manual e independente, com indicador de progresso agregado das subtarefas.
 9. Dashboard operacional básico.
 
 Calendar, Workload, relatórios avançados, automações, recorrência, notificações sofisticadas e personalizações devem ser avaliados após validar o fluxo central.
