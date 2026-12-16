@@ -1,0 +1,34 @@
+# Registro de decisões — Gerenciador de Projetos e Tarefas
+
+Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas ficam no briefing como questões em aberto.
+
+| ID | Decisão | Estado |
+|---|---|---|
+| D-001 | ClickUp é a principal referência de produto e experiência. | Confirmada |
+| D-002 | Notion é apenas referência para documentação contextual pequena; não haverá wiki nem armazenamento documental independente. | Confirmada |
+| D-003 | O sistema atende inicialmente uma equipe com dois projetos e tarefas cotidianas. | Confirmada |
+| D-004 | Uma tarefa pode existir sem vínculo com projeto. | Confirmada |
+| D-005 | Uma tarefa pode estar associada a vários projetos. | Confirmada |
+| D-006 | Tarefa compartilhada é um único registro; todos os seus dados são únicos e sincronizados entre projetos. | Confirmada |
+| D-007 | Status padrão, nesta ordem: Backlog, To plan, To do, Doing, Waiting, To Review, Done. | Confirmada |
+| D-008 | Start date e Due date são campos independentes e opcionais. | Confirmada |
+| D-009 | Prioridades padrão: Urgent, High, Medium, Low e None. | Confirmada |
+| D-010 | Deve existir All Tasks com todas as tarefas, inclusive tarefas sem projeto. | Confirmada |
+| D-011 | All Tasks deve permitir filtros por datas, responsável, projeto, status, pontualidade e prioridade, além de busca e ordenação. | Confirmada |
+| D-012 | São previstas List, Board, Calendar e Workload Views. | Diretriz definida; escopo por validar |
+| D-013 | A plataforma será web responsiva, com estilo minimalista e profissional. | Diretriz inicial |
+| D-014 | Perfis considerados: Administrador, Gestores/Líderes, Colaboradores e Visualizadores. | Proposta, permissões pendentes |
+
+## Regras invariáveis de domínio
+
+- Uma tarefa pode ter zero, um ou vários projetos.
+- Relação tarefa–projeto é muitos-para-muitos.
+- Nunca duplicar uma tarefa para representá-la em mais de um projeto.
+- Status, prioridade, datas, descrição, responsáveis, comentários, subtarefas e histórico pertencem à tarefa, não ao vínculo com o projeto.
+- Start date e Due date são opcionais e independentes.
+- Nenhuma data de entrega significa No deadline, não atraso.
+- Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
+
+## Como registrar novas decisões
+
+Adicionar uma linha com identificador sequencial, descrição objetiva e estado (Confirmada, Proposta ou Rejeitada). Para decisões que alterem o comportamento do produto, atualizar também `docs/PRODUCT_BRIEF.md`.
