@@ -141,11 +141,11 @@ Confirmados ou previstos:
 - Responsáveis: de zero a três usuários por tarefa (máximo de três).
 - Criador.
 - Comentários.
-- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis. O status da tarefa principal é manual e independente dos status das subtarefas; o sistema pode exibir o progresso agregado (por exemplo, 3 de 5 concluídas), mas não altera automaticamente o status da tarefa principal.
+- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis, com percentual de progresso calculado a partir dos itens concluídos; o checklist não altera o status da tarefa. Tarefas podem ser recorrentes (diárias, semanais, mensais e personalizadas), ter dependências entre tarefas, múltiplas etiquetas com cores e filtros, estimativa de duração e registro de tempo efetivamente gasto. O status da tarefa principal é manual e independente dos status das subtarefas; o sistema pode exibir o progresso agregado (por exemplo, 3 de 5 concluídas), mas não altera automaticamente o status da tarefa principal.
 - Anexos e links relacionados.
 - Histórico de alterações.
 
-A lista final de campos obrigatórios/opcionais, estimativas, etiquetas, dependências, recorrência e campos personalizados ainda precisa ser definida. O limite de responsáveis está definido: até três por tarefa.
+Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal e personalizada; dependências entre tarefas; múltiplas etiquetas por tarefa, com cores e filtros; estimativa de duração e registro de tempo efetivamente gasto. Ainda precisam ser detalhadas as regras de recorrência, dependências e apontamento de tempo. O limite de responsáveis está definido: até três por tarefa.
 
 ## 11. Perfis e permissões — proposta ainda não validada
 
@@ -223,7 +223,7 @@ Priorizar:
 5. All Tasks com filtros combináveis e busca.
 6. List View e Board View.
 7. Detalhe da tarefa com descrição, comentários e histórico básico.
-8. Subtarefas completas, com campos e ciclo de vida próprios, hierarquia limitada a um nível, checklist opcional na descrição de tarefas e subtarefas e status principal manual e independente, com indicador de progresso agregado das subtarefas.
+8. Subtarefas completas, com campos e ciclo de vida próprios, hierarquia limitada a um nível, checklist opcional com progresso percentual na descrição de tarefas e subtarefas e status principal manual e independente. Também fazem parte do escopo funcional definido recorrência, dependências, etiquetas e estimativa/apontamento de tempo; regras detalhadas serão especificadas antes da implementação.
 9. Dashboard operacional básico.
 
 Calendar, Workload, relatórios avançados, automações, recorrência, notificações sofisticadas e personalizações devem ser avaliados após validar o fluxo central.
