@@ -25,6 +25,12 @@
 - [x] Definidas dependências múltiplas como sinalização de bloqueio, sem bloqueio rígido de ações manuais.
 - [x] Definido que todos os colaboradores podem criar e editar etiquetas.
 - [x] Definidos estimativa e apontamento de tempo por tarefa e subtarefa, via cronômetro ou lançamento manual.
+- [x] Definido tamanho inicial da equipe: até cinco pessoas.
+- [x] Definido que somente administradores convidam/cadastram usuários.
+- [x] Definida visibilidade geral por padrão, com possibilidade de restringir projetos.
+- [x] Definidas regras-base de edição e exclusão de tarefas e projetos.
+- [x] Definido que permissões serão personalizáveis.
+- [x] Confirmado requisito de autorizar Claude/ChatGPT a criar, editar e excluir tarefas.
 
 ## Próximos passos recomendados
 1. Definir campos restantes e formulário de criação/edição de tarefa.
@@ -32,12 +38,13 @@
 3. Definir recorrência.
 4. Definir dashboard e indicadores prioritários.
 5. Definir notificações.
-6. Fechar matriz de permissões.
-7. Confirmar escopo do MVP (especialmente Calendar, Workload e visualizações salvas).
-8. Definir stack, arquitetura e identidade visual.
-9. Produzir especificação funcional e técnica.
-10. Prototipar fluxos principais.
-11. Implementar e validar MVP em etapas.
+6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, anexos, configurações, exclusão definitiva e restauração.
+7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
+8. Confirmar escopo do MVP (especialmente Calendar, Workload e visualizações salvas).
+9. Definir stack, arquitetura e identidade visual.
+10. Produzir especificação funcional e técnica.
+11. Prototipar fluxos principais.
+12. Implementar e validar MVP em etapas.
 
 ## Instruções para retomar em qualquer conversa
 Comece lendo:
