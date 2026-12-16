@@ -141,7 +141,7 @@ Confirmados ou previstos:
 - Responsáveis: de zero a três usuários por tarefa (máximo de três).
 - Criador.
 - Comentários.
-- Subtarefas.
+- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios.
 - Anexos e links relacionados.
 - Histórico de alterações.
 
@@ -200,7 +200,7 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 1. Quantas pessoas usarão o sistema e quais áreas/departamentos?
 2. (Resolvida) Uma tarefa pode ter até três responsáveis simultaneamente.
 3. Quais campos devem existir na criação/edição de tarefa? Etiquetas, estimativas, dependências, checklist, campos personalizados?
-4. Como subtarefas funcionam? Podem ter responsáveis, datas, prioridade e subtarefas próprias?
+4. A hierarquia de subtarefas permite níveis adicionais (subtarefas dentro de subtarefas) ou apenas um nível? Como o status da tarefa principal se relaciona com o andamento das subtarefas?
 5. Tarefas recorrentes são necessárias (diárias, semanais, mensais)?
 6. Quais indicadores são realmente úteis no Dashboard?
 7. Quais notificações são necessárias e por quais canais?
@@ -223,7 +223,7 @@ Priorizar:
 5. All Tasks com filtros combináveis e busca.
 6. List View e Board View.
 7. Detalhe da tarefa com descrição, comentários e histórico básico.
-8. Subtarefas, após definir suas regras.
+8. Subtarefas completas, com campos e ciclo de vida próprios.
 9. Dashboard operacional básico.
 
 Calendar, Workload, relatórios avançados, automações, recorrência, notificações sofisticadas e personalizações devem ser avaliados após validar o fluxo central.
