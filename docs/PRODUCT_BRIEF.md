@@ -16,8 +16,10 @@ O produto deve oferecer a capacidade operacional do ClickUp com uma experiência
 - A equipe possui atualmente dois projetos.
 - Também existem tarefas e demandas do dia a dia que não pertencem a projeto algum.
 - A quantidade de projetos deve poder crescer; não limitar a arquitetura a dois.
-- O sistema será utilizado por uma equipe multidisciplinar.
-- O tamanho exato da equipe, departamentos, perfis e regras de acesso ainda precisam ser confirmados.
+- O sistema será utilizado inicialmente por uma equipe de até cinco pessoas, com possibilidade de expansão futura.
+- Apenas administradores podem convidar ou cadastrar novos usuários.
+- A visibilidade padrão é geral: os membros podem visualizar os projetos e tarefas, mas projetos específicos podem ter acesso restrito.
+- As permissões serão personalizáveis, partindo de perfis-base, sem limitar o produto a uma matriz rígida de quatro papéis.
 
 ## 3. Princípios e decisões já confirmadas
 
@@ -147,15 +149,26 @@ Confirmados ou previstos:
 
 Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal e personalizada; dependências entre tarefas; múltiplas etiquetas por tarefa, com cores e filtros; estimativa de duração e registro de tempo efetivamente gasto. Ainda precisam ser detalhadas as regras de configuração de recorrências, representação visual das dependências e consolidação dos registros de tempo. O limite de responsáveis está definido: até três por tarefa.
 
-## 11. Perfis e permissões — proposta ainda não validada
+## 11. Usuários, visibilidade e permissões
 
-Perfis considerados:
-- Administrador.
-- Gestores / Líderes.
-- Colaboradores.
-- Visualizadores (somente leitura).
+### Regras confirmadas
+- A equipe inicial terá até cinco pessoas; a arquitetura não deve impor esse limite como teto técnico.
+- Somente administradores podem convidar ou cadastrar usuários.
+- A visibilidade padrão é ampla: membros podem visualizar todos os projetos e tarefas.
+- Um projeto pode ser marcado como restrito, limitando sua visualização e acesso conforme as permissões atribuídas.
+- As permissões devem ser personalizáveis. Administrador, Gestor/Líder, Colaborador e Visualizador podem servir como perfis-base, mas não serão uma estrutura fechada: deve ser possível ajustar permissões por perfil e, quando definido, por usuário ou projeto.
+- Administradores e gestores podem excluir tarefas e projetos.
+- O criador também pode excluir as próprias tarefas e projetos, respeitadas as regras de acesso e auditoria.
+- A edição de tarefas é permitida a responsáveis, criadores, gestores e administradores. Usuários sem esses vínculos não recebem edição automaticamente.
 
-Premissa discutida: visibilidade ampla dos projetos, com permissões diferentes para criação, edição, gerenciamento e exclusão. A matriz detalhada de permissões e a existência de clientes/usuários externos ainda precisam ser confirmadas.
+### Assistentes de IA e integrações
+- Deve ser possível conceder autorização ao Claude e/ou ao ChatGPT para criar, editar e excluir tarefas.
+- A autorização deve ser explícita e administrável pela equipe; não se presume acesso apenas por usar o sistema.
+- A integração deve ser identificável como agente/integração, e não como uma pessoa da equipe.
+- O desenho técnico deve prever registro de autoria e auditoria das ações executadas por IA, escopos de permissão configuráveis e possibilidade de revogar o acesso.
+- Ainda precisam ser definidos o fluxo de conexão/autenticação, o escopo por projeto, se as permissões de IA podem ser mais restritas que as do usuário autorizador e como serão confirmadas ações destrutivas.
+
+A matriz detalhada de permissões, inclusive para comentários, anexos, configurações e exclusão definitiva/restauração, permanece em aberto.
 
 ## 12. Interface e plataforma
 
@@ -197,21 +210,22 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 
 ## 15. Questões em aberto para o discovery
 
-1. Quantas pessoas usarão o sistema e quais áreas/departamentos?
+1. Quais áreas/departamentos usarão o sistema e como a equipe poderá crescer além das cinco pessoas iniciais?
 2. (Resolvida) Uma tarefa pode ter até três responsáveis simultaneamente.
 3. Quais campos devem existir na criação/edição de tarefa? Etiquetas, estimativas, dependências, checklist, campos personalizados?
 4. O checklist da descrição terá algum comportamento automático ou permanecerá independente do status da tarefa?
 5. Tarefas recorrentes são necessárias (diárias, semanais, mensais)?
 6. Quais indicadores são realmente úteis no Dashboard?
 7. Quais notificações são necessárias e por quais canais?
-8. Qual matriz de permissões por perfil?
-9. As visualizações salvas entram no MVP?
-10. Como serão tratados anexos: quais formatos, limites e armazenamento?
-11. Datas usam apenas dia ou também horário? Qual fuso horário?
-12. O status Done registra data de conclusão e permite reabrir tarefas?
-13. Há necessidade de dependências entre tarefas?
-14. Quais são os nomes e contextos dos dois projetos iniciais?
-15. Qual stack, identidade visual e ambiente de deploy serão adotados?
+8. Detalhar a matriz de permissões personalizáveis por perfil, usuário e projeto; definir acesso a comentários, anexos, configurações, exclusão definitiva e restauração.
+9. Definir conexão e autenticação de Claude/ChatGPT, escopo por projeto, limites de autorização, auditoria e confirmação de exclusões.
+10. As visualizações salvas entram no MVP?
+11. Como serão tratados anexos: quais formatos, limites e armazenamento?
+12. Datas usam apenas dia ou também horário? Qual fuso horário?
+13. O status Done registra data de conclusão e permite reabrir tarefas?
+14. Há necessidade de dependências entre tarefas?
+15. Quais são os nomes e contextos dos dois projetos iniciais?
+16. Qual stack, identidade visual e ambiente de deploy serão adotados?
 
 ## 16. Direção recomendada para o MVP
 
