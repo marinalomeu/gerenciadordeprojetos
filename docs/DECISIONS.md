@@ -21,6 +21,7 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-015 | Uma tarefa pode ter até três responsáveis simultaneamente (de zero a três). | Confirmada |
 | D-016 | Subtarefas são completas e possuem título, descrição, até três responsáveis, status, prioridade, datas, comentários e histórico próprios. | Confirmada |
 | D-017 | A hierarquia é limitada a um nível: subtarefas não podem conter subtarefas. Descrições de tarefas e subtarefas podem conter checklists com itens marcáveis. | Confirmada |
+| D-018 | O status da tarefa principal é manual e independente dos status das subtarefas. O sistema exibe o progresso agregado das subtarefas, mas não altera automaticamente o status principal. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -32,6 +33,8 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - O limite de até três responsáveis também se aplica individualmente a cada subtarefa.
 - A hierarquia de subtarefas tem apenas um nível; não há subtarefas aninhadas.
 - Descrições de tarefas principais e subtarefas podem conter checklists marcáveis; checklist não cria uma nova tarefa nem altera automaticamente o status.
+- O status da tarefa principal é controlado manualmente e não muda automaticamente com base nas subtarefas.
+- A interface pode exibir o progresso agregado das subtarefas (ex.: 3 de 5 concluídas), sem sincronização automática do status principal.
 - Start date e Due date são opcionais e independentes.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
