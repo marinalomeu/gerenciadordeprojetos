@@ -108,7 +108,7 @@ Criar uma área **All Tasks / Todas as tarefas** que reúna todas as tarefas da 
 - Combinação simultânea de filtros.
 - Ordenação por prazo, prioridade e data de criação.
 - Limpeza rápida dos filtros.
-- Visualizações personalizadas salvas foram propostas e devem ser confirmadas no escopo do MVP.
+- Cada usuário pode salvar suas próprias combinações de filtros e visualizações. No MVP, essas visualizações salvas são privadas do usuário; compartilhamento com a equipe fica fora do escopo inicial.
 
 ### Visualizações previstas
 - **List View:** tabela/listagem de tarefas.
@@ -116,7 +116,7 @@ Criar uma área **All Tasks / Todas as tarefas** que reúna todas as tarefas da 
 - **Calendar View:** tarefas distribuídas por datas.
 - **Workload View:** distribuição das atividades por responsável.
 
-As visualizações devem operar sobre os mesmos registros de tarefas; não criar dados duplicados.
+As visualizações devem operar sobre os mesmos registros de tarefas; não criar dados duplicados. As quatro visualizações — List, Board, Calendar e Workload — fazem parte do MVP.
 
 ## 9. Módulos inicialmente previstos
 
@@ -128,7 +128,7 @@ As visualizações devem operar sobre os mesmos registros de tarefas; não criar
 - **Indicators:** indicadores e relatórios.
 - **Team:** usuários e permissões.
 
-A lista é uma direção inicial, não uma decisão fechada de escopo do MVP. Priorizar All Tasks, Projects e gestão básica de usuários antes de expandir.
+A lista é uma direção inicial. Dashboard, My Tasks, All Tasks, Projects, Calendar, Indicators e Team compõem a estrutura funcional prevista, com priorização de All Tasks, Projects e gestão de usuários.
 
 ## 10. Campos e recursos de tarefa já identificados
 
@@ -180,7 +180,22 @@ Diretrizes iniciais:
 
 A identidade visual, navegação definitiva e design system ainda serão definidos.
 
-## 13. Documentação contextual
+## 12. Dashboard, indicadores e notificações
+
+### Dashboard
+O Dashboard deve reunir as três dimensões de informação:
+- **Resumo operacional:** tarefas concluídas, atrasadas, em andamento e pendentes.
+- **Visão por projeto e responsável:** distribuição e situação das tarefas por projeto e por pessoa.
+- **Produtividade:** entregas no prazo e comparação entre tempo estimado e tempo efetivamente registrado.
+
+### Notificações
+- Canais confirmados: notificações dentro da plataforma e via WhatsApp.
+- Os eventos notificáveis devem ser configuráveis, com possibilidade de ativar/desativar cada tipo de evento.
+- Eventos contemplados: atribuição de tarefa ao usuário; alteração de prazo ou responsável; comentário ou menção; prazo próximo; tarefa atrasada.
+- Preferências devem permitir controlar quais eventos cada usuário recebe e por qual canal, respeitando disponibilidade e consentimento necessários para WhatsApp.
+- Provedor, custos, templates, regras de opt-in e limites técnicos do WhatsApp ainda precisam ser definidos.
+
+## 14. Documentação contextual
 
 Permitido:
 - Descrição e objetivo do projeto.
@@ -195,7 +210,7 @@ Fora do escopo:
 - Repositório geral de documentos.
 - Funcionalidades completas de Notion.
 
-## 14. Tecnologia e arquitetura
+## 15. Tecnologia e arquitetura
 
 Ainda não há stack aprovada neste briefing. A escolha deverá considerar:
 - Banco de dados relacional, adequado a relações muitos-para-muitos entre tarefas e projetos.
@@ -208,18 +223,18 @@ Ainda não há stack aprovada neste briefing. A escolha deverá considerar:
 
 Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos até uma decisão explícita.
 
-## 15. Questões em aberto para o discovery
+## 16. Questões em aberto para o discovery
 
 1. Quais áreas/departamentos usarão o sistema e como a equipe poderá crescer além das cinco pessoas iniciais?
 2. (Resolvida) Uma tarefa pode ter até três responsáveis simultaneamente.
 3. Quais campos devem existir na criação/edição de tarefa? Etiquetas, estimativas, dependências, checklist, campos personalizados?
 4. O checklist da descrição terá algum comportamento automático ou permanecerá independente do status da tarefa?
 5. Tarefas recorrentes são necessárias (diárias, semanais, mensais)?
-6. Quais indicadores são realmente úteis no Dashboard?
-7. Quais notificações são necessárias e por quais canais?
+6. (Resolvida) Dashboard reúne resumo operacional, visão por projeto/responsável e produtividade.
+7. (Resolvida) Notificações dentro da plataforma e via WhatsApp; eventos configuráveis. Definir provedor, custos, opt-in, templates e limites.
 8. Detalhar a matriz de permissões personalizáveis por perfil, usuário e projeto; definir acesso a comentários, anexos, configurações, exclusão definitiva e restauração.
 9. Definir conexão e autenticação de Claude/ChatGPT, escopo por projeto, limites de autorização, auditoria e confirmação de exclusões.
-10. As visualizações salvas entram no MVP?
+10. (Resolvida) Quatro visualizações no MVP: List, Board, Calendar e Workload. Cada usuário pode salvar filtros/visualizações pessoais; compartilhamento fica fora do MVP.
 11. Como serão tratados anexos: quais formatos, limites e armazenamento?
 12. Datas usam apenas dia ou também horário? Qual fuso horário?
 13. O status Done registra data de conclusão e permite reabrir tarefas?
@@ -227,22 +242,23 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 15. Quais são os nomes e contextos dos dois projetos iniciais?
 16. Qual stack, identidade visual e ambiente de deploy serão adotados?
 
-## 16. Direção recomendada para o MVP
+## 17. Direção recomendada para o MVP
 
 Priorizar:
-1. Autenticação e usuários.
+1. Autenticação, usuários e permissões.
 2. Projetos: criar, editar e visualizar.
 3. Tarefas: CRUD completo, independentes ou vinculadas a vários projetos.
 4. Status, prioridades e datas opcionais.
-5. All Tasks com filtros combináveis e busca.
-6. List View e Board View.
+5. All Tasks com filtros combináveis, busca e visualizações pessoais salvas.
+6. List, Board, Calendar e Workload Views.
 7. Detalhe da tarefa com descrição, comentários e histórico básico.
 8. Subtarefas completas, com campos e ciclo de vida próprios, hierarquia limitada a um nível, checklist opcional com progresso percentual na descrição de tarefas e subtarefas e status principal manual e independente. Também fazem parte do escopo funcional definido recorrência, dependências, etiquetas e estimativa/apontamento de tempo; regras de configuração e apresentação serão detalhadas antes da implementação.
-9. Dashboard operacional básico.
+9. Dashboard com resumo operacional, visão por projeto/responsável e produtividade.
+10. Notificações internas e via WhatsApp, com eventos configuráveis.
 
-Calendar, Workload, relatórios avançados, automações, recorrência, notificações sofisticadas e personalizações devem ser avaliados após validar o fluxo central.
+As quatro visualizações e as notificações definidas fazem parte do escopo do MVP; provedor WhatsApp, custos e detalhes de entrega ainda precisam ser avaliados.
 
-## 17. Regras para continuidade por qualquer agente ou conversa
+## 18. Regras para continuidade por qualquer agente ou conversa
 
 - Ler primeiro `README.md`, este documento e `docs/DECISIONS.md`.
 - Ler `docs/NEXT_STEPS.md` antes de iniciar trabalho novo.
