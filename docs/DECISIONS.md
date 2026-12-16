@@ -18,13 +18,14 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-012 | São previstas List, Board, Calendar e Workload Views. | Diretriz definida; escopo por validar |
 | D-013 | A plataforma será web responsiva, com estilo minimalista e profissional. | Diretriz inicial |
 | D-014 | Perfis considerados: Administrador, Gestores/Líderes, Colaboradores e Visualizadores. | Proposta, permissões pendentes |
+| D-015 | Uma tarefa pode ter até três responsáveis simultaneamente (de zero a três). | Confirmada |
 
 ## Regras invariáveis de domínio
 
 - Uma tarefa pode ter zero, um ou vários projetos.
 - Relação tarefa–projeto é muitos-para-muitos.
 - Nunca duplicar uma tarefa para representá-la em mais de um projeto.
-- Status, prioridade, datas, descrição, responsáveis, comentários, subtarefas e histórico pertencem à tarefa, não ao vínculo com o projeto.
+- Status, prioridade, datas, descrição, responsáveis (até três), comentários, subtarefas e histórico pertencem à tarefa, não ao vínculo com o projeto.
 - Start date e Due date são opcionais e independentes.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
