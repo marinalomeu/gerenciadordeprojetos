@@ -13,10 +13,11 @@
 - [x] Definidas cinco prioridades.
 - [x] Definida necessidade de central global All Tasks e filtros.
 - [x] Definida atribuição de até três responsáveis por tarefa.
+- [x] Definido que subtarefas são completas, com responsáveis (até três), status, prioridade, datas, comentários e histórico próprios.
 
 ## Próximos passos recomendados
 1. Definir campos restantes e formulário de criação/edição de tarefa.
-2. Definir regras de subtarefas.
+2. Definir se subtarefas podem ter níveis adicionais e como o status da tarefa principal se relaciona com o andamento das subtarefas.
 3. Definir recorrência.
 4. Definir dashboard e indicadores prioritários.
 5. Definir notificações.
