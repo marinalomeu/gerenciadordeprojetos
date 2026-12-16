@@ -32,17 +32,20 @@
 - [x] Definido que permissões serão personalizáveis.
 - [x] Confirmado requisito de autorizar Claude/ChatGPT a criar, editar e excluir tarefas.
 - [x] Definidos os três conjuntos de indicadores do Dashboard: resumo operacional, visão por projeto/responsável e produtividade.
-- [x] Definidos canais de notificação: plataforma e WhatsApp.
+- [x] Definido canal de notificação do MVP: exclusivamente dentro da plataforma; WhatsApp fora do escopo por enquanto.
 - [x] Definidos eventos notificáveis configuráveis: atribuição, alteração de prazo/responsável, comentário/menção, prazo próximo e atraso.
 - [x] Confirmadas List, Board, Calendar e Workload no MVP.
 - [x] Confirmadas visualizações/filtros salvos pessoais, sem compartilhamento no MVP.
+- [x] Definido que datas e horários são opcionais.
+- [x] Definido registro de conclusão editável e possibilidade de reabertura com histórico.
+- [x] Definida lixeira restaurável para tarefas.
+- [x] Detalhada recorrência personalizada com dias específicos e intervalos configuráveis.
 
 ## Próximos passos recomendados
 1. Definir campos restantes e formulário de criação/edição de tarefa.
 2. Detalhar configuração de recorrências, apresentação visual das dependências e consolidação de tempo.
-3. Definir recorrência.
 4. Detalhar métricas, filtros e composição visual do Dashboard.
-5. Definir provedor WhatsApp, opt-in, templates, custos, limites e preferências por canal.
+5. Detalhar preferências e experiência das notificações internas.
 6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, anexos, configurações, exclusão definitiva e restauração.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
 8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
