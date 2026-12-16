@@ -43,6 +43,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-037 | Os eventos notificáveis (atribuição, alteração de prazo/responsável, comentário/menção, prazo próximo e atraso) serão configuráveis pelo usuário. | Confirmada |
 | D-038 | List, Board, Calendar e Workload Views fazem parte do MVP. | Confirmada |
 | D-039 | Cada usuário poderá salvar filtros e visualizações personalizadas privadas; compartilhamento com a equipe não entra no MVP. | Confirmada |
+| D-040 | Notificações do MVP serão exclusivamente internas à plataforma; WhatsApp fica fora do escopo por enquanto. | Confirmada |
+| D-041 | Start date e Due date podem conter data e horário opcionais; não há obrigatoriedade de horário. | Confirmada |
+| D-042 | Ao marcar uma tarefa como Done, registrar data/hora de conclusão com possibilidade de edição manual. Reabertura é permitida e deve preservar o histórico. | Confirmada |
+| D-043 | Exclusão de tarefas deve enviar o item para uma lixeira, permitindo restauração; regras de exclusão definitiva ainda serão definidas. | Confirmada |
+| D-044 | Recorrência personalizada deve permitir selecionar dias específicos da semana e do mês e configurar intervalos próprios (ex.: a cada 10 dias). | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -61,7 +66,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Uma tarefa pode depender de várias tarefas simultaneamente. Dependências sinalizam bloqueio, mas não impedem alterações ou início manual.
 - Tarefas poderão ter várias etiquetas, com cores e filtros; todos os colaboradores podem criar e editar etiquetas.
 - Tarefas e subtarefas terão estimativa de duração e registro de tempo próprios. O apontamento poderá ser feito por cronômetro (iniciar/pausar/finalizar) ou lançamento manual.
-- Start date e Due date são opcionais e independentes.
+- Start date e Due date são opcionais e independentes; cada um pode incluir data e horário opcionais.
+- Ao concluir uma tarefa, registrar data/hora com edição manual permitida; reabertura mantém histórico.
+- Exclusão de tarefas envia para lixeira restaurável; política de exclusão definitiva ainda será detalhada.
+- Notificações do MVP são exclusivamente internas; WhatsApp está fora do escopo por enquanto.
+- Recorrência personalizada aceita dias específicos da semana/mês e intervalos definidos pelo usuário.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
 - Somente administradores convidam/cadastram usuários.
