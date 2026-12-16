@@ -22,6 +22,8 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 - Start date e Due date são opcionais e independentes.
 - Prioridades: Urgent, High, Medium, Low, None.
 - Deve existir uma central All Tasks com filtros por prazo, responsável, projeto, status, pontualidade e prioridade.
+- A equipe inicial terá até cinco pessoas; permissões serão personalizáveis e projetos poderão ter acesso restrito.
+- Claude e ChatGPT poderão receber autorização explícita para criar, editar e excluir tarefas.
 
 ## Instrução para agentes e novas conversas
 
