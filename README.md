@@ -1,1 +1,30 @@
-# gerenciadordeprojetos
+# Gerenciador de Projetos e Tarefas
+
+Plataforma web responsiva para gestão de projetos, tarefas e demandas operacionais de equipe. O foco é execução do trabalho, responsabilidades, prazos, prioridades e visibilidade da operação.
+
+**Fase atual:** Product Discovery / definição do MVP. Ainda não iniciar implementação sem fechar os requisitos críticos e a stack, salvo solicitação explícita.
+
+## Fonte de verdade e continuidade
+
+Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou nova conversa deve ler os documentos abaixo antes de propor mudanças ou continuar o trabalho:
+
+1. [Briefing completo do produto](docs/PRODUCT_BRIEF.md) — visão, escopo, regras, requisitos e questões em aberto.
+2. [Registro de decisões](docs/DECISIONS.md) — decisões confirmadas e regras invariáveis.
+3. [Próximos passos e estado atual](docs/NEXT_STEPS.md) — o que já foi definido e como continuar.
+
+## Resumo das decisões fundamentais
+
+- ClickUp é a referência principal; Notion é apenas inspiração para documentação contextual mínima.
+- Existem inicialmente dois projetos e tarefas do dia a dia.
+- Uma tarefa pode não pertencer a nenhum projeto.
+- Uma tarefa pode pertencer a vários projetos, mas continua sendo um único registro, com dados globais sincronizados.
+- Status padrão: Backlog, To plan, To do, Doing, Waiting, To Review, Done.
+- Start date e Due date são opcionais e independentes.
+- Prioridades: Urgent, High, Medium, Low, None.
+- Deve existir uma central All Tasks com filtros por prazo, responsável, projeto, status, pontualidade e prioridade.
+
+## Instrução para agentes e novas conversas
+
+Antes de trabalhar, leia os três documentos de continuidade. Não peça novamente informações já registradas. Não invente decisões para questões em aberto: apresente opções ou registre uma proposta e aguarde validação. Quando uma decisão for confirmada ou o estado do projeto mudar, atualize os documentos correspondentes no repositório.
+
+Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo passo pendente.
