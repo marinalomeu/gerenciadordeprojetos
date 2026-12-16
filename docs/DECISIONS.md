@@ -38,6 +38,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-032 | Edição de tarefas é permitida a responsáveis, criadores, gestores e administradores. | Confirmada |
 | D-033 | Os perfis e permissões devem ser personalizáveis; os quatro papéis-base não formam uma matriz rígida. | Confirmada |
 | D-034 | Deve ser possível autorizar Claude e/ou ChatGPT a criar, editar e excluir tarefas. A integração deve ter identidade própria, auditoria, escopos configuráveis e revogação; detalhes de conexão e limites ainda serão especificados. | Requisito confirmado; desenho de segurança pendente |
+| D-035 | O Dashboard deve reunir resumo operacional, visão por projeto/responsável e indicadores de produtividade, incluindo entregas no prazo e tempo estimado versus realizado. | Confirmada |
+| D-036 | Notificações serão disponibilizadas dentro da plataforma e via WhatsApp. | Confirmada; integração técnica pendente |
+| D-037 | Os eventos notificáveis (atribuição, alteração de prazo/responsável, comentário/menção, prazo próximo e atraso) serão configuráveis pelo usuário. | Confirmada |
+| D-038 | List, Board, Calendar e Workload Views fazem parte do MVP. | Confirmada |
+| D-039 | Cada usuário poderá salvar filtros e visualizações personalizadas privadas; compartilhamento com a equipe não entra no MVP. | Confirmada |
 
 ## Regras invariáveis de domínio
 
