@@ -15,10 +15,11 @@
 - [x] Definida atribuição de até três responsáveis por tarefa.
 - [x] Definido que subtarefas são completas, com responsáveis (até três), status, prioridade, datas, comentários e histórico próprios.
 - [x] Limitada a hierarquia a um nível e permitido checklist marcável na descrição de tarefas e subtarefas.
+- [x] Definido que o status da tarefa principal é manual e independente; progresso das subtarefas será exibido sem alteração automática do status.
 
 ## Próximos passos recomendados
 1. Definir campos restantes e formulário de criação/edição de tarefa.
-2. Definir como o status da tarefa principal se relaciona com o andamento das subtarefas e se o checklist influencia algum status.
+2. Definir se o checklist influencia algum status (proposta atual: não; checklist é independente).
 3. Definir recorrência.
 4. Definir dashboard e indicadores prioritários.
 5. Definir notificações.
