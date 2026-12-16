@@ -22,6 +22,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-016 | Subtarefas são completas e possuem título, descrição, até três responsáveis, status, prioridade, datas, comentários e histórico próprios. | Confirmada |
 | D-017 | A hierarquia é limitada a um nível: subtarefas não podem conter subtarefas. Descrições de tarefas e subtarefas podem conter checklists com itens marcáveis. | Confirmada |
 | D-018 | O status da tarefa principal é manual e independente dos status das subtarefas. O sistema exibe o progresso agregado das subtarefas, mas não altera automaticamente o status principal. | Confirmada |
+| D-019 | Checklists na descrição de tarefas e subtarefas exibem percentual de progresso calculado pelos itens concluídos, sem alterar o status da tarefa. | Confirmada |
+| D-020 | Tarefas podem ter recorrência diária, semanal, mensal e personalizada. | Confirmada |
+| D-021 | O sistema terá dependências entre tarefas. | Confirmada |
+| D-022 | Tarefas podem ter múltiplas etiquetas, com cores e possibilidade de filtragem. | Confirmada |
+| D-023 | O sistema terá estimativa de duração e registro do tempo efetivamente gasto em tarefas. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -35,6 +40,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Descrições de tarefas principais e subtarefas podem conter checklists marcáveis; checklist não cria uma nova tarefa nem altera automaticamente o status.
 - O status da tarefa principal é controlado manualmente e não muda automaticamente com base nas subtarefas.
 - A interface pode exibir o progresso agregado das subtarefas (ex.: 3 de 5 concluídas), sem sincronização automática do status principal.
+- Checklists nas descrições de tarefas e subtarefas exibem percentual de conclusão dos itens; não alteram o status da tarefa.
+- Recorrência será suportada em frequências diárias, semanais, mensais e personalizadas; regra de geração/renovação ainda será especificada.
+- Tarefas poderão depender de outras tarefas; comportamento de bloqueio e conclusão será especificado.
+- Tarefas poderão ter várias etiquetas, com cores e filtros.
+- Tarefas terão estimativa de duração e registro do tempo efetivamente gasto; mecanismo de apontamento será especificado.
 - Start date e Due date são opcionais e independentes.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
