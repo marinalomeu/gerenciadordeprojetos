@@ -31,16 +31,21 @@
 - [x] Definidas regras-base de edição e exclusão de tarefas e projetos.
 - [x] Definido que permissões serão personalizáveis.
 - [x] Confirmado requisito de autorizar Claude/ChatGPT a criar, editar e excluir tarefas.
+- [x] Definidos os três conjuntos de indicadores do Dashboard: resumo operacional, visão por projeto/responsável e produtividade.
+- [x] Definidos canais de notificação: plataforma e WhatsApp.
+- [x] Definidos eventos notificáveis configuráveis: atribuição, alteração de prazo/responsável, comentário/menção, prazo próximo e atraso.
+- [x] Confirmadas List, Board, Calendar e Workload no MVP.
+- [x] Confirmadas visualizações/filtros salvos pessoais, sem compartilhamento no MVP.
 
 ## Próximos passos recomendados
 1. Definir campos restantes e formulário de criação/edição de tarefa.
 2. Detalhar configuração de recorrências, apresentação visual das dependências e consolidação de tempo.
 3. Definir recorrência.
-4. Definir dashboard e indicadores prioritários.
-5. Definir notificações.
+4. Detalhar métricas, filtros e composição visual do Dashboard.
+5. Definir provedor WhatsApp, opt-in, templates, custos, limites e preferências por canal.
 6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, anexos, configurações, exclusão definitiva e restauração.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
-8. Confirmar escopo do MVP (especialmente Calendar, Workload e visualizações salvas).
+8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
 9. Definir stack, arquitetura e identidade visual.
 10. Produzir especificação funcional e técnica.
 11. Prototipar fluxos principais.
@@ -56,4 +61,4 @@ Comece lendo:
 Depois, informe em uma frase a fase atual e prossiga pelo próximo item ainda não resolvido. Não refaça perguntas já respondidas. Não trate propostas como decisões confirmadas. Atualize os documentos no mesmo PR/commit de mudanças relevantes.
 
 ## Critério para considerar o MVP funcional
-Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem projeto; associar uma tarefa a múltiplos projetos sem duplicação; atribuir status, prioridade e datas opcionais; consultar todas as tarefas numa central; filtrar e buscar tarefas; e acompanhar tarefas em List e Board views.
+Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem projeto; associar uma tarefa a múltiplos projetos sem duplicação; atribuir status, prioridade e datas opcionais; consultar todas as tarefas numa central; filtrar e buscar tarefas; e acompanhar tarefas em List, Board, Calendar e Workload views.
