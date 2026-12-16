@@ -31,6 +31,13 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-025 | Uma tarefa pode depender de várias tarefas simultaneamente; dependências sinalizam bloqueio, mas não impedem alterações ou início manual. | Confirmada |
 | D-026 | Todos os colaboradores podem criar e editar etiquetas. | Confirmada |
 | D-027 | Estimativas e registros de tempo são individuais por tarefa e subtarefa. O tempo pode ser registrado por cronômetro ou lançamento manual. | Confirmada |
+| D-028 | A equipe inicial terá até cinco pessoas, sem impor esse limite como teto técnico futuro. | Confirmada |
+| D-029 | Somente administradores podem convidar ou cadastrar novos usuários. | Confirmada |
+| D-030 | A visibilidade padrão é geral, mas projetos específicos podem ser configurados como restritos. | Confirmada |
+| D-031 | Administradores e gestores podem excluir tarefas e projetos; criadores também podem excluir os próprios itens. | Confirmada |
+| D-032 | Edição de tarefas é permitida a responsáveis, criadores, gestores e administradores. | Confirmada |
+| D-033 | Os perfis e permissões devem ser personalizáveis; os quatro papéis-base não formam uma matriz rígida. | Confirmada |
+| D-034 | Deve ser possível autorizar Claude e/ou ChatGPT a criar, editar e excluir tarefas. A integração deve ter identidade própria, auditoria, escopos configuráveis e revogação; detalhes de conexão e limites ainda serão especificados. | Requisito confirmado; desenho de segurança pendente |
 
 ## Regras invariáveis de domínio
 
@@ -52,6 +59,12 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Start date e Due date são opcionais e independentes.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
+- Somente administradores convidam/cadastram usuários.
+- A visibilidade padrão é geral, com possibilidade de restringir projetos.
+- Administradores e gestores podem excluir tarefas e projetos; criadores também podem excluir os próprios itens.
+- Responsáveis, criadores, gestores e administradores podem editar tarefas.
+- Permissões são personalizáveis; os papéis-base não são rígidos.
+- Claude e ChatGPT podem receber autorização explícita para criar, editar e excluir tarefas. Ações de IA devem ser atribuíveis a uma identidade de integração, auditáveis e revogáveis.
 
 ## Como registrar novas decisões
 
