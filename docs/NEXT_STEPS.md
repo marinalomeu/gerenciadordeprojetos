@@ -12,20 +12,20 @@
 - [x] Definidas Start date e Due date opcionais.
 - [x] Definidas cinco prioridades.
 - [x] Definida necessidade de central global All Tasks e filtros.
+- [x] Definida atribuição de até três responsáveis por tarefa.
 
 ## Próximos passos recomendados
-1. Definir campos e formulário de criação/edição de tarefa.
-2. Definir se tarefas podem ter múltiplos responsáveis.
-3. Definir regras de subtarefas.
-4. Definir recorrência.
-5. Definir dashboard e indicadores prioritários.
-6. Definir notificações.
-7. Fechar matriz de permissões.
-8. Confirmar escopo do MVP (especialmente Calendar, Workload e visualizações salvas).
-9. Definir stack, arquitetura e identidade visual.
-10. Produzir especificação funcional e técnica.
-11. Prototipar fluxos principais.
-12. Implementar e validar MVP em etapas.
+1. Definir campos restantes e formulário de criação/edição de tarefa.
+2. Definir regras de subtarefas.
+3. Definir recorrência.
+4. Definir dashboard e indicadores prioritários.
+5. Definir notificações.
+6. Fechar matriz de permissões.
+7. Confirmar escopo do MVP (especialmente Calendar, Workload e visualizações salvas).
+8. Definir stack, arquitetura e identidade visual.
+9. Produzir especificação funcional e técnica.
+10. Prototipar fluxos principais.
+11. Implementar e validar MVP em etapas.
 
 ## Instruções para retomar em qualquer conversa
 Comece lendo:
