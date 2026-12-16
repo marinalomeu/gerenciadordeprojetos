@@ -27,6 +27,10 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-021 | O sistema terá dependências entre tarefas. | Confirmada |
 | D-022 | Tarefas podem ter múltiplas etiquetas, com cores e possibilidade de filtragem. | Confirmada |
 | D-023 | O sistema terá estimativa de duração e registro do tempo efetivamente gasto em tarefas. | Confirmada |
+| D-024 | Ao concluir uma tarefa recorrente, o sistema cria uma nova tarefa para a próxima ocorrência e preserva o histórico da ocorrência concluída. | Confirmada |
+| D-025 | Uma tarefa pode depender de várias tarefas simultaneamente; dependências sinalizam bloqueio, mas não impedem alterações ou início manual. | Confirmada |
+| D-026 | Todos os colaboradores podem criar e editar etiquetas. | Confirmada |
+| D-027 | Estimativas e registros de tempo são individuais por tarefa e subtarefa. O tempo pode ser registrado por cronômetro ou lançamento manual. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -41,10 +45,10 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - O status da tarefa principal é controlado manualmente e não muda automaticamente com base nas subtarefas.
 - A interface pode exibir o progresso agregado das subtarefas (ex.: 3 de 5 concluídas), sem sincronização automática do status principal.
 - Checklists nas descrições de tarefas e subtarefas exibem percentual de conclusão dos itens; não alteram o status da tarefa.
-- Recorrência será suportada em frequências diárias, semanais, mensais e personalizadas; regra de geração/renovação ainda será especificada.
-- Tarefas poderão depender de outras tarefas; comportamento de bloqueio e conclusão será especificado.
-- Tarefas poderão ter várias etiquetas, com cores e filtros.
-- Tarefas terão estimativa de duração e registro do tempo efetivamente gasto; mecanismo de apontamento será especificado.
+- Recorrência será suportada em frequências diárias, semanais, mensais e personalizadas. Ao concluir uma ocorrência, criar uma nova tarefa para a próxima ocorrência e preservar o histórico da anterior.
+- Uma tarefa pode depender de várias tarefas simultaneamente. Dependências sinalizam bloqueio, mas não impedem alterações ou início manual.
+- Tarefas poderão ter várias etiquetas, com cores e filtros; todos os colaboradores podem criar e editar etiquetas.
+- Tarefas e subtarefas terão estimativa de duração e registro de tempo próprios. O apontamento poderá ser feito por cronômetro (iniciar/pausar/finalizar) ou lançamento manual.
 - Start date e Due date são opcionais e independentes.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
