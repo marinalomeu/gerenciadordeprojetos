@@ -16,10 +16,15 @@
 - [x] Definido que subtarefas são completas, com responsáveis (até três), status, prioridade, datas, comentários e histórico próprios.
 - [x] Limitada a hierarquia a um nível e permitido checklist marcável na descrição de tarefas e subtarefas.
 - [x] Definido que o status da tarefa principal é manual e independente; progresso das subtarefas será exibido sem alteração automática do status.
+- [x] Definido que checklists exibem percentual de progresso sem alterar status.
+- [x] Confirmadas recorrências diárias, semanais, mensais e personalizadas.
+- [x] Confirmadas dependências entre tarefas.
+- [x] Confirmadas múltiplas etiquetas com cores e filtros.
+- [x] Confirmadas estimativa de duração e registro de tempo efetivamente gasto.
 
 ## Próximos passos recomendados
 1. Definir campos restantes e formulário de criação/edição de tarefa.
-2. Definir se o checklist influencia algum status (proposta atual: não; checklist é independente).
+2. Detalhar regras de recorrência, dependências, estimativa e apontamento de tempo.
 3. Definir recorrência.
 4. Definir dashboard e indicadores prioritários.
 5. Definir notificações.
