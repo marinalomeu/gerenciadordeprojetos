@@ -20,6 +20,7 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-014 | Perfis considerados: Administrador, Gestores/Líderes, Colaboradores e Visualizadores. | Proposta, permissões pendentes |
 | D-015 | Uma tarefa pode ter até três responsáveis simultaneamente (de zero a três). | Confirmada |
 | D-016 | Subtarefas são completas e possuem título, descrição, até três responsáveis, status, prioridade, datas, comentários e histórico próprios. | Confirmada |
+| D-017 | A hierarquia é limitada a um nível: subtarefas não podem conter subtarefas. Descrições de tarefas e subtarefas podem conter checklists com itens marcáveis. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -29,6 +30,8 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Status, prioridade, datas, descrição, responsáveis (até três), comentários, subtarefas e histórico pertencem à tarefa, não ao vínculo com o projeto.
 - Subtarefas têm campos e acompanhamento próprios: título, descrição, até três responsáveis, status, prioridade, datas, comentários e histórico.
 - O limite de até três responsáveis também se aplica individualmente a cada subtarefa.
+- A hierarquia de subtarefas tem apenas um nível; não há subtarefas aninhadas.
+- Descrições de tarefas principais e subtarefas podem conter checklists marcáveis; checklist não cria uma nova tarefa nem altera automaticamente o status.
 - Start date e Due date são opcionais e independentes.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
