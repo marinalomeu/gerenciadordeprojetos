@@ -7,6 +7,7 @@ const inputSchema=z.object({body:z.string().trim().min(1).max(10000)}).strict();
 export const onRequestPost=async({request,env,params}:Context):Promise<Response>=>{
  if(!env.DATABASE_URL)return Response.json({error:"Banco ainda não configurado."},{status:503});
  const member=await getAuthenticatedMember(request,env);if(!member)return Response.json({error:"Não autenticado."},{status:401});
+ if(member.role==="Viewer")return Response.json({error:"Permissão insuficiente."},{status:403});
  let body:unknown;try{body=await request.json()}catch{return Response.json({error:"Dados inválidos."},{status:400})}
  const parsed=inputSchema.safeParse(body);if(!parsed.success)return Response.json({error:"Comentário inválido."},{status:400});
  const sql=neon(env.DATABASE_URL);
