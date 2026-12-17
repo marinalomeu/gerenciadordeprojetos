@@ -48,10 +48,10 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - O MVP deverá operar com custo recorrente de R$ 0, utilizando exclusivamente ferramentas e planos gratuitos; nenhum serviço pago poderá ser ativado sem aprovação explícita.
 - Equipe inicial de três pessoas; arquitetura preparada para crescimento, sem dimensionamento ou contratação antecipada de infraestrutura.
 - Identidade visual: fundo off-white, azul escuro empoeirado/fechado para navegação e detalhes. Cores funcionais permanecem independentes para status, prioridades, etiquetas, alertas e indicadores.
-- A logo oficial será fornecida pelo usuário e incorporada posteriormente.
+- A logo oficial fornecida pelo usuário será aplicada no canto superior esquerdo.
 - UX inspirada em ClickUp e Notion, priorizando navegação intuitiva, hierarquia clara e interface limpa.
-- Stack candidata gratuita: Next.js + TypeScript, PostgreSQL em plano gratuito (Neon ou alternativa equivalente), Drizzle ORM, autenticação open-source, Tailwind CSS e componentes acessíveis. Provedor e limites devem ser validados antes da implementação.
+- Stack aprovada: React + Vite + TypeScript, Cloudflare Pages + Pages Functions, Neon PostgreSQL e autenticação Neon Managed Better Auth (sujeita à validação do fluxo completo). Drizzle ORM, Zod, Tailwind CSS e componentes acessíveis são a base técnica proposta.
 - A logo oficial fornecida (wordmark VALOR INTERNACIONAL, branca e com fundo transparente) deverá aparecer no canto superior esquerdo do gerenciador, preservando proporção e transparência.
-- Arquitetura-base aprovada: Cloudflare Pages + Supabase + React/Vite/TypeScript.
+- Arquitetura-base revisada: Cloudflare Pages + Neon PostgreSQL + React/Vite/TypeScript; Cloudflare Pages Functions será a camada intermediária de API e autorização.
 - Endereço inicial: subdomínio gratuito fornecido pela Cloudflare; domínio próprio fica para uma etapa futura, se desejado.
-- A especificação técnica inicial está em [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md). Supabase foi mantido por integrar Auth, API, RLS e Realtime, reduzindo a necessidade de backend próprio no MVP; Neon permanece alternativa válida, mas exigiria camada de API/autorização adicional para esta SPA.
+- A especificação técnica está em [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md). Neon foi escolhido como backend PostgreSQL; a aplicação não acessará o banco diretamente pelo navegador. A API server-side em Cloudflare Pages Functions validará identidade e permissões antes de consultar o banco.
