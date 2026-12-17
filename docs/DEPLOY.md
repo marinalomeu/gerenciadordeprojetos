@@ -20,6 +20,7 @@ Em **Settings → Secrets and variables → Actions → New repository secret**:
 
 O workflow **Database migrations** (`.github/workflows/database-migrate.yml`) aplica `drizzle/migrations/*.sql` em ordem, uma vez cada (controle em `schema_migrations`):
 - automaticamente a cada push na `main` que altere migrations (produção);
+- em cada pull request que altere migrations: aplica no banco `preview` e, em produção, só testa a conexão e lista pendentes;
 - manualmente em **Actions → Database migrations → Run workflow**, escolhendo `production` ou `preview` (com opção de só listar pendentes).
 
 ## 3. Cloudflare Pages (site + API)

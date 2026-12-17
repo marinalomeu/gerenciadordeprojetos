@@ -2,12 +2,20 @@ name: Database migrations
 
 # Aplica as migrations SQL de drizzle/migrations no Neon, em ordem, uma vez cada.
 # Cada arquivo roda numa transação junto com o registro em schema_migrations.
-# Secrets necessários no repositório: DATABASE_URL (produção) e, opcionalmente,
+# Secrets necessários no repositório: DATABASE_URL (produção) e
 # DATABASE_URL_PREVIEW (branch "preview" do Neon, usado pelos deploys de pré-visualização).
+#
+# - push na main: aplica em produção.
+# - pull request: aplica no banco preview e, em produção, só testa a conexão e lista pendentes.
+# - manual: escolhe o destino e se é só listagem (dry run).
 
 on:
   push:
     branches: [main]
+    paths:
+      - "drizzle/migrations/**"
+      - ".github/workflows/database-migrate.yml"
+  pull_request:
     paths:
       - "drizzle/migrations/**"
       - ".github/workflows/database-migrate.yml"
@@ -23,19 +31,25 @@ on:
         type: boolean
         default: false
 
-concurrency:
-  group: database-migrate-${{ github.event.inputs.target || 'production' }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
 jobs:
   migrate:
+    name: migrate (${{ matrix.target }}${{ matrix.dry_run == 'true' && ', dry run' || '' }})
     runs-on: ubuntu-latest
+    # PRs de forks não recebem secrets; não roda nesses casos.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"target":"preview","dry_run":"false"},{"target":"production","dry_run":"true"}]' || format('[{{"target":"{0}","dry_run":"{1}"}}]', github.event.inputs.target || 'production', github.event.inputs.dry_run || 'false')) }}
+    concurrency:
+      group: database-migrate-${{ matrix.target }}
+      cancel-in-progress: false
     env:
-      TARGET: ${{ github.event.inputs.target || 'production' }}
-      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+      TARGET: ${{ matrix.target }}
+      DRY_RUN: ${{ matrix.dry_run }}
       PRODUCTION_URL: ${{ secrets.DATABASE_URL }}
       PREVIEW_URL: ${{ secrets.DATABASE_URL_PREVIEW }}
     steps:
@@ -57,8 +71,16 @@ jobs:
         run: |
           set -euo pipefail
           export PGCONNECT_TIMEOUT=30
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());"
-          applied=$(psql "$DATABASE_URL" -At -c "SELECT name FROM schema_migrations ORDER BY name;")
+          psql "$DATABASE_URL" -At -c "SELECT 'conectado: ' || current_database() || ' · ' || split_part(version(), ' on ', 1);"
+          if [ "$DRY_RUN" = "true" ]; then
+            # Dry run não altera nada: só lê o controle se ele já existir.
+            exists=$(psql "$DATABASE_URL" -At -c "SELECT to_regclass('public.schema_migrations') IS NOT NULL;")
+            applied=""
+            if [ "$exists" = "t" ]; then applied=$(psql "$DATABASE_URL" -At -c "SELECT name FROM schema_migrations ORDER BY name;"); fi
+          else
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());"
+            applied=$(psql "$DATABASE_URL" -At -c "SELECT name FROM schema_migrations ORDER BY name;")
+          fi
           pending=0
           for file in $(ls drizzle/migrations/*.sql | sort); do
             name=$(basename "$file")
@@ -77,9 +99,11 @@ jobs:
               -c "INSERT INTO schema_migrations (name) VALUES ('$name');"
           done
           echo "Destino: $TARGET · pendentes encontradas: $pending · dry run: $DRY_RUN" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Migrations ($TARGET)::conexão ok · pendentes: $pending · dry run: $DRY_RUN"
 
       - name: Verificar esquema
         if: env.DRY_RUN != 'true'
         run: |
-          psql "$DATABASE_URL" -At -c "SELECT 'tabelas: ' || count(*) FROM information_schema.tables WHERE table_schema = 'public';"
-          psql "$DATABASE_URL" -At -c "SELECT 'bootstrap concluído: ' || (completed_at IS NOT NULL) FROM bootstrap_state;"
+          tables=$(psql "$DATABASE_URL" -At -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';")
+          boot=$(psql "$DATABASE_URL" -At -c "SELECT completed_at IS NOT NULL FROM bootstrap_state;")
+          echo "::notice title=Esquema ($TARGET)::tabelas: $tables · configuração inicial concluída: $boot"
