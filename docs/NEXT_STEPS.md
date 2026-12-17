@@ -44,13 +44,17 @@
 - [x] Definida edição de recorrência com escolha entre próxima ocorrência ou todas as futuras.
 - [x] Definida exclusão isolada de ocorrência recorrente, sem cancelar a série.
 - [x] Definidas preferências de notificações por evento, projeto acompanhado e programação/horários de recebimento.
+- [x] Definidos campos personalizados globais e por projeto.
+- [x] Definido uso de links externos no lugar de upload de arquivos no MVP.
+- [x] Definido fuso padrão do workspace com visualização no fuso local de cada usuário.
 
 ## Próximos passos recomendados
-1. Definir campos restantes e formulário de criação/edição de tarefa.
+1. Detalhar os tipos, validações e regras de gestão dos campos personalizados e fechar o formulário de criação/edição de tarefa.
 2. Detalhar configuração de recorrências, apresentação visual das dependências e consolidação de tempo.
+3. Definir fuso horário padrão do workspace, processo de configuração e comportamento de armazenamento/conversão.
 4. Detalhar métricas, filtros e composição visual do Dashboard.
 5. Detalhar a experiência visual das notificações internas e dos resumos programados.
-6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, anexos, configurações e exclusão definitiva.
+6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, configurações e exclusão definitiva.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
 8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
 9. Definir stack, arquitetura e identidade visual.
