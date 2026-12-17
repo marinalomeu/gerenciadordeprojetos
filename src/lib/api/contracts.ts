@@ -1,0 +1,118 @@
+/** HTTP contracts for the currently implemented Pages Functions.
+ * Keep these types aligned with functions/api. Do not treat them as proof that
+ * the remote database has been provisioned or that the endpoints are live.
+ */
+
+export type MemberRole = "Admin" | "Manager" | "Collaborator" | "Viewer";
+export type TaskStatus =
+  | "Backlog"
+  | "To plan"
+  | "To do"
+  | "Doing"
+  | "Waiting"
+  | "To Review"
+  | "Done";
+export type TaskPriority = "Urgent" | "High" | "Medium" | "Low" | "None";
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  displayName: string;
+  role: MemberRole;
+  timezone: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  user: SessionUser;
+}
+
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  description: string | null;
+  isRestricted: boolean;
+  canViewContent: boolean;
+  createdAt: string;
+}
+
+export interface CreateProjectInput {
+  name: string;
+  description?: string | null;
+  isRestricted?: boolean;
+  memberIds?: string[];
+}
+
+export interface ProjectListResponse {
+  projects: ProjectSummary[];
+}
+
+export interface TaskProjectRef {
+  id: string;
+  name: string;
+}
+
+export interface TaskAssigneeRef {
+  id: string;
+  displayName: string;
+}
+
+/** The current GET /api/tasks response uses database-style snake_case keys. */
+export interface TaskSummary {
+  id: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  start_date: string | null;
+  due_date: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  projects: TaskProjectRef[];
+  assignees: TaskAssigneeRef[];
+}
+
+export interface CreateTaskInput {
+  title: string;
+  description?: string | null;
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  startDate?: string | null;
+  dueDate?: string | null;
+  projectIds?: string[];
+  assigneeIds?: string[];
+}
+
+export type UpdateTaskInput = Partial<CreateTaskInput>;
+
+export interface TaskListResponse {
+  tasks: TaskSummary[];
+}
+
+export interface CreatedResponse {
+  id: string;
+  created: true;
+}
+
+export interface UpdatedResponse {
+  updated: true;
+}
+
+export interface DeletedResponse {
+  deleted: true;
+  retentionDays: 60;
+}
+
+export interface OkResponse {
+  ok: true;
+}
+
+export interface ApiErrorBody {
+  error?: string;
+  details?: unknown;
+}
