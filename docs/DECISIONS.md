@@ -53,6 +53,9 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-047 | Ao editar uma tarefa recorrente, o usuário escolhe entre alterar somente a próxima ocorrência ou todas as ocorrências futuras. | Confirmada |
 | D-048 | Excluir uma ocorrência recorrente remove somente aquela ocorrência; as próximas ocorrências permanecem ativas. | Confirmada |
 | D-049 | Preferências de notificações internas permitem configurar tipos de evento, projetos acompanhados e horários/programação de recebimento, incluindo resumos periódicos. | Confirmada |
+| D-050 | O sistema permitirá campos personalizados globais e campos personalizados específicos por projeto. | Confirmada; tipos e regras pendentes |
+| D-051 | No MVP, tarefas aceitarão links externos relacionados; upload e armazenamento de arquivos ficam fora do escopo. | Confirmada |
+| D-052 | O workspace terá um fuso horário padrão, e cada usuário visualizará datas/horários no próprio fuso. | Confirmada; regras de configuração e armazenamento pendentes |
 
 ## Regras invariáveis de domínio
 
@@ -73,7 +76,10 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Tarefas e subtarefas terão estimativa de duração e registro de tempo próprios. O apontamento poderá ser feito por cronômetro (iniciar/pausar/finalizar) ou lançamento manual.
 - Start date e Due date são opcionais e independentes; cada um pode incluir data e horário opcionais.
 - Ao concluir uma tarefa, registrar data/hora com edição manual permitida; reabertura mantém histórico.
-- Exclusão de tarefas envia para lixeira restaurável; política de exclusão definitiva ainda será detalhada.
+- Exclusão de tarefas envia para lixeira restaurável; retenção de 60 dias e exclusão definitiva após o prazo.
+- Campos personalizados podem ser globais ou específicos por projeto.
+- No MVP, referências e anexos contextuais serão representados por links externos; não haverá upload/armazenamento de arquivos.
+- O workspace define um fuso horário padrão; cada usuário visualiza datas e horários no próprio fuso.
 - Notificações do MVP são exclusivamente internas; canais externos estão fora do escopo por enquanto.
 - Preferências de notificação abrangem tipos de evento, projetos acompanhados e programação/horários de recebimento.
 - Tarefas permanecem na lixeira por 60 dias; após esse prazo, são removidas definitivamente.
