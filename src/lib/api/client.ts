@@ -105,7 +105,7 @@ export const api = {
     });
   },
 
-  listTasks() {
+  listCustomFields(projectId?: string, includeArchived = false) {\n    const query = new URLSearchParams();\n    if (projectId) query.set("projectId", projectId);\n    if (includeArchived) query.set("includeArchived", "true");\n    const suffix = query.size ? `?${query.toString()}` : "";\n    return request<{ fields: CustomFieldDefinition[] }>(`/api/custom-fields${suffix}`);\n  },\n\n  createCustomField(input: CreateCustomFieldInput) {\n    return request<CreatedResponse>("/api/custom-fields", { method: "POST", body: JSON.stringify(input) });\n  },\n\n  updateCustomField(id: string, input: UpdateCustomFieldInput) {\n    return request<UpdatedResponse>(`/api/custom-fields/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });\n  },\n\n  deleteCustomField(id: string) {\n    return request<{ deleted: true }>(`/api/custom-fields/${encodeURIComponent(id)}`, { method: "DELETE" });\n  },\n\n  getTaskCustomFields(taskId: string) {\n    return request<{ fields: TaskCustomFieldValue[] }>(`/api/tasks/${encodeURIComponent(taskId)}/custom-fields`);\n  },\n\n  setTaskCustomFieldValues(taskId: string, values: Record<string, string | number | boolean | null>) {\n    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/custom-fields`, { method: "PUT", body: JSON.stringify({ values }) });\n  },\n\n  listTasks() {
     return request<TaskListResponse>("/api/tasks");
   },
 

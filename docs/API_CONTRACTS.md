@@ -42,7 +42,7 @@
 | POST | `/api/tasks` | Sim, exceto Viewer | Implementado |
 | PATCH | `/api/tasks/:id` | Criador, responsável, Manager ou Admin | Implementado |
 | DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |\n| GET/PUT | `/api/tasks/:id/dependencies` | Leitura: membro com acesso; escrita: criador, responsável, Manager ou Admin | Implementado (bloqueio visual, sem bloquear conclusão) |
-| GET/PUT/DELETE | `/api/tasks/:id/recurrence` | Leitura: membro com acesso; escrita: criador, responsável, Manager ou Admin | Implementado no código; requer migration 0002 |
+| GET/PUT/DELETE | `/api/tasks/:id/recurrence` | Leitura: membro com acesso; escrita: criador, responsável, Manager ou Admin | Implementado no código; requer migration 0002 |\n| GET/POST | `/api/custom-fields` | Membro ativo; criação: Admin/Manager | Implementado; requer migration 0003 |\n| PATCH/DELETE | `/api/custom-fields/:id` | Admin/Manager | Implementado; requer migration 0003 |\n| GET/PUT | `/api/tasks/:id/custom-fields` | Leitura: membro com acesso; escrita: criador, responsável, Manager ou Admin | Implementado; requer migration 0003 |
 | POST | `/api/admin/bootstrap` | Segredo de bootstrap, uso único | Implementado; não habilitar ainda |
 | GET | `/api/health` | Não | Implementado |
 
@@ -122,7 +122,7 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 `DELETE /api/tasks/:id` marca `deleted_at`; não exclui definitivamente. Resposta 200: `{ "deleted": true, "retentionDays": 60 }`.
 
-### Dependências entre tarefas\n\n`GET /api/tasks/:id/dependencies` retorna `{ dependencies: [...] }`, com título, status, vencimento e `is_satisfied` (verdadeiro quando a tarefa predecessora está Done). `PUT` recebe `{ dependsOnTaskIds: [uuid] }` e substitui a lista inteira. O servidor valida workspace, acesso a projetos restritos, duplicatas, autorreferência e ciclos; relações são soft-blocking e não impedem alteração manual de status ou conclusão. A escrita exige permissão de edição da tarefa.\n\n### Recorrência
+### Campos personalizados\n\n`GET /api/custom-fields` lista os campos ativos do workspace; `projectId` inclui os campos globais e os específicos daquele projeto. Admin/Manager podem solicitar `includeArchived=true`. `POST` cria definições globais (`projectId: null`) ou vinculadas a projeto, com `name`, `fieldType`, `isRequired` e `options` (obrigatório para `select`). Tipos: `short_text`, `long_text`, `number`, `date`, `select`, `checkbox`, `url` e `currency`.\n\n`PATCH /api/custom-fields/:id` altera nome, obrigatoriedade e opções; `archived: true/false` arquiva/restaura sem apagar valores históricos. `DELETE` exclui permanentemente a definição e os valores vinculados. Apenas Admin/Manager gerenciam definições.\n\n`GET /api/tasks/:id/custom-fields` retorna os campos globais e os campos dos projetos associados à tarefa, com valores atuais. `PUT` recebe `{ values: { "field-uuid": valor } }` e atualiza somente os IDs enviados; `null` ou string vazia remove um valor não obrigatório. Campos obrigatórios precisam estar preenchidos antes de salvar. Valores são validados conforme o tipo; URLs aceitam apenas HTTP/HTTPS. A alteração exige permissão de edição da tarefa.\n\n### Dependências entre tarefas\n\n`GET /api/tasks/:id/dependencies` retorna `{ dependencies: [...] }`, com título, status, vencimento e `is_satisfied` (verdadeiro quando a tarefa predecessora está Done). `PUT` recebe `{ dependsOnTaskIds: [uuid] }` e substitui a lista inteira. O servidor valida workspace, acesso a projetos restritos, duplicatas, autorreferência e ciclos; relações são soft-blocking e não impedem alteração manual de status ou conclusão. A escrita exige permissão de edição da tarefa.\n\n### Recorrência
 
 `GET /api/tasks/:id/recurrence` retorna `{ recurrence: null }` quando a tarefa não pertence a uma série, ou a regra e os dados da ocorrência atual.
 
@@ -159,7 +159,7 @@ Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks
 - Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.
 - A lixeira não possui paginação nem filtro de data; lista até 500 tarefas visíveis.
 - Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
-- Não existem ainda APIs para relatórios agregados de tempo ou campos personalizados. Recorrência e dependências possuem endpoints; geração de ocorrências depende da migration 0002 aplicada no banco.
+- Não existem ainda APIs para relatórios agregados de tempo. Campos personalizados dependem da migration 0003; recorrência depende da migration 0002.
 - O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
 - A API depende de `DATABASE_URL`; sem ela, endpoints de domínio não estarão operacionais.
 
@@ -174,5 +174,5 @@ Claude pode desenhar e implementar telas em paralelo. Para telas cujo backend ai
 3. Lixeira: listagem, restauração e expurgo após retenção, com autorização contextual.
 4. Subtarefas, comentários, tags e links externos.
 5. Registros de tempo, timer e relatórios.
-6. Campos personalizados e relatórios agregados.
+6. Relatórios agregados de tempo e produtividade.
 7. Testes de integração PostgreSQL e matriz de autorização completa.

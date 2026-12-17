@@ -143,7 +143,7 @@ export const customFieldDefinitions = pgTable("custom_field_definitions", {
   archivedAt: timestamp("archived_at", { withTimezone: true }),
   createdBy: uuid("created_by").notNull().references(() => members.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
-}, table => [index("custom_fields_scope_idx").on(table.workspaceId, table.projectId)]);
+}, table => [index("custom_fields_scope_idx").on(table.workspaceId, table.projectId), index("custom_field_definitions_workspace_active_idx").on(table.workspaceId, table.archivedAt, table.projectId)]);
 
 export const taskCustomValues = pgTable("task_custom_values", {
   taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
@@ -151,7 +151,7 @@ export const taskCustomValues = pgTable("task_custom_values", {
   value: jsonb("value"),
   updatedBy: uuid("updated_by").notNull().references(() => members.id),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
-}, table => [primaryKey({ columns: [table.taskId, table.fieldId] })]);
+}, table => [primaryKey({ columns: [table.taskId, table.fieldId] }), index("task_custom_values_field_idx").on(table.fieldId)]);
 
 export const taskRecurrenceRules = pgTable("task_recurrence_rules", {
   id: uuid("id").defaultRandom().primaryKey(),
