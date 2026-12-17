@@ -403,3 +403,19 @@ As quatro visualizações e as notificações internas definidas fazem parte do 
 ## 23. Justificativa da escolha do backend
 
 Supabase permanece como backend aprovado para o MVP por integrar autenticação, PostgreSQL, Data API, RLS e Realtime, permitindo que a SPA React consuma operações autorizadas diretamente com políticas no banco e reduzindo a quantidade de backend próprio a construir e manter. Neon é alternativa tecnicamente válida, com maior cota de armazenamento gratuito e branching, mas a arquitetura recomendada para uma SPA nova exigiria camada intermediária de API/autorização e mais trabalho de implementação. A escolha poderá ser reavaliada se branching, capacidade ou necessidades operacionais justificarem a mudança. Detalhes em `docs/TECHNICAL_SPEC.md`.
+
+
+## 24. Matriz de permissões aprovada
+
+A matriz de permissões e suas regras contextuais foram fechadas e substituem a questão em aberto sobre permissões por perfil/usuário/projeto da seção 16.
+
+- Perfis-base: Admin, Manager/Leader, Collaborator e Viewer.
+- Permissões podem ser personalizadas por perfil, sem exceções individuais por usuário no MVP.
+- As permissões são globais por usuário; acesso a projetos restritos é verificado separadamente.
+- Administradores podem autorizar gestores específicos a administrar departamentos e subequipes. O papel de gestor, por si só, não concede essa capacidade.
+- Viewer tem somente leitura dentro da plataforma, sem exportação de dados ou relatórios.
+- Permanecem válidas as regras contextuais já definidas: responsáveis/criadores/gestores/admins editam tarefas; autores/gestores/admins moderam comentários; quem edita tarefa gerencia links; criador do projeto/gestores/admins configuram projeto e membros; somente admins excluem projetos; admins/gestores/criadores excluem definitivamente tarefas; qualquer usuário com acesso de leitura pode restaurar tarefa.
+- Não permitir autoelevação de permissões nem concessão de autoridade superior à própria. Revogar acesso imediatamente ao remover membros, invalidar sessões de usuários desativados e auditar ações administrativas relevantes.
+- A especificação técnica detalha capabilities, validação server-side e cenários de teste em `docs/TECHNICAL_SPEC.md`.
+
+A questão sobre permissões da seção 16 está resolvida. A configuração de departamentos anteriormente descrita como exclusiva de administradores foi refinada: gestores podem administrá-los somente quando autorizados por um administrador.
