@@ -16,6 +16,7 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
   const member = await getAuthenticatedMember(request, env);
   if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
   const sql = neon(env.DATABASE_URL);
+  const includeArchived = new URL(request.url).searchParams.get("includeArchived") === "true" && (member.role === "Admin" || member.role === "Manager");
   const projects = await sql`
     SELECT p.id, p.name,
       CASE WHEN p.is_restricted = false OR EXISTS (
@@ -25,9 +26,9 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
       (p.is_restricted = false OR EXISTS (
         SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id}
       )) AS "canViewContent",
-      p.created_at AS "createdAt"
+      p.created_at AS "createdAt", p.archived_at AS "archivedAt"
     FROM projects p
-    WHERE p.workspace_id = ${member.workspace_id} AND p.archived_at IS NULL
+    WHERE p.workspace_id = ${member.workspace_id} AND (p.archived_at IS NULL OR ${includeArchived})
     ORDER BY p.created_at DESC
   `;
   return Response.json({ projects }, { headers: { "Cache-Control": "no-store" } });
