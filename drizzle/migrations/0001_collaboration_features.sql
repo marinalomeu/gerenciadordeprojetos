@@ -127,9 +127,11 @@ CREATE INDEX audit_logs_actor_created_idx ON audit_logs(actor_id, created_at DES
 CREATE TABLE login_attempts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email_hash varchar(64) NOT NULL,
+  ip_hash varchar(64) NOT NULL,
   attempted_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX login_attempts_email_time_idx ON login_attempts(email_hash, attempted_at DESC);
+CREATE INDEX login_attempts_ip_time_idx ON login_attempts(ip_hash, attempted_at DESC);
 
 -- Single-use bootstrap gate. The bootstrap endpoint claims this row and creates
 -- the workspace and exactly three members in one transaction.
