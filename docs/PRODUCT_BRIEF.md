@@ -146,7 +146,7 @@ Confirmados ou previstos:
 - Responsáveis: de zero a três usuários por tarefa (máximo de três).
 - Criador.
 - Comentários.
-- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis, com percentual de progresso calculado a partir dos itens concluídos; o checklist não altera o status da tarefa. Tarefas podem ser recorrentes (diárias, semanais, mensais e personalizadas); ao concluir uma ocorrência, o sistema cria uma nova tarefa para a próxima ocorrência e preserva o histórico da anterior. Uma tarefa pode depender de várias tarefas simultaneamente. Dependências sinalizam bloqueio, mas não impedem alterações ou início manual. No detalhe da tarefa, devem existir listas de tarefas das quais ela depende e de tarefas que dependem dela. Etiquetas podem ser criadas e editadas por todos os colaboradores. Estimativa de duração e registro de tempo efetivamente gasto são individuais por tarefa e subtarefa; o tempo pode ser registrado por cronômetro (iniciar/pausar/finalizar) e por lançamento manual. Cada registro de tempo contém responsável, data, duração e descrição do trabalho realizado. Devem existir relatórios de tempo por pessoa, projeto e período. A visibilidade dos registros é controlada por permissões configuráveis. O status da tarefa principal é manual e independente dos status das subtarefas; o sistema pode exibir o progresso agregado (por exemplo, 3 de 5 concluídas), mas não altera automaticamente o status da tarefa principal.
+- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis, com percentual de progresso calculado a partir dos itens concluídos; o checklist não altera o status da tarefa. Tarefas podem ser recorrentes (diárias, semanais, mensais e personalizadas); ao concluir uma ocorrência, o sistema cria uma nova tarefa para a próxima ocorrência e preserva o histórico da anterior. Uma tarefa pode depender de várias tarefas simultaneamente. Dependências sinalizam bloqueio, mas não impedem alterações ou início manual. No detalhe da tarefa, devem existir listas de tarefas das quais ela depende e de tarefas que dependem dela. Etiquetas podem ser criadas e editadas por todos os colaboradores. Estimativa de duração e registro de tempo efetivamente gasto são individuais por tarefa e subtarefa; o tempo pode ser registrado por cronômetro (iniciar/pausar/finalizar) e por lançamento manual. Cada registro de tempo contém responsável, data, duração e descrição do trabalho realizado. Devem existir relatórios de tempo por pessoa, projeto e período. A visibilidade dos registros é controlada por permissões configuráveis. O criador do registro, gestores e administradores podem editar apontamentos; gestores e administradores podem lançar tempo em nome de terceiros. Cada usuário pode manter um cronômetro ativo por tarefa, podendo ter cronômetros ativos em tarefas diferentes simultaneamente. O status da tarefa principal é manual e independente dos status das subtarefas; o sistema pode exibir o progresso agregado (por exemplo, 3 de 5 concluídas), mas não altera automaticamente o status da tarefa principal.
 - Links externos relacionados à tarefa. Upload de arquivos não faz parte do MVP.
 - Histórico de alterações.
 
@@ -187,8 +187,12 @@ A identidade visual, navegação definitiva e design system ainda serão definid
 - O sistema permitirá campos personalizados globais (disponíveis transversalmente) e campos específicos de cada projeto.
 - Tipos confirmados para o MVP: texto curto, texto longo, número, data, seleção de opções, checkbox, URL e moeda.
 - A arquitetura deverá permitir a inclusão de novos tipos de campo no futuro.
-- A criação, edição e exclusão de campos seguirá permissões configuráveis por projeto.
-- Validações, opções de seleção, obrigatoriedade, valores padrão, filtros e comportamento de edição ainda serão detalhados.
+- A obrigatoriedade dos campos pode ser definida globalmente ou por projeto.
+- Campos podem ser arquivados, preservando dados e histórico, ou excluídos definitivamente.
+- A criação, edição, arquivamento e exclusão de campos seguirá permissões configuráveis por projeto.
+- A obrigatoriedade pode ser configurada globalmente ou por projeto.
+- Campos podem ser arquivados (preservando valores e histórico) ou excluídos definitivamente.
+- Validações, opções de seleção, valores padrão, filtros e comportamento detalhado de edição ainda serão especificados.
 
 ## 13. Dashboard, indicadores e notificações
 
@@ -258,8 +262,10 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 13. (Resolvida) Ao marcar Done, registrar data/hora de conclusão com possibilidade de edição manual; tarefas podem ser reabertas mantendo histórico.
 14. (Resolvida) Haverá dependências múltiplas entre tarefas, com sinalização de bloqueio sem impedir ações manuais; o detalhe exibirá listas de predecessoras e sucessoras.
 17. (Parcialmente resolvida) Campos personalizados globais e por projeto; tipos iniciais confirmados, com expansão futura. Faltam validações e regras detalhadas.
-18. (Parcialmente resolvida) Registros de tempo individuais e relatórios por pessoa/projeto/período definidos; visibilidade configurável, matriz específica pendente.
-19. (Resolvida) Momento de criação da próxima ocorrência recorrente configurável por série.
+18. (Parcialmente resolvida) Registros de tempo individuais, relatórios por pessoa/projeto/período e regras de edição/apontamento em nome de terceiros definidos; matriz de visibilidade detalhada pendente.
+19. (Resolvida) Momento de criação da próxima ocorrência recorrente configurável por série: imediata, programada ou próxima ao vencimento.
+20. (Resolvida) Obrigatoriedade de campos personalizados configurável globalmente ou por projeto; campos podem ser arquivados ou excluídos definitivamente.
+21. (Resolvida) Criador, gestores e administradores podem editar apontamentos; gestores e administradores podem lançar tempo em nome de terceiros; um cronômetro por tarefa por usuário, permitindo vários simultâneos em tarefas diferentes.
 15. Quais são os nomes e contextos dos dois projetos iniciais?
 16. Qual stack, identidade visual e ambiente de deploy serão adotados?
 
