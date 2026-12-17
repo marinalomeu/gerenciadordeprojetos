@@ -1,8 +1,18 @@
 -- Task recurrence series and generated occurrence tracking.
 ALTER TABLE task_recurrence_rules
   ADD COLUMN series_id uuid NOT NULL DEFAULT gen_random_uuid(),
+  ADD COLUMN anchor_day smallint NOT NULL DEFAULT 1,
+  ADD COLUMN anchor_is_month_end boolean NOT NULL DEFAULT false,
   ADD COLUMN is_active boolean NOT NULL DEFAULT true,
   ADD COLUMN updated_at timestamptz NOT NULL DEFAULT now();
+
+UPDATE task_recurrence_rules r SET
+  anchor_day = EXTRACT(DAY FROM COALESCE(t.due_date, t.start_date, r.created_at::date))::smallint,
+  anchor_is_month_end = COALESCE(t.due_date, t.start_date, r.created_at::date) =
+    (date_trunc('month', COALESCE(t.due_date, t.start_date, r.created_at::date)::timestamp) + interval '1 month - 1 day')::date
+FROM tasks t WHERE t.id = r.task_id;
+
+ALTER TABLE task_recurrence_rules ADD CONSTRAINT task_recurrence_anchor_day_check CHECK (anchor_day BETWEEN 1 AND 31);
 
 CREATE UNIQUE INDEX task_recurrence_rules_task_uq ON task_recurrence_rules(task_id);
 CREATE UNIQUE INDEX task_recurrence_rules_series_uq ON task_recurrence_rules(series_id);
