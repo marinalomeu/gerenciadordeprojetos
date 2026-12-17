@@ -108,7 +108,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   }
 
   const statusChanged = input.status !== undefined && input.status !== current.status;
-  let recurrenceQueries = [];
+  let recurrenceQueries: Parameters<typeof sql.transaction>[0] = [];
   if (statusChanged && input.status === "Done") {
     const recurrenceRows = await sql`
       SELECT r.id AS rule_id, r.next_occurrence, r.ends_at, r.frequency, r.interval_count, r.weekdays,
