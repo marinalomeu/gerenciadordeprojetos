@@ -419,3 +419,13 @@ A matriz de permissões e suas regras contextuais foram fechadas e substituem a 
 - A especificação técnica detalha capabilities, validação server-side e cenários de teste em `docs/TECHNICAL_SPEC.md`.
 
 A questão sobre permissões da seção 16 está resolvida. A configuração de departamentos anteriormente descrita como exclusiva de administradores foi refinada: gestores podem administrá-los somente quando autorizados por um administrador.
+
+
+## 25. Bootstrap do primeiro administrador e convites aprovados
+
+- Não haverá cadastro público. O primeiro Admin será criado por bootstrap protegido, de uso único, com segredo temporário exclusivamente server-side; após a criação, o bootstrap fica desabilitado.
+- Somente Admin convida/cadastra usuários na plataforma. Convites são individuais, vinculados ao e-mail, com token seguro de uso único e validade de sete dias. O destinatário confirma sua identidade, configura a conta e consome o convite. Admin pode revogar convites pendentes.
+- O canal de entrega será escolhido na prova de conceito, priorizando custo zero. Não contratar provedor de e-mail nem habilitar serviço pago sem aprovação; se necessário, usar disponibilização controlada do link para compartilhamento pelo Admin.
+- Criador do projeto, gestores e Admin podem adicionar ao projeto usuários já cadastrados, sem criar novas contas nem alterar seus perfis globais.
+- Registrar eventos de criação, consumo, expiração e revogação dos convites sem armazenar tokens em texto puro. O último Admin ativo não pode ser removido/rebaixado sem substituição.
+- Detalhes de implementação e testes constam em docs/TECHNICAL_SPEC.md.
