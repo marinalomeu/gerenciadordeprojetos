@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
-import { hashPassword, sha256 } from "../_shared/security";
+import { constantTimeEqual, hashPassword, sha256 } from "../_shared/security";
 import type { AppEnv } from "../_shared/types";
 
 interface Context { request: Request; env: AppEnv & { BOOTSTRAP_SECRET?: string } }
@@ -16,8 +16,8 @@ const inputSchema = z.object({
 }).superRefine((value, context) => {
   const emails = value.users.map(user => user.email.toLowerCase());
   if (new Set(emails).size !== 3) context.addIssue({ code: "custom", message: "Os três e-mails devem ser diferentes.", path: ["users"] });
-  if (value.users.filter(user => user.role === "Admin").length !== 1) {
-    context.addIssue({ code: "custom", message: "É necessário definir exatamente um Admin.", path: ["users"] });
+  if (value.users.filter(user => user.role === "Admin").length < 1) {
+    context.addIssue({ code: "custom", message: "É necessário definir ao menos um Admin.", path: ["users"] });
   }
 });
 
@@ -29,14 +29,14 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   if (!authorization.startsWith("Bearer ")) return Response.json({ error: "Não autorizado." }, { status: 401 });
   const providedHash = await sha256(authorization.slice(7));
   const expectedHash = await sha256(env.BOOTSTRAP_SECRET);
-  if (providedHash.length !== expectedHash.length || ![...providedHash].every((char, i) => char === expectedHash[i])) {
+  if (!constantTimeEqual(providedHash, expectedHash)) {
     return Response.json({ error: "Não autorizado." }, { status: 401 });
   }
 
   let body: unknown;
   try { body = await request.json(); } catch { return Response.json({ error: "Dados inválidos." }, { status: 400 }); }
   const parsed = inputSchema.safeParse(body);
-  if (!parsed.success) return Response.json({ error: "Informe um workspace e exatamente três contas válidas, com um único Admin." }, { status: 400 });
+  if (!parsed.success) return Response.json({ error: "Informe um workspace e exatamente três contas válidas, com ao menos um Admin." }, { status: 400 });
 
   const users = parsed.data.users.map(user => ({ ...user, email: user.email.toLowerCase() }));
   const [first, second, third] = await Promise.all(users.map(async user => ({
