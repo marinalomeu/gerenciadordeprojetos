@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { getAuthenticatedMember } from "../../../_shared/auth";
 import type { AppEnv } from "../../../_shared/types";
 interface Context { request: Request; env: AppEnv; params: { id: string; linkId: string } }
-export const onRequestDelete=async({request,env,params}:Context):Promise<Response>=>{
+export const onRequestDelete=async({env,params}:Context):Promise<Response>=>{
  if(!env.DATABASE_URL)return Response.json({error:"Banco ainda não configurado."},{status:503});
  const member=await getAuthenticatedMember(request,env);if(!member)return Response.json({error:"Não autenticado."},{status:401});
  const sql=neon(env.DATABASE_URL);
