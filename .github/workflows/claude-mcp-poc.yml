@@ -1,0 +1,36 @@
+name: Claude MCP POC checks
+
+on:
+  push:
+    paths:
+      - "experiments/claude-mcp-poc/**"
+      - ".github/workflows/claude-mcp-poc.yml"
+  pull_request:
+    paths:
+      - "experiments/claude-mcp-poc/**"
+      - ".github/workflows/claude-mcp-poc.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/claude-mcp-poc
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: experiments/claude-mcp-poc/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Run unit tests
+        run: npm test
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run
