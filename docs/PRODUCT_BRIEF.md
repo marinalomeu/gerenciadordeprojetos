@@ -399,3 +399,7 @@ As quatro visualizações e as notificações internas definidas fazem parte do 
 - Custo recorrente pretendido: R$ 0. Não ativar planos pagos nem recursos que gerem cobrança sem aprovação explícita.
 - Restrições operacionais conhecidas do Supabase Free: 500 MB de banco, 5 GB de egress, 1 GB de Storage, ausência de backups automáticos e possibilidade de pausa após sete dias de baixa atividade. A aplicação deverá prever rotina de exportação/backup manual e monitoramento de cotas. Se a continuidade operacional exigir recurso pago, apresentar alternativas e pedir autorização antes de qualquer alteração.
 - Cloudflare Pages Free oferece subdomínio `pages.dev` e limites de builds; verificar se a aplicação permanece como site estático e evitar Functions pagas/uso que exceda cotas gratuitas.
+
+## 23. Justificativa da escolha do backend
+
+Supabase permanece como backend aprovado para o MVP por integrar autenticação, PostgreSQL, Data API, RLS e Realtime, permitindo que a SPA React consuma operações autorizadas diretamente com políticas no banco e reduzindo a quantidade de backend próprio a construir e manter. Neon é alternativa tecnicamente válida, com maior cota de armazenamento gratuito e branching, mas a arquitetura recomendada para uma SPA nova exigiria camada intermediária de API/autorização e mais trabalho de implementação. A escolha poderá ser reavaliada se branching, capacidade ou necessidades operacionais justificarem a mudança. Detalhes em `docs/TECHNICAL_SPEC.md`.
