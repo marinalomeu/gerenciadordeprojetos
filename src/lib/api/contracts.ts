@@ -40,6 +40,52 @@ export interface ProjectSummary {
   createdAt: string;
 }
 
+export interface ProjectDetail {
+  id: string;
+  name: string;
+  description: string | null;
+  isRestricted: boolean;
+  createdBy: string;
+  createdAt: string;
+  isMember: boolean;
+  canViewContent: true;
+}
+
+export interface RestrictedProjectDetail {
+  id: string;
+  name: string;
+  isRestricted: true;
+  canViewContent: false;
+}
+
+export interface ProjectMember {
+  id: string;
+  displayName: string;
+  email: string;
+}
+
+export interface ProjectPermissions {
+  canManage: boolean;
+  canDelete: boolean;
+}
+
+export interface ProjectDetailResponse {
+  project: ProjectDetail | RestrictedProjectDetail;
+  members?: ProjectMember[];
+  permissions?: ProjectPermissions;
+}
+
+export interface UpdateProjectInput {
+  name?: string;
+  description?: string | null;
+  isRestricted?: boolean;
+  memberIds?: string[];
+}
+
+export interface ProjectDeletedResponse {
+  deleted: true;
+}
+
 export interface CreateProjectInput {
   name: string;
   description?: string | null;
