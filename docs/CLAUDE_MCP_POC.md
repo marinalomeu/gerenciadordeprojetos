@@ -87,3 +87,8 @@ Somente após aprovação explícita para publicar:
 - O repositório principal contém documentação de produto e especificação, mas ainda não contém a aplicação/infraestrutura para executar essa POC.
 - Nenhum servidor foi criado, nenhum endpoint publicado, nenhum banco ou KV provisionado e nenhum teste de integração foi executado.
 - O próximo passo de implementação é construir a POC local isolada, sem credenciais reais e sem dados de produção. O teste remoto depende de aprovação específica.
+
+
+## Revisão de autenticação do produto — D-149 (2026-12-17)
+
+O produto não utilizará Neon Managed Better Auth nem OAuth para o login humano do MVP. O acesso à plataforma será feito por três contas fixas cadastradas manualmente, com e-mail autorizado e senha armazenada como hash. A POC MCP deve consumir a sessão já validada pelo backend e continuar limitando as operações às permissões do usuário autenticado. Não implementar fluxo de convites, registro público ou identidade externa. Qualquer OAuth exigido pelo protocolo MCP remoto é uma camada distinta e só deverá ser reavaliada se for indispensável para conectar Claude; não confundir OAuth do conector com autenticação de login da plataforma.
