@@ -54,3 +54,4 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - A logo oficial fornecida (wordmark VALOR INTERNACIONAL, branca e com fundo transparente) deverá aparecer no canto superior esquerdo do gerenciador, preservando proporção e transparência.
 - Arquitetura-base aprovada: Cloudflare Pages + Supabase + React/Vite/TypeScript.
 - Endereço inicial: subdomínio gratuito fornecido pela Cloudflare; domínio próprio fica para uma etapa futura, se desejado.
+- A especificação técnica inicial está em [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md). Supabase foi mantido por integrar Auth, API, RLS e Realtime, reduzindo a necessidade de backend próprio no MVP; Neon permanece alternativa válida, mas exigiria camada de API/autorização adicional para esta SPA.
