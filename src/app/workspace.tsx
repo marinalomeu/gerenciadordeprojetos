@@ -23,7 +23,8 @@ interface WorkspaceContextValue {
   reloadDirectory(): Promise<void>;
   status: LoadState;
   error: string | null;
-  refresh(): Promise<void>;
+  /** Recarrega tarefas e projetos; `details: false` pula o detalhe dos projetos (usado após mudar tarefas). */
+  refresh(options?: { details?: boolean }): Promise<void>;
   createTask(input: CreateTaskInput): Promise<string | null>;
   updateTask(id: string, input: UpdateTaskInput, options?: { silent?: boolean }): Promise<boolean>;
   trashTask(id: string): Promise<boolean>;
@@ -125,14 +126,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     } catch { /* lista derivada continua disponível */ }
   }, [source]);
 
-  const refresh = useCallback(async () => {
-    void reloadDirectory();
+  const refresh = useCallback(async ({ details = true }: { details?: boolean } = {}) => {
+    if (details) void reloadDirectory();
     try {
       const [nextTasks, nextProjects] = await Promise.all([source.listTasks(), source.listProjects()]);
       setTasks(nextTasks);
       setProjects(nextProjects);
       setStatus("ready");
       setError(null);
+      if (!details) return;
       // Detalhes (membros/permissões) dos projetos visíveis, para seleção de responsáveis.
       const results = await Promise.allSettled(nextProjects.filter(p => p.canViewContent).map(p => source.getProject(p.id)));
       const map: Record<string, ProjectDetailResponse> = {};
@@ -170,7 +172,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const createTask = useCallback(async (input: CreateTaskInput) => {
     try {
       const result = await source.createTask(input);
-      await refresh();
+      await refresh({ details: false });
       notify("success", "Tarefa criada.");
       return result.id;
     } catch (err) { handleError(err, "Não foi possível criar a tarefa."); return null; }
@@ -181,7 +183,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setTasks(list => list.map(t => t.id === id ? patchTask(t, input, projects, members) : t));
     try {
       await source.updateTask(id, input);
-      void refresh();
+      void refresh({ details: false });
       if (detailsRef.current[id]) void loadDetail(id);
       if (!options.silent) notify("success", "Alterações salvas.");
       return true;
@@ -198,7 +200,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     try {
       const result = await source.moveTaskToTrash(id);
       notify("success", `Tarefa enviada para a lixeira (restauração possível por ${result.retentionDays} dias).`);
-      void refresh();
+      void refresh({ details: false });
       return true;
     } catch (err) {
       setTasks(previous);

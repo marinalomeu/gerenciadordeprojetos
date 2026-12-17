@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useRoute } from "./app/router";
 import { SessionProvider, useSession } from "./app/session";
 import { PlanningProvider } from "./app/planning";
@@ -10,15 +10,24 @@ import { TaskDetailHost } from "./components/tasks/TaskDetail";
 import { BrandLogo } from "./components/ui/BrandLogo";
 import { Spinner } from "./components/ui/atoms";
 import { ToastProvider } from "./components/ui/Toast";
-import { CustomFieldsPage } from "./pages/CustomFieldsPage";
-import { DashboardPage } from "./pages/DashboardPage";
-import { GoalsPage } from "./pages/GoalsPage";
-import { SprintsPage } from "./pages/SprintsPage";
 import { LoginPage } from "./pages/LoginPage";
-import { SetupPage } from "./pages/SetupPage";
-import { NotFoundPage, SettingsPage, TeamPage, TrashPage } from "./pages/OtherPages";
-import { ProjectDetailPage, ProjectsPage } from "./pages/ProjectsPage";
-import { AllTasksPage, MyTasksPage } from "./pages/TasksPage";
+
+// Telas carregadas sob demanda: o primeiro acesso baixa só o necessário.
+const CustomFieldsPage = lazy(() => import("./pages/CustomFieldsPage").then(m => ({ default: m.CustomFieldsPage })));
+const DashboardPage = lazy(() => import("./pages/DashboardPage").then(m => ({ default: m.DashboardPage })));
+const GoalsPage = lazy(() => import("./pages/GoalsPage").then(m => ({ default: m.GoalsPage })));
+const SprintsPage = lazy(() => import("./pages/SprintsPage").then(m => ({ default: m.SprintsPage })));
+const SetupPage = lazy(() => import("./pages/SetupPage").then(m => ({ default: m.SetupPage })));
+const NotFoundPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.NotFoundPage })));
+const SettingsPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.SettingsPage })));
+const TeamPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.TeamPage })));
+const TrashPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.TrashPage })));
+const ProjectDetailPage = lazy(() => import("./pages/ProjectsPage").then(m => ({ default: m.ProjectDetailPage })));
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage").then(m => ({ default: m.ProjectsPage })));
+const AllTasksPage = lazy(() => import("./pages/TasksPage").then(m => ({ default: m.AllTasksPage })));
+const MyTasksPage = lazy(() => import("./pages/TasksPage").then(m => ({ default: m.MyTasksPage })));
+
+const PageFallback = () => <div className="flex justify-center py-16"><Spinner label="Carregando…" /></div>;
 
 const TITLES: Record<string, string> = {
   dashboard: "Dashboard", "my-tasks": "My Tasks", tasks: "All Tasks", projects: "Projects", sprints: "Sprints", goals: "Metas", team: "Team", trash: "Lixeira", "custom-fields": "Campos personalizados", settings: "Configurações"
@@ -46,7 +55,7 @@ function Routes() {
 function Workspace() {
   const { openCreate } = useTaskCreator();
   return <AppShell onCreateTask={() => openCreate()}>
-    <Routes />
+    <Suspense fallback={<PageFallback />}><Routes /></Suspense>
     <TaskDetailHost />
     <GoalDetailHost />
   </AppShell>;
@@ -55,7 +64,7 @@ function Workspace() {
 function Root() {
   const { state } = useSession();
   const { segments } = useRoute();
-  if (segments[0] === "setup" && state.status !== "authenticated") return <SetupPage />;
+  if (segments[0] === "setup" && state.status !== "authenticated") return <Suspense fallback={<PageFallback />}><SetupPage /></Suspense>;
   if (state.status === "loading") {
     return <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-navy-950">
       <BrandLogo className="h-10" /><span className="text-slate-300 [&_*]:text-slate-300"><Spinner label="Carregando workspace…" /></span>

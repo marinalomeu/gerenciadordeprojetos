@@ -222,8 +222,9 @@ export const api = {
     return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/custom-fields`, { method: "PUT", body: JSON.stringify({ values }) });
   },
 
-  listTasks() {
-    return request<TaskListResponse>("/api/tasks");
+  listTasks(cursor?: string | null) {
+    const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+    return request<TaskListResponse>(`/api/tasks${query}`);
   },
 
   getTask(id: string) {

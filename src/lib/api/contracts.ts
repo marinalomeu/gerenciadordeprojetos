@@ -212,6 +212,8 @@ export type CreateTimeEntryInput =
 export interface TimeEntryCreatedResponse { id: string; created: true; started?: true }
 export interface TaskListResponse {
   tasks: TaskSummary[];
+  /** Próxima página (do mais novo para o mais antigo); null quando acabou. */
+  nextCursor?: string | null;
 }
 
 export interface CreatedResponse {

@@ -82,7 +82,7 @@ export function TaskViews({ scope, baseFilter, emptyTitle, emptyDescription }: {
   const createDefaults = { projectIds: scope.projectId ? [scope.projectId] : undefined, lockedProjectId: scope.projectId, assigneeIds: scope.assigneeId ? [scope.assigneeId] : undefined };
 
   if (status === "loading") return <LoadingBoard />;
-  if (status === "error") return <ErrorState message={error ?? "Erro desconhecido."} onRetry={refresh} />;
+  if (status === "error") return <ErrorState message={error ?? "Erro desconhecido."} onRetry={() => void refresh()} />;
 
   const filtersActive = JSON.stringify({ ...filters, sort: "", dir: "" }) !== JSON.stringify({ ...EMPTY_FILTERS, sort: "", dir: "" });
 

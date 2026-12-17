@@ -57,7 +57,7 @@ export function ProjectsPage() {
       actions={canCreateProject && <button className="btn-primary" onClick={() => setCreating(true)}><FolderPlus size={16} /> Novo projeto</button>} />
     <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8">
       {status === "loading" ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-44" />)}</div>
-        : status === "error" ? <div className="card"><ErrorState message={error ?? ""} onRetry={refresh} /></div>
+        : status === "error" ? <div className="card"><ErrorState message={error ?? ""} onRetry={() => void refresh()} /></div>
         : projects.length === 0 ? <div className="card"><EmptyState icon={<FolderKanban size={22} />} title="Nenhum projeto ainda"
           description={canCreateProject ? "Crie um projeto para agrupar tarefas relacionadas." : "Administradores e gestores podem criar projetos."}
           action={canCreateProject && <button className="btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> Criar projeto</button>} /></div>
@@ -180,7 +180,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
   const scope = useMemo(() => ({ projectId }), [projectId]);
 
   if (status === "loading") return <div className="p-8"><Skeleton className="h-10 w-64" /><Skeleton className="mt-6 h-72 w-full" /></div>;
-  if (status === "error") return <ErrorState message={error ?? ""} onRetry={refresh} />;
+  if (status === "error") return <ErrorState message={error ?? ""} onRetry={() => void refresh()} />;
   if (!summary) return <EmptyState icon={<FolderKanban size={22} />} title="Projeto não encontrado" description="Ele pode ter sido excluído ou o link está incorreto." action={<a className="btn-secondary" href={hrefTo("/projects")}>Ver projetos</a>} />;
 
   if (!summary.canViewContent) {

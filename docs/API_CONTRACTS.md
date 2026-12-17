@@ -92,7 +92,7 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 ### Tarefas
 
-`GET /api/tasks` retorna `{ "tasks": [...] }`. Cada tarefa contém:
+`GET /api/tasks` retorna `{ "tasks": [...], "nextCursor": string | null }`, do mais novo para o mais antigo, em páginas de até 500 tarefas (`?limit=` menor é aceito). Para a próxima página, envie `?cursor=<nextCursor>`; `null` indica o fim. O frontend percorre todas as páginas. Cada tarefa contém:
 
 - `id`, `title`, `description`, `status`, `priority`;
 - `start_date`, `due_date`, `completed_at`, `created_at`, `updated_at`;
