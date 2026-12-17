@@ -130,7 +130,7 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 Ao concluir uma ocorrência, a API cria a próxima tarefa dentro da mesma transação da alteração de status. A nova tarefa herda título, descrição, prioridade, responsáveis, projetos, tags e checklist (subtarefas reiniciadas); as datas são deslocadas pelo intervalo entre ocorrências e o status inicial é `To do`. Comentários, links externos e registros de tempo não são copiados. A série avança uma ocorrência por vez, evitando pré-criar tarefas futuras.
 
-`DELETE /api/tasks/:id/recurrence` cancela a série e impede novas ocorrências; não exclui tarefas já criadas nem a ocorrência atual. Excluir uma tarefa individual continua sendo uma ação separada.
+`DELETE /api/tasks/:id/recurrence` cancela a série e impede novas ocorrências; não exclui tarefas já criadas nem a ocorrência atual. Enviar uma ocorrência individual à lixeira não cancela a série: a API pula essa ocorrência e cria a próxima. Excluir uma tarefa individual continua sendo uma ação separada.
 
 ### Subtarefas, comentários e links externos
 
