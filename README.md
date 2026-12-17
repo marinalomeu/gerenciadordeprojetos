@@ -77,7 +77,7 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - [ ] Conectar frontend à API e substituir dados demonstrativos.
 - [ ] Executar testes de integração com banco de teste.
 - [ ] Provisionar Neon e configurar secrets (autorizado; passo a passo em [docs/DEPLOY.md](docs/DEPLOY.md)).
-- [ ] Publicar Cloudflare Pages (autorizado; produção a partir da `main`, prévias por PR — ver [docs/DEPLOY.md](docs/DEPLOY.md)).
+- [ ] Publicar no Cloudflare Workers (autorizado; repositório conectado ao Worker `gerenciadordeprojetos`; produção a partir da `main` — ver [docs/DEPLOY.md](docs/DEPLOY.md)). A API mantém o formato de Pages Functions e roda via `worker/`.
 
 
 ## API inicial (ainda sem banco conectado)

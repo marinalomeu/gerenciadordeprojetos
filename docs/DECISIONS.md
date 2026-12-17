@@ -304,3 +304,7 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 | D-149 | O acesso ao MVP será fechado para exatamente três contas cadastradas manualmente por um administrador. Login por e-mail e senha; sem cadastro público, convites, OAuth ou provedor externo de identidade. E-mails não cadastrados não podem iniciar sessão. Senhas serão armazenadas somente como hashes seguros; sessões serão validadas no servidor. | Confirmada |
 
 D-149 substitui, para o MVP, os fluxos anteriores de bootstrap, convites e Neon Managed Better Auth. A autorização funcional por papel e projeto continua válida; esta decisão simplifica somente a autenticação e o provisionamento das três contas.
+
+## Hospedagem — D-150
+
+- **D-150 — Cloudflare Workers com arquivos estáticos:** o repositório foi conectado a um Worker (Workers Builds), caminho atual recomendado pelo Cloudflare, em vez de um projeto Pages. A SPA é servida como assets e `/api/*` executa os mesmos handlers de `functions/api` por meio de `worker/` (roteador próprio, sem dependências novas). Continua no plano gratuito. PBKDF2 limitado a 100.000 iterações, o máximo do WebCrypto do Workers.
