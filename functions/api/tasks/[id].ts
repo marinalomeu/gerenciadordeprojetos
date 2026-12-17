@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 import { getAuthenticatedMember } from "../_shared/auth";
+import { daysBetween, nextOccurrenceDate, shiftDateByDays, type RecurrenceFrequency } from "../_shared/recurrence";
 import type { AppEnv } from "../_shared/types";
 
 interface Context { request: Request; env: AppEnv; params: { id: string } }
@@ -107,6 +108,51 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   }
 
   const statusChanged = input.status !== undefined && input.status !== current.status;
+  let recurrenceQueries: Parameters<typeof sql.transaction>[0] = [];
+  if (statusChanged && input.status === "Done") {
+    const recurrenceRows = await sql`
+      SELECT r.id AS rule_id, r.next_occurrence, r.ends_at, r.frequency, r.interval_count, r.weekdays, r.anchor_day, r.anchor_is_month_end,
+        o.occurrence_date, o.sequence, t.title, t.description, t.priority, t.start_date, t.due_date, t.created_by
+      FROM task_recurrence_occurrences o JOIN task_recurrence_rules r ON r.id = o.rule_id
+      JOIN tasks t ON t.id = o.task_id
+      WHERE o.task_id = ${params.id}::uuid AND r.is_active = true AND r.next_occurrence IS NOT NULL LIMIT 1
+    `;
+    const recurrence = recurrenceRows[0] as {
+      rule_id: string; next_occurrence: string; ends_at: string | null; frequency: RecurrenceFrequency;
+      interval_count: number; weekdays: number[] | null; anchor_day: number; anchor_is_month_end: boolean; occurrence_date: string; sequence: number;
+      title: string; description: string | null; priority: string; start_date: string | null;
+      due_date: string | null; created_by: string;
+    } | undefined;
+    if (recurrence && (!recurrence.ends_at || recurrence.next_occurrence <= recurrence.ends_at)) {
+      const nextDate = recurrence.next_occurrence;
+      const followingDate = nextOccurrenceDate(nextDate, recurrence.frequency, recurrence.interval_count, recurrence.weekdays, recurrence.anchor_day, recurrence.anchor_is_month_end);
+      const hasFollowing = !recurrence.ends_at || followingDate <= recurrence.ends_at;
+      const dayShift = daysBetween(recurrence.occurrence_date, nextDate);
+      const nextStart = shiftDateByDays(input.startDate !== undefined ? input.startDate : recurrence.start_date, dayShift);
+      const nextDue = shiftDateByDays(input.dueDate !== undefined ? input.dueDate : recurrence.due_date, dayShift);
+      const nextTaskId = crypto.randomUUID();
+      recurrenceQueries = [
+        sql`INSERT INTO tasks (id, workspace_id, title, description, status, priority, start_date, due_date, created_by)
+          VALUES (${nextTaskId}::uuid, ${member.workspace_id}::uuid, ${input.title ?? recurrence.title},
+            ${input.description !== undefined ? input.description : recurrence.description},
+            'To do', ${input.priority ?? recurrence.priority}, ${nextStart}::date, ${nextDue}::date, ${recurrence.created_by}::uuid)`,
+        sql`INSERT INTO task_projects (task_id, project_id) SELECT ${nextTaskId}::uuid, project_id FROM task_projects WHERE task_id = ${params.id}::uuid`,
+        sql`INSERT INTO task_assignees (task_id, member_id) SELECT ${nextTaskId}::uuid, member_id FROM task_assignees WHERE task_id = ${params.id}::uuid`,
+        sql`INSERT INTO task_tags (task_id, tag_id) SELECT ${nextTaskId}::uuid, tag_id FROM task_tags WHERE task_id = ${params.id}::uuid`,
+        sql`INSERT INTO task_subtasks (task_id, title, is_completed, position, created_by)
+          SELECT ${nextTaskId}::uuid, title, false, position, created_by FROM task_subtasks WHERE task_id = ${params.id}::uuid`,
+        sql`INSERT INTO task_recurrence_occurrences (rule_id, task_id, occurrence_date, sequence)
+          VALUES (${recurrence.rule_id}::uuid, ${nextTaskId}::uuid, ${nextDate}::date, ${recurrence.sequence + 1})`,
+        sql`UPDATE task_recurrence_rules SET next_occurrence = ${hasFollowing ? followingDate : null}::date,
+          is_active = ${hasFollowing}, updated_at = now() WHERE id = ${recurrence.rule_id}::uuid`,
+        sql`INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
+          VALUES (${nextTaskId}::uuid, ${member.id}::uuid, NULL, 'To do')`,
+        sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
+          VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_occurrence_created', 'task', ${nextTaskId}::uuid,
+            jsonb_build_object('seriesId', ${recurrence.rule_id}, 'sourceTaskId', ${params.id}, 'occurrenceDate', ${nextDate}))`
+      ];
+    }
+  }
   const queries = [
     sql`UPDATE tasks SET
       title = CASE WHEN ${input.title !== undefined} THEN ${input.title ?? null} ELSE title END,
@@ -132,6 +178,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
     `] : []),
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.updated', 'task', ${params.id}::uuid)`
+    , ...recurrenceQueries
   ];
   await sql.transaction(queries);
   return Response.json({ updated: true }, { headers: { "Cache-Control": "no-store" } });
@@ -158,10 +205,55 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
   if (member.role === "Viewer" || (member.role !== "Admin" && member.role !== "Manager" && task.created_by !== member.id)) {
     return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
   }
-  await sql.transaction([
+  const recurrenceRows = await sql`
+    SELECT r.id AS rule_id, r.next_occurrence, r.ends_at, r.frequency, r.interval_count, r.weekdays,
+      r.anchor_day, r.anchor_is_month_end, o.occurrence_date, o.sequence,
+      t.title, t.description, t.priority, t.start_date, t.due_date, t.created_by
+    FROM task_recurrence_occurrences o
+    JOIN task_recurrence_rules r ON r.id = o.rule_id
+    JOIN tasks t ON t.id = o.task_id
+    WHERE o.task_id = ${params.id}::uuid AND r.is_active = true AND r.next_occurrence IS NOT NULL
+    LIMIT 1
+  `;
+  const recurrence = recurrenceRows[0] as {
+    rule_id: string; next_occurrence: string; ends_at: string | null; frequency: RecurrenceFrequency;
+    interval_count: number; weekdays: number[] | null; anchor_day: number; anchor_is_month_end: boolean;
+    occurrence_date: string; sequence: number; title: string; description: string | null; priority: string;
+    start_date: string | null; due_date: string | null; created_by: string;
+  } | undefined;
+  const deleteQueries: Parameters<typeof sql.transaction>[0] = [
     sql`UPDATE tasks SET deleted_at = now(), updated_at = now() WHERE id = ${params.id}::uuid`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.trashed', 'task', ${params.id}::uuid)`
-  ]);
+  ];
+  if (recurrence && (!recurrence.ends_at || recurrence.next_occurrence <= recurrence.ends_at)) {
+    const nextDate = recurrence.next_occurrence;
+    const followingDate = nextOccurrenceDate(nextDate, recurrence.frequency, recurrence.interval_count,
+      recurrence.weekdays, recurrence.anchor_day, recurrence.anchor_is_month_end);
+    const hasFollowing = !recurrence.ends_at || followingDate <= recurrence.ends_at;
+    const shift = daysBetween(recurrence.occurrence_date, nextDate);
+    const nextTaskId = crypto.randomUUID();
+    deleteQueries.push(
+      sql`INSERT INTO tasks (id, workspace_id, title, description, status, priority, start_date, due_date, created_by)
+        VALUES (${nextTaskId}::uuid, ${member.workspace_id}::uuid, ${recurrence.title}, ${recurrence.description},
+          'To do', ${recurrence.priority}, ${shiftDateByDays(recurrence.start_date, shift)}::date,
+          ${shiftDateByDays(recurrence.due_date, shift)}::date, ${recurrence.created_by}::uuid)`,
+      sql`INSERT INTO task_projects (task_id, project_id) SELECT ${nextTaskId}::uuid, project_id FROM task_projects WHERE task_id = ${params.id}::uuid`,
+      sql`INSERT INTO task_assignees (task_id, member_id) SELECT ${nextTaskId}::uuid, member_id FROM task_assignees WHERE task_id = ${params.id}::uuid`,
+      sql`INSERT INTO task_tags (task_id, tag_id) SELECT ${nextTaskId}::uuid, tag_id FROM task_tags WHERE task_id = ${params.id}::uuid`,
+      sql`INSERT INTO task_subtasks (task_id, title, is_completed, position, created_by)
+        SELECT ${nextTaskId}::uuid, title, false, position, created_by FROM task_subtasks WHERE task_id = ${params.id}::uuid`,
+      sql`INSERT INTO task_recurrence_occurrences (rule_id, task_id, occurrence_date, sequence)
+        VALUES (${recurrence.rule_id}::uuid, ${nextTaskId}::uuid, ${nextDate}::date, ${recurrence.sequence + 1})`,
+      sql`UPDATE task_recurrence_rules SET next_occurrence = ${hasFollowing ? followingDate : null}::date,
+        is_active = ${hasFollowing}, updated_at = now() WHERE id = ${recurrence.rule_id}::uuid`,
+      sql`INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
+        VALUES (${nextTaskId}::uuid, ${member.id}::uuid, NULL, 'To do')`,
+      sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
+        VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_occurrence_created', 'task', ${nextTaskId}::uuid,
+          jsonb_build_object('seriesId', ${recurrence.rule_id}, 'sourceTaskId', ${params.id}, 'occurrenceDate', ${nextDate}, 'reason', 'source_occurrence_trashed'))`
+    );
+  }
+  await sql.transaction(deleteQueries);
   return Response.json({ deleted: true, retentionDays: 60 }, { headers: { "Cache-Control": "no-store" } });
 };

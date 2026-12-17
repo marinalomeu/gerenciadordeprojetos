@@ -139,6 +139,53 @@ export interface CreateTaskInput {
 
 export type UpdateTaskInput = Partial<CreateTaskInput>;
 
+export type RecurrenceFrequency = "daily" | "weekly" | "monthly" | "custom";
+export interface TaskRecurrence {
+  id: string;
+  series_id: string;
+  frequency: RecurrenceFrequency;
+  interval_count: number;
+  weekdays: number[] | null;
+  ends_at: string | null;
+  next_occurrence: string | null;
+  is_active: boolean;
+  occurrence_date: string;
+  sequence: number;
+}
+export interface SetTaskRecurrenceInput {
+  scope?: "next" | "all_future";
+  frequency?: RecurrenceFrequency;
+  intervalCount?: number;
+  weekdays?: number[] | null;
+  endsAt?: string | null;
+  nextOccurrence: string;
+}
+
+export interface TaskDependency {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  due_date: string | null;
+  is_satisfied: boolean;
+}
+
+export type CustomFieldType = "short_text" | "long_text" | "number" | "date" | "select" | "checkbox" | "url" | "currency";
+export interface CustomFieldDefinition {
+  id: string; projectId: string | null; name: string; fieldType: CustomFieldType;
+  isRequired: boolean; options: string[] | null; archivedAt: string | null; createdBy: string; createdAt: string;
+}
+export interface CreateCustomFieldInput {
+  name: string; fieldType: CustomFieldType; projectId?: string | null;
+  isRequired?: boolean; options?: string[] | null;
+}
+export interface UpdateCustomFieldInput {
+  name?: string; isRequired?: boolean; options?: string[] | null; archived?: boolean;
+}
+export interface TaskCustomFieldValue {
+  fieldId: string; name: string; fieldType: CustomFieldType; isRequired: boolean;
+  options: string[] | null; projectId: string | null; value: string | number | boolean | null;
+}
+
 export interface TaskDetailResponse {
   task: TaskSummary & { created_by: string; is_assignee: boolean; can_view: boolean };
   subtasks: Array<{ id: string; title: string; isCompleted: boolean; position: number; createdBy: string; completedAt: string | null }>;
