@@ -76,6 +76,13 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-070 | Uma integração de IA nunca pode exceder as permissões do usuário que a autorizou. | Confirmada |
 | D-071 | A exigência de confirmação humana para ações destrutivas executadas por IA será configurável por integração; execução automática só será permitida quando explicitamente autorizada. | Confirmada |
 | D-072 | A consulta ao histórico de ações das IAs será controlada por permissões configuráveis. | Confirmada |
+| D-073 | Comentários podem ser editados e excluídos por seus autores, gestores e administradores. | Confirmada |
+| D-074 | Qualquer usuário com permissão para editar uma tarefa pode gerenciar os links externos associados a ela. | Confirmada |
+| D-075 | Administradores, gestores e criador do projeto podem criar, editar e excluir campos personalizados no projeto, respeitadas as configurações de permissão aplicáveis. | Confirmada |
+| D-076 | Registros de tempo são visíveis a todos os usuários que têm permissão para visualizar a tarefa correspondente. | Confirmada |
+| D-077 | Cada usuário pode consultar seus próprios dados de produtividade; gestores e administradores podem consultar os dados da equipe. | Confirmada |
+| D-078 | A exclusão definitiva de tarefas pode ser realizada por administradores, gestores e criadores das respectivas tarefas. | Confirmada |
+| D-079 | A exclusão de projetos é restrita a administradores. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -135,3 +142,11 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 - Integrações de IA atuam com autorização geral por integração, limitada à visibilidade e às permissões do usuário autorizador; nunca podem excedê-las.
 - A confirmação humana para ações destrutivas por IA é configurável por integração, e a execução automática exige autorização explícita.
 - A consulta à auditoria das ações de IA segue permissões configuráveis.
+
+- Comentários podem ser editados e excluídos por seus autores, gestores e administradores.
+- Quem pode editar uma tarefa também pode gerenciar seus links externos.
+- Administradores, gestores e criador do projeto podem gerenciar campos personalizados do projeto.
+- Registros de tempo são visíveis a todos que podem visualizar a tarefa correspondente.
+- Cada usuário consulta seus próprios dados de produtividade; gestores e administradores consultam os dados da equipe.
+- A exclusão definitiva de tarefas cabe a administradores, gestores e criadores das tarefas.
+- A exclusão de projetos é restrita a administradores.
