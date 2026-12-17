@@ -1,7 +1,7 @@
 # Estado do projeto e próximos passos
 
 **Fase atual:** Product Discovery / briefing.  
-**Última atualização:** 2026-12-16.
+**Última atualização:** 2026-12-17.
 
 ## Concluído no discovery
 - [x] Definida referência principal ClickUp e referência complementar Notion.
@@ -58,6 +58,10 @@
 - [x] Definidos direitos de edição e lançamento de apontamentos em nome de terceiros.
 - [x] Definida regra de cronômetros simultâneos: um por tarefa, múltiplas tarefas por usuário.
 - [x] Definida visibilidade de relatórios de tempo por usuário e projeto.
+- [x] Definidos responsáveis pela criação e configuração de projetos.
+- [x] Definida visibilidade de projetos restritos para usuários sem acesso.
+- [x] Definido modelo geral de autorização de Claude/ChatGPT, limitado às permissões do autorizador.
+- [x] Definida política configurável de confirmação para ações destrutivas de IA e auditoria com permissões configuráveis.
 
 ## Próximos passos recomendados
 1. Detalhar validações, valores padrão, filtros e formulário de criação/edição de campos personalizados e tarefas; especificar a política de recuperação de campos arquivados e confirmação da exclusão definitiva.
@@ -66,7 +70,7 @@
 4. Detalhar métricas, filtros e composição visual do Dashboard.
 5. Detalhar a experiência visual das notificações internas e dos resumos programados.
 6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, registros de tempo/relatórios, configurações e exclusão definitiva.
-7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
+7. Especificar integração segura com Claude/ChatGPT: autenticação, implementação da autorização geral, identidade de agente, auditoria, revogação e configuração de ações destrutivas.
 8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
 9. Definir stack, arquitetura e identidade visual.
 10. Produzir especificação funcional e técnica.
