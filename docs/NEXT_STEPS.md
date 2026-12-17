@@ -174,14 +174,14 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 
 ## Próximos passos atualizados
 
-1. Validar a POC de autenticação e sessão com Cloudflare Pages Functions + Neon.
-2. Validar o fluxo de convites sem custo recorrente.
-3. Validar a conexão individual com Claude via MCP remoto: autorização, escopos, armazenamento seguro, revogação e limites da conta/serviço.
+1. Implementar o login fechado para as três contas e validar sessão server-side.
+2. Concluir testes da POC local do Claude MCP e validar pelo MCP Inspector.
+3. Integrar as ferramentas MCP à sessão e à autorização do produto.
 4. Definir rotina de backup/exportação externa e testar restauração sem serviço pago.
 5. Definir dados iniciais dos projetos e seed de demonstração.
 6. Validar protótipos e critérios de aceite dos fluxos prioritários.
 7. Revalidar cotas e termos dos fornecedores antes do deploy.
-8. Aguardar aprovação explícita antes de iniciar implementação completa.
+8. Aguardar autorização específica antes de provisionar recursos remotos ou publicar.
 
 Itens anteriores relativos a notificações ficam suspensos; não são tarefas pendentes da etapa atual.
 
