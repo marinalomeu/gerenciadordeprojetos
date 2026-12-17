@@ -18,13 +18,13 @@ function addDays(value: Date, days: number): Date {
   return result;
 }
 
-function addMonthsClamped(value: Date, months: number): Date {
+function addMonthsClamped(value: Date, months: number, anchorDay: number, anchorIsMonthEnd: boolean): Date {
   const year = value.getUTCFullYear();
   const month = value.getUTCMonth() + months;
-  const day = value.getUTCDate();
+  const day = anchorDay;
   const first = new Date(Date.UTC(year, month, 1));
   const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-  first.setUTCDate(Math.min(day, lastDay));
+  first.setUTCDate(anchorIsMonthEnd ? lastDay : Math.min(day, lastDay));
   return first;
 }
 
@@ -32,7 +32,9 @@ export function nextOccurrenceDate(
   after: string,
   frequency: RecurrenceFrequency,
   intervalCount: number,
-  weekdays: number[] | null = null
+  weekdays: number[] | null = null,
+  anchorDay?: number,
+  anchorIsMonthEnd = false
 ): string {
   if (!Number.isInteger(intervalCount) || intervalCount < 1 || intervalCount > 365) {
     throw new Error("Invalid recurrence interval");
@@ -42,7 +44,9 @@ export function nextOccurrenceDate(
     return formatDate(addDays(base, intervalCount));
   }
   if (frequency === "monthly") {
-    return formatDate(addMonthsClamped(base, intervalCount));
+    const day = anchorDay ?? base.getUTCDate();
+    if (!Number.isInteger(day) || day < 1 || day > 31) throw new Error("Invalid monthly anchor day");
+    return formatDate(addMonthsClamped(base, intervalCount, day, anchorIsMonthEnd));
   }
   if (frequency !== "weekly") throw new Error("Invalid recurrence frequency");
 
