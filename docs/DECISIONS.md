@@ -88,6 +88,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-082 | O criador do projeto, gestores e administradores podem gerenciar os membros do projeto. | Confirmada |
 | D-083 | O criador do projeto, gestores e administradores podem convidar membros para o projeto. | Confirmada |
 | D-084 | As permissões dos usuários são globais e não variam entre projetos. | Confirmada |
+| D-085 | A criação de tarefas oferecerá formulário rápido e formulário completo. | Confirmada |
+| D-086 | Título, status e prioridade são obrigatórios na criação de uma tarefa. | Confirmada |
+| D-087 | Ao criar tarefa dentro de um projeto, esse projeto será associado automaticamente, mas será possível adicionar outros projetos. | Confirmada |
+| D-088 | A duplicação de tarefas permitirá configurar quais elementos serão copiados. | Confirmada |
+| D-089 | O sistema terá modelos de tarefas globais, disponíveis para toda a equipe. | Confirmada |
 | D-073 | Comentários podem ser editados e excluídos por seus autores, gestores e administradores. | Confirmada |
 | D-074 | Qualquer usuário com permissão para editar uma tarefa pode gerenciar os links externos associados a ela. | Confirmada |
 | D-075 | Administradores, gestores e criador do projeto podem criar, editar e excluir campos personalizados no projeto, respeitadas as configurações de permissão aplicáveis. | Confirmada |
@@ -175,3 +180,9 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 - Usuários podem participar de múltiplos projetos, sem limite definido.
 - Criador do projeto, gestores e administradores gerenciam e convidam membros para o projeto.
 - As permissões são globais por usuário e não variam entre projetos; o acesso a projetos restritos continua sendo controlado separadamente.
+
+- A criação de tarefas oferece dois fluxos: formulário rápido e formulário completo.
+- Título, status e prioridade são obrigatórios ao criar uma tarefa.
+- A criação dentro de um projeto associa esse projeto automaticamente, permitindo adicionar outros projetos.
+- A duplicação de tarefas permite configurar quais elementos serão copiados.
+- Modelos de tarefas são globais e disponíveis para toda a equipe.
