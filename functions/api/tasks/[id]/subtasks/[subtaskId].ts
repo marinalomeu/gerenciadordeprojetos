@@ -4,7 +4,7 @@ import { getAuthenticatedMember } from "../../../_shared/auth";
 import type { AppEnv } from "../../../_shared/types";
 interface Context { request: Request; env: AppEnv; params: { id: string; subtaskId: string } }
 const inputSchema=z.object({title:z.string().trim().min(1).max(240).optional(),isCompleted:z.boolean().optional(),position:z.number().int().min(0).max(10000).optional()}).strict();
-export const onRequestPatch=async({request,env,params}:Context):Promise<Response>=>{
+export const onRequestPatch=async({env,params}:Context):Promise<Response>=>{
  if(!env.DATABASE_URL)return Response.json({error:"Banco ainda não configurado."},{status:503});
  const member=await getAuthenticatedMember(request,env);if(!member)return Response.json({error:"Não autenticado."},{status:401});
  let body:unknown;try{body=await request.json()}catch{return Response.json({error:"Dados inválidos."},{status:400})}
