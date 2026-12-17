@@ -229,3 +229,185 @@ Usuários comuns não podem editar ou apagar a auditoria. Consulta respeita perm
 9. Revalidar preços, cotas e termos antes de publicar.
 
 Nenhum recurso será implementado nem serviço provisionado até aprovação explícita do usuário.
+
+## 15. Modelo relacional proposto — primeira versão
+
+Esta seção transforma os domínios conceituais em uma proposta implementável. Os nomes são sugestões técnicas; constraints e migrations deverão ser revisadas na prova de conceito antes de tocar o banco principal.
+
+### Convenções
+- Chaves primárias UUID geradas no banco.
+- Timestamps em `timestamptz` armazenados em UTC; datas sem horário em `date`.
+- Tabelas operacionais com `created_at`, `updated_at` e, quando aplicável, `created_by`.
+- Exclusão lógica somente nas entidades em que a regra de negócio prevê lixeira ou arquivamento.
+- FKs explícitas e índices para FKs, filtros e ordenações frequentes.
+- Valores de status/prioridade controlados por tabelas de referência ou enums versionados por migration; evitar strings livres.
+
+### Identidade e workspace
+- `workspaces`: nome, timezone, configurações e criador. Mesmo com um workspace inicial, manter a entidade para isolamento futuro.
+- `workspace_members`: workspace, auth_user_id, estado (invited/active/disabled), joined_at.
+- `profiles`: auth_user_id, nome de exibição, avatar opcional, timezone individual e preferências.
+- `departments`: workspace, nome, parent_department_id opcional, creator.
+- `department_members`: department_id e workspace_member_id; permite múltiplos departamentos por pessoa.
+- `roles`, `permissions`, `role_permissions`, `member_permission_overrides`: perfis-base e permissões globais personalizáveis.
+- `workspace_settings`: configurações gerais separadas de preferências individuais.
+
+### Projetos
+- `projects`: workspace, nome, descrição, status/arquivamento, creator, datas opcionais e configuração de acesso.
+- `project_members`: project_id, workspace_member_id e metadados de participação.
+- `project_access_members`: allowlist de membros para projetos restritos.
+- Exclusão de projeto deve ser lógica/arquivamento primeiro; exclusão definitiva somente por Admin e após validação de vínculos e política de retenção.
+
+### Tarefas
+- `tasks`: workspace, title, description, status_id, priority_id, start_date, start_at, due_date, due_at, completed_at, creator_id, deleted_at, deleted_by, recurrence_series_id, parent_task_id (somente para subtarefas).
+- `task_projects`: task_id + project_id, unique composto.
+- `task_assignees`: task_id + member_id, unique composto; validar máximo de três responsáveis por transação.
+- `task_statuses` e `task_priorities`: catálogo e ordenação.
+- `task_status_history`: status anterior/novo, ator e timestamp.
+- `task_comments`: corpo, autor, timestamps e soft delete quando aplicável.
+- `task_comment_mentions`: comentário e membro mencionado.
+- `task_links`: URL, título opcional, criador.
+- `task_subtasks`: task_id pai e campos próprios; alternativamente reutilizar `tasks` com `parent_task_id`, desde que constraint/trigger impeça terceiro nível. Preferir entidade única de tarefa para reusar comentários, responsáveis, histórico e datas.
+- `task_checklist_items`: task_id, texto, posição, concluído, concluído_por e concluído_em.
+- `task_dependencies`: predecessor_task_id, successor_task_id, tipo soft-blocking; unique composto e constraint contra auto-dependência.
+- `labels` e `task_labels`: etiquetas por workspace e associação N:N.
+- `custom_field_definitions` e `custom_field_values`: definições globais ou por projeto; valores tipados e validação no servidor.
+- `task_templates` e `task_template_items`: modelos globais e elementos selecionáveis para duplicação.
+- `saved_views`: proprietário, nome, filtros JSON validados, visualização e ordenação; sempre privadas no MVP.
+
+### Recorrência, tempo e lixeira
+- `recurrence_series`: regra (frequência, intervalo, dias selecionados), timezone, estratégia de geração, próxima ocorrência e estado.
+- `recurrence_occurrences`: série, task_id, data prevista, estado e chave idempotente para impedir duplicação.
+- `time_estimates`: tarefa, membro, duração estimada e unidade normalizada.
+- `time_entries`: tarefa, membro responsável, autor do lançamento, início/fim ou duração, data de trabalho, descrição e origem (timer/manual).
+- `active_timers`: membro, tarefa, started_at, paused_at e estado; índice único parcial para impedir mais de um timer ativo por membro+tarefa.
+- `task_deletion_events`: tarefa, autor, deleted_at, restore_until e dados mínimos de auditoria; tarefa fica restaurável por 60 dias.
+- Timer deve ser calculado no servidor com instantes UTC; não confiar em duração enviada pelo navegador sem validação.
+
+### Notificações, auditoria e IA
+- `notifications`: destinatário, tipo, entidade, payload mínimo, created_at, read_at e chave de deduplicação.
+- `notification_preferences`: membro, evento, projeto opcional, canais habilitados e horários.
+- `audit_events`: workspace, actor_type, actor_id, action, entity_type/id, timestamp, request_id e diff estruturado minimizado.
+- `ai_integrations`: identidade da integração, proprietário, status, created_at e revoked_at.
+- `ai_integration_scopes`: permissões concedidas, confirmação destrutiva e limites de escopo.
+- Segredos/tokens de integração nunca devem ser persistidos em texto puro; armazenar somente hash quando for segredo verificável, ou usar secret store compatível e gratuito após validação.
+
+### Constraints e índices prioritários
+- Índices compostos para tarefas por workspace/status/due_date e workspace/created_at.
+- Índices em task_assignees(member_id, task_id), task_projects(project_id, task_id), task_labels(label_id, task_id), notifications(member_id, read_at, created_at).
+- Unique em task_projects, task_assignees, task_labels, task_dependencies e recurrence_occurrences(idempotency_key).
+- Constraint/validação transacional para máximo de três responsáveis.
+- Constraint para impedir subtarefa de subtarefa; se usar `parent_task_id`, validar também no servidor e, se necessário, trigger.
+- Constraint contra dependência circular deve ser verificada por lógica transacional; não basta impedir apenas auto-referência.
+- Consultas de All Tasks devem sempre filtrar por workspace e autorização antes de paginação/ordenação.
+
+## 16. API e organização do código — proposta
+
+### Estrutura sugerida
+```text
+src/
+  app/                 # rotas, layouts e providers
+  features/
+    auth/
+    dashboard/
+    projects/
+    tasks/
+    calendar/
+    workload/
+    notifications/
+    team/
+    settings/
+  components/          # componentes visuais compartilhados
+  lib/                 # cliente HTTP, schemas, utilitários
+  styles/
+functions/
+  api/
+    auth/
+    projects/
+    tasks/
+    comments/
+    time/
+    notifications/
+    team/
+    settings/
+  _shared/             # auth middleware, authorization, db, errors
+drizzle/
+  migrations/
+  schema/
+tests/
+  unit/
+  integration/
+  e2e/
+```
+
+### Regras para endpoints
+- API versionada sob `/api/v1`.
+- Endpoints REST orientados a recursos; operações compostas críticas executadas em transações.
+- Paginação por cursor para listas grandes; limites máximos de page size.
+- Zod valida params, query e body na entrada.
+- Resposta de erro padronizada sem stack trace ou dados internos.
+- Idempotency key para geração de ocorrência recorrente, notificações e operações que possam ser repetidas.
+- Rate limiting básico por usuário/IP se houver mecanismo gratuito adequado; não adicionar Redis pago ou dependência externa sem aprovação.
+
+Grupos mínimos:
+- `/auth/*`: callbacks/integração necessários ao provedor de identidade.
+- `/workspaces/*`, `/members/*`, `/departments/*`.
+- `/projects/*`, `/projects/:id/members`.
+- `/tasks/*`, `/tasks/:id/projects`, `/tasks/:id/assignees`, `/tasks/:id/subtasks`, `/tasks/:id/dependencies`, `/tasks/:id/comments`, `/tasks/:id/time-entries`.
+- `/views/*`, `/calendar/*`, `/workload/*`, `/dashboard/*`.
+- `/notifications/*`, `/preferences/*`.
+- `/admin/*`, `/integrations/ai/*`, `/audit/*`.
+
+## 17. Ambientes, migrations e branches
+
+- GitHub `main` é a fonte de verdade; mudanças entram por commits pequenos e revisáveis.
+- Neon production/default branch contém somente dados reais.
+- Branch de desenvolvimento isolada para migrations e testes; branches efêmeras por feature quando necessário, respeitando o limite gratuito.
+- Nunca usar dados pessoais reais em branches de teste; usar seed sintético.
+- Drizzle migrations versionadas no repositório; aplicar primeiro na branch de desenvolvimento, executar testes e revisar diff antes de promover para produção.
+- Credenciais de runtime e migration separadas; credencial de migration não entra no frontend nem em logs.
+- Arquivos `.env*`, exceto `.env.example` sem valores, e configuração local do Neon devem estar no `.gitignore`.
+- Deploy de frontend e API só após CI verde; rollback de código e restauração de banco são procedimentos separados.
+- Não manter branches de Neon indefinidamente: apagar branches temporárias após validação.
+
+## 18. Segurança: fluxo de cada requisição
+
+1. Browser envia requisição HTTPS à Pages Function com sessão/token.
+2. Middleware valida assinatura, issuer, audience, expiração e revogação conforme o mecanismo suportado pelo Neon Managed Better Auth.
+3. Resolve o membro ativo e workspace; rejeita usuário desativado ou sem membership.
+4. Carrega permissões globais e verifica acesso ao projeto/tarefa relacionado.
+5. Valida payload e regras de domínio.
+6. Executa operação usando credencial server-side de menor privilégio e transação quando necessário.
+7. Registra audit_event para operações relevantes.
+8. Retorna somente campos que o usuário pode visualizar.
+
+A prova de conceito deve confirmar a forma oficial de validar sessão/token do Neon Auth em Cloudflare Pages Functions. Não presumir que um JWT do cliente pode ser validado apenas por decodificação; verificar assinatura e claims, ou usar o método server-side oficial do provedor.
+
+## 19. Critérios mínimos para prova de conceito
+
+A prova de conceito técnica, antes do MVP completo, deve demonstrar:
+- Login, logout e persistência de sessão.
+- Pages Function autenticada conectando ao Neon via driver serverless/Drizzle.
+- Segredo do banco ausente do bundle do navegador.
+- Leitura e escrita simples em tabela de teste.
+- Endpoint negando requisição sem sessão válida.
+- Endpoint negando membro sem acesso a workspace/projeto.
+- Migration aplicada em branch de desenvolvimento e descartada sem afetar produção.
+- Build e deploy em subdomínio gratuito Cloudflare.
+- Teste de exportação e restauração do banco em branch isolada.
+- Verificação do custo/uso dos planos Free sem habilitar billing ou upgrade.
+
+A POC não deve conter dados reais da equipe nem habilitar serviços opcionais (Realtime, Object Storage, AI Gateway, Neon Functions) sem necessidade comprovada.
+
+## 20. Pendências e decisões que exigem validação
+
+- Confirmar documentação e compatibilidade do Neon Managed Better Auth com o modelo de SPA + Cloudflare Pages Functions; se houver incompatibilidade, apresentar alternativa antes de implementar.
+- Definir matriz granular de permissões como tabela de capabilities e testes de autorização.
+- Definir fluxo de convite e bootstrap do primeiro Admin.
+- Definir agendamento de lembretes/resumos sem custo adicional; não prometer push agendado antes da POC.
+- Definir protocolo de conexão de Claude/ChatGPT, escopos e armazenamento seguro de credenciais.
+- Definir rotina de backup externo, destino gratuito, retenção e teste de restauração.
+- Definir dados iniciais e nomes dos projetos para seed.
+- Aprovar protótipos e critérios de aceite de UX.
+- Revalidar cotas/termos e estimativa de uso dos planos gratuitos antes do deploy.
+
+Nenhuma infraestrutura foi provisionada e nenhuma migration foi aplicada. A próxima ação técnica é a POC isolada, após aprovação explícita.
