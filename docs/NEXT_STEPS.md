@@ -223,3 +223,14 @@ A conexão Claude tem compatibilidade documental inicial. ChatGPT está fora do 
 - [ ] Testar OAuth local com MCP Inspector, scopes, isolamento, auditoria, refresh e revogação.
 - [ ] Validar integração server-side da sessão Neon Managed Better Auth; não criar projeto Neon nem migrations sem aprovação específica.
 - [ ] Solicitar autorização específica antes de provisionar KV/Workers ou publicar endpoint HTTPS público para teste Claude.
+
+
+## Atualização — acesso simplificado (D-149, 2026-12-17)
+
+- [x] Cancelados Neon Managed Better Auth, cadastro público, convites e OAuth como mecanismos de login humano do MVP.
+- [x] Definido acesso fechado por três contas cadastradas manualmente, com e-mail autorizado e senha individual.
+- [ ] Implementar login mínimo com hash de senha, sessão server-side, revogação e proteção contra tentativas automatizadas.
+- [ ] Garantir verificação de sessão e permissões em todas as rotas de API.
+- [ ] Atualizar a POC Claude MCP para consumir a sessão validada do usuário; avaliar separadamente apenas o protocolo de autorização que Claude exigir para o conector remoto.
+
+A decisão simplifica autenticação e gestão de contas, mas não remove autorização por papéis/projetos nem a validação server-side.
