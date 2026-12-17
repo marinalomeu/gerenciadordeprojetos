@@ -140,8 +140,7 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 ## Pendências antes da implementação
 
 1. Aprovar e executar a prova de conceito isolada Cloudflare Pages Functions + Neon + autenticação.
-2. Definir fluxo de convite e bootstrap do primeiro Admin.
-3. Definir primeiro administrador e fluxo de convites.
+2. Validar na POC a entrega dos convites sem custo (e-mail gratuito compatível ou link controlado para compartilhamento).
 4. Validar push web e resumos programados nas cotas gratuitas.
 5. Definir protocolo/autenticação das integrações IA.
 6. Definir rotina, destino e teste de restauração dos backups manuais.
@@ -160,3 +159,12 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 - [x] Viewer limitado à leitura dentro da plataforma, sem exportação.
 - [x] Regras contextuais de autoria, responsabilidade, gestão de projeto, lixeira e exclusão definitiva consolidadas.
 - [x] Requisitos de segurança administrativa e autorização server-side registrados.
+
+
+## Bootstrap e convites concluídos no discovery
+
+- [x] Primeiro Admin criado por bootstrap protegido, de uso único e exclusivamente server-side; sem cadastro público.
+- [x] Convites da plataforma exclusivos de Admin, vinculados ao e-mail, token seguro de uso único e validade de sete dias.
+- [x] Admin pode revogar convites pendentes; consumo e revogação são auditados sem persistir token em texto puro.
+- [x] Criador do projeto, gestores e Admin podem adicionar ao projeto usuários já cadastrados, sem criar novas contas.
+- [ ] Validar na POC o canal de entrega de convites que preserve custo recorrente zero.
