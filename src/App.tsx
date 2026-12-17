@@ -6,7 +6,7 @@ import { STATUSES } from "./types";
 const initialTasks: Task[] = [
   { id: "T-104", title: "Revisar apresentação institucional", status: "Doing", priority: "High", dueLabel: "Hoje", assignees: ["ML", "MA"], projects: ["Institucional"] },
   { id: "T-103", title: "Consolidar indicadores da operação", status: "To do", priority: "Urgent", dueLabel: "Hoje", assignees: ["ML"], projects: ["Operação"] },
-  { id: "T-102", title: "Atualizar documentação do processo", status: "To review", priority: "Medium", assignees: ["RC"], projects: ["Operação"] },
+  { id: "T-102", title: "Atualizar documentação do processo", status: "To Review", priority: "Medium", assignees: ["RC"], projects: ["Operação"] },
   { id: "T-101", title: "Mapear oportunidades de automação", status: "Backlog", priority: "Low", assignees: ["MA"], projects: ["Institucional", "Operação"] },
   { id: "T-100", title: "Preparar pauta da reunião semanal", status: "Done", priority: "None", dueLabel: "Ontem", assignees: ["RC"], projects: [] }
 ];
