@@ -101,6 +101,12 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-078 | A exclusão definitiva de tarefas pode ser realizada por administradores, gestores e criadores das respectivas tarefas. | Confirmada |
 | D-079 | A exclusão de projetos é restrita a administradores. | Confirmada |
 
+| D-090 | Lembretes de prazo próximo serão enviados por push dentro do app em dois momentos: 24 horas e 1 hora antes do vencimento. | Confirmada |
+| D-091 | Alterações em tarefas notificam todos os participantes da tarefa. | Confirmada |
+| D-092 | O calendário exibirá tarefas pela Start date e pela Due date. | Confirmada |
+| D-093 | O calendário oferecerá visualizações diária, semanal e mensal. | Confirmada |
+| D-094 | Dias úteis, fins de semana e feriados serão configuráveis individualmente por usuário. | Confirmada |
+
 ## Regras invariáveis de domínio
 
 - Uma tarefa pode ter zero, um ou vários projetos.
@@ -135,6 +141,10 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - O workspace define um fuso horário padrão; cada usuário visualiza datas e horários no próprio fuso.
 - Notificações do MVP são exclusivamente internas; canais externos estão fora do escopo por enquanto.
 - Preferências de notificação abrangem tipos de evento, projetos acompanhados e programação/horários de recebimento.
+- Lembretes de prazo próximo são enviados por push dentro do app 24 horas e 1 hora antes do vencimento.
+- Alterações em tarefas notificam todos os participantes da tarefa.
+- O calendário exibe Start date e Due date e oferece modos diário, semanal e mensal.
+- Dias úteis, fins de semana e feriados são configuráveis individualmente por usuário.
 - Tarefas permanecem na lixeira por 60 dias; após esse prazo, são removidas definitivamente.
 - Qualquer usuário com permissão para visualizar a tarefa pode restaurá-la.
 - Ao editar uma série recorrente, é possível alterar somente a próxima ocorrência ou todas as futuras.
