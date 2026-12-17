@@ -11,7 +11,7 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
     SELECT t.id, t.title, t.description, t.status, t.priority,
-      t.start_date, t.due_date, t.created_at, t.updated_at, t.deleted_at,
+      t.start_date, t.due_date, t.completed_at, t.created_at, t.updated_at, t.deleted_at,
       t.created_by AS "createdBy",
       COALESCE((SELECT json_agg(json_build_object('id', p.id, 'name', p.name))
         FROM task_projects tp JOIN projects p ON p.id = tp.project_id
