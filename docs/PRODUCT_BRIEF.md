@@ -384,3 +384,8 @@ As quatro visualizações e as notificações internas definidas fazem parte do 
 - IA: identidade própria por integração, autorização revogável e escopos configuráveis, auditoria; confirmação humana para exclusões como padrão inicial; nenhuma ação pode exceder permissões do autorizador.
 - Organização: usuário pode pertencer a múltiplos departamentos; administração de departamentos e subequipes restrita a administradores no MVP.
 - Configurações: idioma inicial pt-BR; BRL como moeda padrão sem bloquear outras moedas em campos; fuso do workspace definido por administrador; fuso individual detectado automaticamente com opção de alteração; desktop prioritário com experiência funcional em celular. Modo escuro fica fora da prioridade inicial.
+## 21. Aplicação da logo
+
+- A logo oficial fornecida pelo usuário é o wordmark branco “VALOR INTERNACIONAL”, em arquivo WebP com transparência.
+- Deve aparecer no canto superior esquerdo da interface do gerenciador, na área de navegação/cabeçalho, preservando proporção e transparência; não aplicar fundo preto nem distorcer a marca.
+- Como a marca é branca e a interface principal é off-white, a implementação deverá garantir contraste suficiente no espaço em que ela for exibida (por exemplo, uma área de navegação azul escuro). Não alterar as cores originais da logo.
