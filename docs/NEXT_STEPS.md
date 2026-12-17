@@ -235,15 +235,15 @@ A POC local ainda não foi executada. Nenhum recurso remoto foi criado ou public
 - [x] Criado `docs/IMPLEMENTATION_BOUNDARIES.md` para definir fronteiras de arquivos, integração e critérios de compatibilidade.
 - [x] Inspecionar e consolidar contratos HTTP atuais para consumo tipado pelo frontend (`docs/API_CONTRACTS.md`, `src/lib/api/contracts.ts` e `src/lib/api/client.ts`).
 - [ ] Completar APIs de projetos e tarefas (edição, arquivamento, membros e lixeira).
-- [ ] Implementar APIs de subtarefas, comentários, tags e links externos.
-- [ ] Implementar APIs de tempo, timer e relatórios.
+- [x] Implementar APIs de subtarefas, comentários, tags e links externos.
+- [x] Implementar APIs de tempo, timer e apontamentos manuais.\n- [ ] Implementar relatórios agregados.
 - [ ] Implementar recorrência, dependências e campos personalizados.
 - [ ] Adicionar testes de integração com banco de teste e reforçar testes de autorização por papel/projeto.
 - [ ] Integrar com as telas do Claude somente após contratos correspondentes estarem documentados e testáveis.
 
 ### Estado operacional
 
-O último CI registrado no histórico desta implementação passou em typecheck, testes e build. Isso valida o código no pipeline, não a operação com dados reais: Neon não foi provisionado, migrations não foram aplicadas e a aplicação não está publicada. A POC MCP com Claude continua não validada e não deve ser apresentada como integração pronta.
+O CI #40 passou em typecheck, testes e build antes da expansão recente. O CI #53 falhou por incompatibilidade de tipagem na primeira versão da lixeira; os erros reportados foram corrigidos. O CI #103, disparado para o estado estrutural mais recente, está pendente. Até sua conclusão, não considerar a expansão validada pelo pipeline. Isso não valida operação com dados reais: Neon não foi provisionado, migrations não foram aplicadas e a aplicação não está publicada. A POC MCP com Claude continua não validada e não deve ser apresentada como integração pronta.
 
 **Regra de continuidade:** antes de mexer em arquivos da interface, consultar `docs/IMPLEMENTATION_BOUNDARIES.md`. Não alterar páginas, componentes ou estilos visuais sob responsabilidade do Claude, salvo pedido explícito de coordenação.
 
@@ -254,7 +254,7 @@ O último CI registrado no histórico desta implementação passou em typecheck,
 - [x] Criados tipos TypeScript compartilhados em `src/lib/api/contracts.ts`.
 - [x] Criado cliente HTTP tipado em `src/lib/api/client.ts`, com cookie de sessão gerenciado pelo navegador e erros tipados.
 - [ ] Executar CI após a inclusão do cliente tipado; confirmar typecheck, testes e build antes de ampliar as rotas.
-- [ ] Continuar pelas APIs de projetos, detalhe de tarefa e lixeira.
+- [x] APIs de projetos, detalhe de tarefa e lixeira implementadas; validar no CI atual.
 
 
 ## Expansão estrutural — projetos (17/12/2026)
@@ -263,9 +263,9 @@ O último CI registrado no histórico desta implementação passou em typecheck,
 - [x] Implementado `PATCH /api/projects/:id` para nome, descrição, restrição de acesso e membros; o criador permanece membro e o limite de três membros é validado no servidor.
 - [x] Implementado `DELETE /api/projects/:id` com exclusão definitiva exclusiva de Admin e registro de auditoria. A interface deve exigir confirmação explícita.
 - [x] Atualizados contratos TypeScript, cliente HTTP e `docs/API_CONTRACTS.md`.
-- [ ] Implementar arquivamento/restauração de projetos separadamente da exclusão definitiva.
+- [x] Implementar arquivamento/restauração de projetos separadamente da exclusão definitiva.
 - [ ] Adicionar testes de autorização e integração para operações de projeto.
-- [ ] Validar typecheck, testes e build após os commits recentes. O conector não retornou execução de CI para estes commits; não considerar esta expansão validada por pipeline ainda.
+- [ ] Validar typecheck, testes e build após os commits recentes; CI #103 está pendente.
 
 
 ## Detalhe de tarefa e lixeira — expansão estrutural
