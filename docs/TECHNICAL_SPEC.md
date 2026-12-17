@@ -496,3 +496,22 @@ O canal de entrega do link (e-mail transacional ou disponibilização controlada
 - Registrar emissor, destinatário, data de criação, expiração, consumo e revogação, sem registrar token em texto puro.
 - Testar bootstrap concorrente (somente uma execução pode vencer), reuso de segredo, tentativa após inicialização, token inválido/expirado/revogado/consumido, e-mail diferente do destinatário, revogação e inclusão em projeto sem membership na plataforma.
 - Testar que usuários sem papel Admin não conseguem criar convites para a plataforma.
+
+
+## 23. Integrações de IA — decisão aprovada e detalhamento pendente
+
+A decisão D-143 a D-145, registrada em `docs/DECISIONS.md`, prevalece sobre propostas anteriores.
+
+- Cada usuário poderá conectar sua própria conta do Claude e/ou ChatGPT. A conexão é individual por usuário; não será uma conta compartilhada da equipe nem uma credencial central custeada pela plataforma.
+- Cada conexão deve ter identidade própria, autorização explícita, escopos concedidos, estado de conexão e mecanismo de desconexão/revogação pelo próprio usuário.
+- Uma integração só poderá acessar projetos e tarefas que o usuário conectado pode acessar e executar operações que estejam simultaneamente permitidas pelas permissões do usuário e pelos escopos concedidos à integração.
+- Operações previstas, condicionadas aos escopos: consultar projetos/tarefas; criar e editar tarefas e subtarefas; alterar status/prioridade; comentar; e excluir quando autorizado.
+- Registrar ator humano, integração utilizada, ação, entidade, instante e resultado em auditoria. Não registrar tokens, credenciais ou conteúdo sensível desnecessário.
+- A confirmação humana para ações destrutivas será configurável por conexão; execução sem confirmação exige habilitação explícita.
+- A plataforma não contratará nem pagará consumo de API da Anthropic ou OpenAI. O desenho deve utilizar mecanismos de conexão e limites da conta/serviço do próprio usuário, quando suportados. Não presumir que uma assinatura Claude/ChatGPT inclui acesso programático ou MCP remoto.
+- A POC deverá validar separadamente os mecanismos oficiais de conexão disponíveis para Claude e ChatGPT, autenticação/autorização, ciclo de vida de credenciais, revogação, limites, compatibilidade com MCP remoto e custo zero. Se uma das plataformas não oferecer um fluxo compatível, apresentar a limitação e alternativas antes de implementar.
+- Credenciais ficam exclusivamente no servidor/armazenamento seguro compatível; nunca no bundle frontend, localStorage, logs ou repositório. A API valida autorização e escopo em cada chamada.
+
+## 24. Notificações adiadas
+
+Notificações, central interna, push, lembretes, resumos, preferências de notificação e respectivos agendadores ficam fora do escopo ativo. Não implementar nem reservar recursos de infraestrutura para esses itens até retomada explícita do discovery. Referências anteriores a notificações nesta especificação e no modelo de dados ficam suspensas e não autorizam implementação.
