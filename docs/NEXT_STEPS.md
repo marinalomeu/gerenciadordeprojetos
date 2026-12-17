@@ -139,11 +139,14 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 
 ## Pendências antes da implementação
 
-1. Fechar matriz granular de permissões e cenários de teste.
-2. Definir primeiro administrador e fluxo de convites.
-3. Validar push web e resumos programados nas cotas gratuitas.
-4. Definir protocolo/autenticação das integrações IA.
-5. Definir rotina, destino e teste de restauração dos backups manuais.
-6. Definir dados iniciais de projetos e seed de demonstração.
-7. Validar protótipos e critérios de aceite.
-8. Revalidar limites e termos dos fornecedores antes do deploy.
+1. Aprovar e executar a prova de conceito isolada Cloudflare Pages Functions + Neon + autenticação.
+2. Fechar matriz granular de permissões e cenários de teste.
+3. Definir primeiro administrador e fluxo de convites.
+4. Validar push web e resumos programados nas cotas gratuitas.
+5. Definir protocolo/autenticação das integrações IA.
+6. Definir rotina, destino e teste de restauração dos backups manuais.
+7. Definir dados iniciais de projetos e seed de demonstração.
+8. Validar protótipos e critérios de aceite.
+9. Revalidar limites e termos dos fornecedores antes do deploy.
+
+- [x] Expandida a especificação técnica com proposta de modelo relacional, estrutura da API, fluxo de autorização, migrations/branches e critérios de prova de conceito. Propostas técnicas ainda dependem de validação; nenhuma infraestrutura foi provisionada.
