@@ -1,0 +1,127 @@
+# Contratos HTTP — API atual
+
+**Estado:** contratos iniciais tipados; alinhados às Pages Functions existentes em 17/12/2026.  
+**Importante:** isso documenta o código versionado, não confirma operação remota. Neon não foi provisionado, as migrations não foram aplicadas e não há deploy.
+
+## Convenções
+
+- Base URL: mesma origem da aplicação; endpoints começam em `/api`.
+- Formato: JSON UTF-8.
+- Sessão: cookie HttpOnly emitido pelo servidor. O cliente não lê nem armazena token.
+- Requisições autenticadas usam `credentials: "same-origin"` e `cache: "no-store"`.
+- Erros usam `{ "error": "mensagem" }`; algumas validações podem incluir `details`.
+- `401`: sessão ausente/inválida; `403`: usuário autenticado sem permissão; `404`: recurso inexistente ou deliberadamente ocultado; `503`: dependência ainda indisponível.
+- Não conectar o browser diretamente ao Neon. Não incluir secrets no frontend.
+- Tipos TypeScript: `src/lib/api/contracts.ts`. Cliente HTTP: `src/lib/api/client.ts`.
+
+## Endpoints implementados
+
+| Método | Endpoint | Autenticação | Estado |
+|---|---|---|---|
+| POST | `/api/auth/login` | Não | Implementado |
+| GET | `/api/auth/me` | Sim | Implementado |
+| POST | `/api/auth/logout` | Cookie opcional para revogação | Implementado |
+| GET | `/api/projects` | Sim | Implementado |
+| POST | `/api/projects` | Admin/Manager | Implementado |
+| GET | `/api/tasks` | Sim | Implementado |
+| POST | `/api/tasks` | Sim, exceto Viewer | Implementado |
+| PATCH | `/api/tasks/:id` | Criador, responsável, Manager ou Admin | Implementado |
+| DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |
+| POST | `/api/admin/bootstrap` | Segredo de bootstrap, uso único | Implementado; não habilitar ainda |
+| GET | `/api/health` | Não | Implementado |
+
+## Formatos principais
+
+### Sessão
+
+`POST /api/auth/login`
+
+```json
+{ "email": "pessoa@empresa.com", "password": "senha" }
+```
+
+Resposta 200:
+
+```json
+{
+  "user": {
+    "id": "uuid",
+    "email": "pessoa@empresa.com",
+    "displayName": "Nome",
+    "role": "Admin",
+    "timezone": "America/Sao_Paulo"
+  }
+}
+```
+
+`GET /api/auth/me` retorna o mesmo objeto `{ "user": ... }`.  
+`POST /api/auth/logout` retorna `{ "ok": true }` e limpa o cookie.
+
+### Projetos
+
+`GET /api/projects` retorna `{ "projects": [...] }`. Cada item contém `id`, `name`, `description`, `isRestricted`, `canViewContent` e `createdAt`. Em projetos restritos sem acesso, a descrição é `null` e `canViewContent` é `false`.
+
+`POST /api/projects` recebe:
+
+```json
+{
+  "name": "Projeto",
+  "description": "Descrição opcional",
+  "isRestricted": false,
+  "memberIds": ["uuid"]
+}
+```
+
+O criador é incluído automaticamente. O total máximo é três membros, contando o criador. Resposta 201: `{ "id": "uuid", "created": true }`.
+
+### Tarefas
+
+`GET /api/tasks` retorna `{ "tasks": [...] }`. Cada tarefa contém:
+
+- `id`, `title`, `description`, `status`, `priority`;
+- `start_date`, `due_date`, `completed_at`, `created_at`, `updated_at`;
+- `projects: [{ id, name }]`;
+- `assignees: [{ id, displayName }]`.
+
+**Atenção:** os nomes de campos da tarefa no GET ainda usam snake_case por refletirem a consulta SQL. Não converter silenciosamente no frontend; uma futura normalização deve ser coordenada e refletida nos contratos.
+
+`POST /api/tasks` recebe:
+
+```json
+{
+  "title": "Preparar análise",
+  "description": null,
+  "status": "Backlog",
+  "priority": "Medium",
+  "startDate": null,
+  "dueDate": null,
+  "projectIds": [],
+  "assigneeIds": []
+}
+```
+
+`PATCH /api/tasks/:id` aceita os mesmos campos parcialmente. Arrays `projectIds` e `assigneeIds`, quando enviados, substituem as associações atuais. Resposta 200: `{ "updated": true }`.
+
+`DELETE /api/tasks/:id` marca `deleted_at`; não exclui definitivamente. Resposta 200: `{ "deleted": true, "retentionDays": 60 }`.
+
+## Limitações atuais conhecidas
+
+- Não existe ainda endpoint de detalhe individual GET para tarefa.
+- Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
+- Não existem ainda APIs para edição/arquivamento/membros de projetos, lixeira (listar/restaurar/expurgo), subtarefas, comentários, tags, links, timer/apontamentos, recorrência, dependências ou campos personalizados.
+- O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
+- A API depende de `DATABASE_URL`; sem ela, endpoints de domínio não estarão operacionais.
+
+## Diretriz para integração das telas
+
+Claude pode desenhar e implementar telas em paralelo. Para telas cujo backend ainda não existe, usar componentes e estados visuais sem afirmar persistência real. Não criar endpoints alternativos no frontend nem duplicar regras de autorização. Integrar cada módulo somente quando o endpoint correspondente estiver implementado e seu contrato atualizado neste documento e em `contracts.ts`.
+
+## Próximas expansões estruturais
+
+1. Projetos: GET detalhe, PATCH metadados/restrição, gestão de membros, arquivamento e exclusão conforme papel.
+2. Tarefas: GET detalhe, filtros/paginação e normalização consistente de DTOs.
+3. Lixeira: listagem, restauração e expurgo após retenção, com autorização contextual.
+4. Subtarefas, comentários, tags e links externos.
+5. Registros de tempo, timer e relatórios.
+6. Recorrência, dependências e campos personalizados.
+7. Testes de integração PostgreSQL e matriz de autorização completa.
