@@ -17,7 +17,7 @@ const updateProjectInput = z.object({
 }).strict();
 
 const canManageProject = (role: string, createdBy: string, memberId: string) =>
-  role === "Admin" || role === "Manager" || createdBy === memberId;
+  role !== "Viewer" && (role === "Admin" || role === "Manager" || createdBy === memberId);
 
 export const onRequestGet = async ({ request, env, params }: Context): Promise<Response> => {
   if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
