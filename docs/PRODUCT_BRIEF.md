@@ -152,6 +152,12 @@ Confirmados ou previstos:
 
 Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal e personalizada, incluindo seleção de dias específicos da semana/mês e intervalos personalizados (por exemplo, a cada 10 dias); dependências entre tarefas; múltiplas etiquetas por tarefa, com cores e filtros; estimativa de duração e registro de tempo efetivamente gasto. Ao editar uma série recorrente, o usuário poderá escolher entre alterar somente a próxima ocorrência ou todas as ocorrências futuras. Excluir uma ocorrência remove somente aquela ocorrência e não cancela as próximas. O limite de responsáveis está definido: até três por tarefa.
 
+### Estrutura organizacional e participação em projetos
+- A equipe poderá ser organizada em equipes/departamentos e subequipes.
+- Um usuário pode participar de múltiplos projetos, sem limite definido.
+- O criador do projeto, gestores e administradores podem gerenciar e convidar membros.
+- As permissões são globais por usuário, iguais entre projetos. A autorização para acessar projetos restritos é uma regra de acesso separada.
+
 ## 11. Usuários, visibilidade e permissões
 
 ### Regras confirmadas
