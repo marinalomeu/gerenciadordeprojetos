@@ -233,7 +233,7 @@ A POC local ainda não foi executada. Nenhum recurso remoto foi criado ou public
 - [x] Claude é responsável pelo desenho e implementação visual das telas, pois já tem acesso ao repositório.
 - [x] Agente técnico fica responsável pela estrutura: banco/schema/migrations, APIs, autorização, segurança, testes, CI e contratos.
 - [x] Criado `docs/IMPLEMENTATION_BOUNDARIES.md` para definir fronteiras de arquivos, integração e critérios de compatibilidade.
-- [ ] Inspecionar e consolidar contratos HTTP atuais para consumo tipado pelo frontend.
+- [x] Inspecionar e consolidar contratos HTTP atuais para consumo tipado pelo frontend (`docs/API_CONTRACTS.md`, `src/lib/api/contracts.ts` e `src/lib/api/client.ts`).
 - [ ] Completar APIs de projetos e tarefas (edição, arquivamento, membros e lixeira).
 - [ ] Implementar APIs de subtarefas, comentários, tags e links externos.
 - [ ] Implementar APIs de tempo, timer e relatórios.
@@ -246,3 +246,12 @@ A POC local ainda não foi executada. Nenhum recurso remoto foi criado ou public
 O último CI registrado no histórico desta implementação passou em typecheck, testes e build. Isso valida o código no pipeline, não a operação com dados reais: Neon não foi provisionado, migrations não foram aplicadas e a aplicação não está publicada. A POC MCP com Claude continua não validada e não deve ser apresentada como integração pronta.
 
 **Regra de continuidade:** antes de mexer em arquivos da interface, consultar `docs/IMPLEMENTATION_BOUNDARIES.md`. Não alterar páginas, componentes ou estilos visuais sob responsabilidade do Claude, salvo pedido explícito de coordenação.
+
+
+## Contratos de integração — 17/12/2026
+
+- [x] Documentados os endpoints existentes, payloads, respostas, autenticação e limitações em `docs/API_CONTRACTS.md`.
+- [x] Criados tipos TypeScript compartilhados em `src/lib/api/contracts.ts`.
+- [x] Criado cliente HTTP tipado em `src/lib/api/client.ts`, com cookie de sessão gerenciado pelo navegador e erros tipados.
+- [ ] Executar CI após a inclusão do cliente tipado; confirmar typecheck, testes e build antes de ampliar as rotas.
+- [ ] Continuar pelas APIs de projetos, detalhe de tarefa e lixeira.
