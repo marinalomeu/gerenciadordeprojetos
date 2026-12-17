@@ -65,6 +65,7 @@
 - [x] Definidas permissões para comentários, links externos, campos personalizados, registros de tempo, relatórios de produtividade e exclusões.
 - [x] Definida estrutura organizacional com departamentos e subequipes, participação em múltiplos projetos e gestão de membros.
 - [x] Definido que permissões são globais por usuário, separadas do controle de acesso a projetos restritos.
+- [x] Definidos os fluxos de criação rápida/completa, campos obrigatórios, associação automática ao projeto, duplicação configurável e modelos globais.
 - [x] Definidas permissões de comentários, links externos, campos personalizados e visibilidade de registros de tempo.
 - [x] Definida visibilidade de relatórios de produtividade por usuário e gestão.
 - [x] Definidas permissões para exclusão definitiva de tarefas e projetos.
