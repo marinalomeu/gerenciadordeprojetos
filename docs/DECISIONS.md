@@ -258,7 +258,7 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 
 - **D-130 — Neon como backend PostgreSQL:** Neon substitui Supabase como provedor de banco de dados do MVP. Usar Neon Free, sem ativar plano pago ou serviço com cobrança sem autorização explícita. Esta decisão substitui a escolha anterior de Supabase registrada em D-126 e a justificativa D-129.
 - **D-131 — Camada server-side:** a aplicação React/Vite não acessará Neon diretamente do navegador. Cloudflare Pages Functions será a camada intermediária proposta para API, autenticação de requisições, autorização por usuário/projeto e acesso ao banco. A viabilidade e limites gratuitos devem ser validados em protótipo antes da implementação completa.
-- **D-132 — Neon Auth (SUPersedida por D-149):** a preferência anterior por Neon Managed Better Auth foi cancelada. O MVP usará três contas manuais com e-mail/senha e sessão server-side. A API continuará validando permissões em cada operação.
+- **D-132 — Neon Auth (superada por D-149):** a preferência anterior por Neon Managed Better Auth foi cancelada. O MVP usará três contas manuais com e-mail/senha e sessão server-side. A API continuará validando permissões em cada operação.
 - **D-133 — Cotas e proteção contra cobrança:** operar somente dentro do Neon Free. Referência consultada em dezembro de 2026: 100 CU-hours/projeto/mês, 1 GB Postgres/projeto, 5 GB de transferência pública/projeto/mês, 10 branches/projeto, até 60.000 MAU em Managed Better Auth, scale-to-zero após 5 minutos, 6 horas de histórico de restauração e uma snapshot manual. Monitorar cotas; ao esgotá-las, aceitar indisponibilidade temporária até renovação ou solicitar aprovação antes de qualquer upgrade. Manter backup/exportação externa testada.
 
 - **D-126 e D-128 — Supersedidas:** a arquitetura Supabase e suas limitações específicas deixam de ser vigentes. Permanecem válidas as decisões gerais de Cloudflare Pages, React/Vite/TypeScript, subdomínio gratuito, custo zero e monitoramento.
@@ -275,7 +275,7 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 
 ## Bootstrap inicial e convites — D-139 a D-142
 
-- **D-139 a D-142 — Bootstrap e convites (SUPersedidos por D-149):** os fluxos de primeiro Admin, convites de plataforma e convites de projeto não serão implementados no MVP. Haverá três contas criadas manualmente. A associação dos três usuários aos projetos será feita na configuração inicial; mudanças posteriores serão administrativas.
+- **D-139 a D-142 — Bootstrap e convites (superados por D-149):** os fluxos de primeiro Admin, convites de plataforma e convites de projeto não serão implementados no MVP. Haverá três contas criadas manualmente. A associação dos três usuários aos projetos será feita na configuração inicial; mudanças posteriores serão administrativas.
 
 
 ## Integrações de IA e adiamento de notificações — D-143 a D-145
