@@ -26,7 +26,7 @@ export const onRequestPatch=async({request,env,params}:Context):Promise<Response
 export const onRequestDelete=async({request,env,params}:Context):Promise<Response>=>{
  if(!env.DATABASE_URL)return Response.json({error:"Banco ainda não configurado."},{status:503});
  const member=await getAuthenticatedMember(request,env);if(!member)return Response.json({error:"Não autenticado."},{status:401});
- const sql=neon(env.DATABASE_URL);const row=await getComment(sql,params.id,params.commentId,member.workspace_id,member.id);
+ const sql=neon(env.DATABASE_URL);const row=await getComment(env.DATABASE_URL,params.id,params.commentId,member.workspace_id,member.id);
  if(!row||!row.can_view)return Response.json({error:"Comentário não encontrado."},{status:404});
  if(member.role!=="Admin"&&member.role!=="Manager"&&row.author_id!==member.id)return Response.json({error:"Permissão insuficiente."},{status:403});
  await sql`DELETE FROM task_comments WHERE id=${params.commentId}::uuid`;
