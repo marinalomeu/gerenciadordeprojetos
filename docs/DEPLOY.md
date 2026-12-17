@@ -25,19 +25,17 @@ O workflow **Database migrations** (`.github/workflows/database-migrate.yml`) ap
 
 ## 3. Cloudflare Pages (site + API)
 
-1. **Workers & Pages → Create → Pages → Connect to Git** → autorize o GitHub e escolha `marinalomeu/gerenciadordeprojetos`.
-2. Configuração de build:
-   - Production branch: `main`
-   - Framework preset: *None* · Build command: `npm run build` · Build output directory: `dist` · Root directory: vazio
-3. **Settings → Variables and Secrets**:
+O deploy é feito pelo workflow **Deploy Cloudflare Pages** (`.github/workflows/deploy-pages.yml`), sem conectar o repositório pelo painel do Cloudflare.
 
-| Nome | Tipo | Production | Preview |
-|---|---|---|---|
-| `NODE_VERSION` | texto | `22` | `22` |
-| `DATABASE_URL` | secret | string da branch `main` | string da branch `preview` |
-| `BOOTSTRAP_SECRET` | secret | frase longa e aleatória (guarde-a) | outra frase |
+1. Em `https://dash.cloudflare.com/profile/api-tokens` → **Create Token** → **Custom token**: permissão **Account › Cloudflare Pages › Edit**, recurso da sua conta. Copie o token.
+2. Copie o **Account ID** (aparece na URL do painel, `dash.cloudflare.com/<account id>/…`, ou em *Account home*).
+3. Adicione no GitHub (Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `BOOTSTRAP_SECRET` (frase longa e aleatória; guarde-a).
 
-A pasta `functions/` vira a API em `/api/*` automaticamente. Cada PR ganha uma URL de pré-visualização `*.pages.dev`, ligada ao banco `preview`.
+O workflow cria o projeto `gerenciador-projetos` se não existir, copia `DATABASE_URL`/`DATABASE_URL_PREVIEW`/`BOOTSTRAP_SECRET` para as variáveis secretas do Pages (produção e preview) e publica:
+- push na `main` → `https://gerenciador-projetos.pages.dev` (banco de produção);
+- pull request → `https://<branch>.gerenciador-projetos.pages.dev` (banco `preview`).
+
+A pasta `functions/` vira a API em `/api/*`.
 
 ## 4. Primeiro acesso
 

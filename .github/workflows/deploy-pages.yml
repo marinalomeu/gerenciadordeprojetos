@@ -1,0 +1,89 @@
+name: Deploy Cloudflare Pages
+
+# Publica o site (dist/) e a API (functions/) no Cloudflare Pages pelo GitHub Actions.
+# - push na main: produção (gerenciador-projetos.pages.dev), banco DATABASE_URL.
+# - pull request: pré-visualização (<branch>.gerenciador-projetos.pages.dev), banco DATABASE_URL_PREVIEW.
+# Secrets do repositório: CLOUDFLARE_API_TOKEN (permissão Account › Cloudflare Pages › Edit),
+# CLOUDFLARE_ACCOUNT_ID, DATABASE_URL, DATABASE_URL_PREVIEW e BOOTSTRAP_SECRET.
+# Os valores vão direto do cofre do GitHub para o do Cloudflare; nunca aparecem nos logs.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: gerenciador-projetos
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: deploy-pages-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: true
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_PREVIEW: ${{ secrets.DATABASE_URL_PREVIEW }}
+      BOOTSTRAP_SECRET: ${{ secrets.BOOTSTRAP_SECRET }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - name: Verificar secrets
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DATABASE_URL DATABASE_URL_PREVIEW BOOTSTRAP_SECRET; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets ausentes:$missing. Configure em Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+
+      - name: Criar projeto e sincronizar variáveis
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          auth=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json")
+          code=$(curl -s -o /tmp/project.json -w "%{http_code}" "${auth[@]}" "$api/$PROJECT")
+          if [ "$code" = "404" ]; then
+            echo "Criando o projeto $PROJECT"
+            curl -sf "${auth[@]}" -X POST "$api" -d "{\"name\":\"$PROJECT\",\"production_branch\":\"main\"}" > /dev/null
+          elif [ "$code" != "200" ]; then
+            echo "::error::Cloudflare respondeu $code ao consultar o projeto: $(jq -r '.errors[0].message // empty' /tmp/project.json). Confira o token (Account › Cloudflare Pages › Edit) e o Account ID."
+            exit 1
+          fi
+          body=$(jq -n --arg prod "$DATABASE_URL" --arg prev "$DATABASE_URL_PREVIEW" --arg boot "$BOOTSTRAP_SECRET" '{
+            deployment_configs: {
+              production: { compatibility_date: "2025-01-01", env_vars: {
+                DATABASE_URL: { type: "secret_text", value: $prod },
+                BOOTSTRAP_SECRET: { type: "secret_text", value: $boot } } },
+              preview: { compatibility_date: "2025-01-01", env_vars: {
+                DATABASE_URL: { type: "secret_text", value: $prev },
+                BOOTSTRAP_SECRET: { type: "secret_text", value: $boot } } }
+            } }')
+          curl -sf "${auth[@]}" -X PATCH "$api/$PROJECT" -d "$body" > /dev/null
+          echo "Variáveis sincronizadas (produção e preview)."
+
+      - name: Publicar
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch="$BRANCH" \
+            --commit-hash="${{ github.event.pull_request.head.sha || github.sha }}" --commit-dirty=true | tee /tmp/deploy.log
+          url=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.pages\.dev' /tmp/deploy.log | tail -1)
+          alias=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+|-+$//g' | cut -c1-28)
+          if [ "$BRANCH" = "main" ]; then stable="https://$PROJECT.pages.dev"; else stable="https://$alias.$PROJECT.pages.dev"; fi
+          echo "::notice title=Publicado ($BRANCH)::$stable · esta versão: $url"
+          echo "Endereço: $stable (versão: $url)" >> "$GITHUB_STEP_SUMMARY"
