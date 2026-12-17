@@ -26,6 +26,9 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 - Claude e ChatGPT poderão receber autorização explícita para criar, editar e excluir tarefas.
 - Dashboard reunirá indicadores operacionais, por projeto/responsável e produtividade.
 - Notificações serão exclusivamente internas no MVP, configuráveis por evento, projeto acompanhado e horário de recebimento.
+- Campos personalizados poderão ser globais ou específicos por projeto.
+- Tarefas aceitarão links externos como referências; upload de arquivos fica fora do MVP.
+- Cada usuário verá datas e horários no próprio fuso, com um fuso padrão do workspace.
 - MVP incluirá List, Board, Calendar e Workload Views; filtros/visualizações salvos serão pessoais.
 
 ## Instrução para agentes e novas conversas
