@@ -47,14 +47,20 @@
 - [x] Definidos campos personalizados globais e por projeto.
 - [x] Definido uso de links externos no lugar de upload de arquivos no MVP.
 - [x] Definido fuso padrão do workspace com visualização no fuso local de cada usuário.
+- [x] Definidos tipos iniciais de campos personalizados e expansão futura.
+- [x] Definidas permissões configuráveis por projeto para gestão de campos personalizados.
+- [x] Definida visualização de dependências por listas de predecessoras e sucessoras.
+- [x] Definida visibilidade configurável dos registros de tempo.
+- [x] Definidos campos dos registros de tempo e relatórios por pessoa, projeto e período.
+- [x] Definido momento configurável de criação da próxima ocorrência recorrente.
 
 ## Próximos passos recomendados
-1. Detalhar os tipos, validações e regras de gestão dos campos personalizados e fechar o formulário de criação/edição de tarefa.
-2. Detalhar configuração de recorrências, apresentação visual das dependências e consolidação de tempo.
+1. Detalhar validações, obrigatoriedade, valores padrão, filtros e formulário de criação/edição de campos personalizados e tarefas.
+2. Detalhar regras de configuração da recorrência, incluindo quando gerar próxima ocorrência, e a experiência dos registros/relatórios de tempo.
 3. Definir fuso horário padrão do workspace, processo de configuração e comportamento de armazenamento/conversão.
 4. Detalhar métricas, filtros e composição visual do Dashboard.
 5. Detalhar a experiência visual das notificações internas e dos resumos programados.
-6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, configurações e exclusão definitiva.
+6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, registros de tempo, configurações e exclusão definitiva.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
 8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
 9. Definir stack, arquitetura e identidade visual.
