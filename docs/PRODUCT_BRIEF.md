@@ -1,7 +1,7 @@
 # Briefing do produto — Gerenciador de Projetos e Tarefas
 
 **Status:** discovery / definição do MVP  
-**Última consolidação:** 2026-12-16  
+**Última consolidação:** 2026-12-17  
 **Referência principal:** ClickUp  
 **Referência complementar:** Notion, exclusivamente para documentação contextual mínima.
 
@@ -247,8 +247,15 @@ O Dashboard deve reunir as três dimensões de informação:
 - Os eventos notificáveis devem ser configuráveis individualmente, com possibilidade de ativar/desativar cada tipo.
 - Eventos contemplados: atribuição de tarefa ao usuário; alteração de prazo ou responsável; comentário ou menção; prazo próximo; tarefa atrasada.
 - Cada usuário poderá configurar também quais projetos deseja acompanhar.
-- Cada usuário poderá definir horários/períodos de recebimento, incluindo a possibilidade de concentrar avisos em resumos programados (por exemplo, resumo diário), em vez de receber tudo imediatamente.
-- As preferências de notificação combinam, portanto, tipos de evento, projetos acompanhados e programação/horários de entrega.
+- Para lembretes de prazo próximo, o padrão confirmado é enviar notificações push dentro do app em dois momentos: 24 horas e 1 hora antes do vencimento.
+- Alterações em tarefas notificam todos os participantes da tarefa.
+- Cada usuário poderá configurar os eventos que deseja receber, os projetos que deseja acompanhar e horários/períodos de recebimento, incluindo resumos programados.
+- O canal do MVP permanece exclusivamente dentro da plataforma; WhatsApp e outros canais externos estão fora do escopo.
+
+### Calendário
+- O calendário exibe tarefas tanto pela Start date quanto pela Due date.
+- Deve oferecer visualizações diária, semanal e mensal.
+- A definição de dias úteis, fins de semana e feriados é individual por usuário; não há uma única configuração obrigatória para todo o workspace.
 
 ### Lixeira e restauração
 - Tarefas excluídas permanecem na lixeira por 60 dias; após esse período, são removidas definitivamente.
@@ -296,7 +303,7 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 7. (Resolvida) Notificações exclusivamente internas no MVP, configuráveis por evento, projeto acompanhado e programação/horário de recebimento.
 8. Detalhar a matriz de permissões personalizáveis por perfil, usuário e projeto; definir acesso a comentários, anexos, configurações e exclusão definitiva. Retenção da lixeira (60 dias) e restauração por qualquer usuário com permissão de visualização estão definidas.
 9. Definir conexão e autenticação de Claude/ChatGPT, escopo por projeto, limites de autorização, auditoria e confirmação de exclusões.
-10. (Resolvida) Quatro visualizações no MVP: List, Board, Calendar e Workload. Cada usuário pode salvar filtros/visualizações pessoais; compartilhamento fica fora do MVP.
+10. (Resolvida) Quatro visualizações no MVP: List, Board, Calendar e Workload. Cada usuário pode salvar filtros/visualizações pessoais; compartilhamento fica fora do MVP. Calendar diário, semanal e mensal, exibindo Start date e Due date; dias não úteis/feriados configurados individualmente.
 11. (Resolvida) Upload de arquivos fora do MVP; serão aceitos links externos.
 12. (Resolvida) Datas e horários são opcionais; o workspace terá um fuso padrão e cada usuário visualizará os horários no próprio fuso.
 13. (Resolvida) Ao marcar Done, registrar data/hora de conclusão com possibilidade de edição manual; tarefas podem ser reabertas mantendo histórico.
