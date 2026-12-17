@@ -6,7 +6,8 @@ import type { AppEnv } from "../../_shared/types";
 interface Context { request: Request; env: AppEnv; params: { id: string } }
 const inputSchema = z.object({ dependsOnTaskIds: z.array(z.string().uuid()).max(100) });
 
-async function getEditableTask(sql: ReturnType<typeof neon>, taskId: string, member: { id: string; workspace_id: string; role: string }) {
+async function getEditableTask(databaseUrl: string, taskId: string, member: { id: string; workspace_id: string; role: string }) {
+  const sql = neon(databaseUrl);
   const rows = await sql`
     SELECT t.id, t.created_by,
       EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id AND ta.member_id = ${member.id}) AS is_assignee,
@@ -32,7 +33,7 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
   if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
   if (!z.string().uuid().safeParse(params.id).success) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
   const sql = neon(env.DATABASE_URL);
-  const access = await getEditableTask(sql, params.id, member);
+  const access = await getEditableTask(env.DATABASE_URL, params.id, member);
   if (access.response) {
     // A readable task is sufficient for a read-only dependency listing.
     if (access.response.status !== 403) return access.response;
@@ -67,7 +68,7 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
     return Response.json({ error: "Lista de dependências inválida." }, { status: 400 });
   }
   const sql = neon(env.DATABASE_URL);
-  const access = await getEditableTask(sql, params.id, member);
+  const access = await getEditableTask(env.DATABASE_URL, params.id, member);
   if (access.response) return access.response;
   const ids = parsed.data.dependsOnTaskIds;
   if (ids.length) {
