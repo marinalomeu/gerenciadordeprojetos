@@ -42,3 +42,12 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 Antes de trabalhar, leia os três documentos de continuidade. Não peça novamente informações já registradas. Não invente decisões para questões em aberto: apresente opções ou registre uma proposta e aguarde validação. Quando uma decisão for confirmada ou o estado do projeto mudar, atualize os documentos correspondentes no repositório.
 
 Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo passo pendente.
+
+## Diretrizes de custo e identidade visual
+
+- O MVP deverá operar com custo recorrente de R$ 0, utilizando exclusivamente ferramentas e planos gratuitos; nenhum serviço pago poderá ser ativado sem aprovação explícita.
+- Equipe inicial de três pessoas; arquitetura preparada para crescimento, sem dimensionamento ou contratação antecipada de infraestrutura.
+- Identidade visual: fundo off-white, azul escuro empoeirado/fechado para navegação e detalhes. Cores funcionais permanecem independentes para status, prioridades, etiquetas, alertas e indicadores.
+- A logo oficial será fornecida pelo usuário e incorporada posteriormente.
+- UX inspirada em ClickUp e Notion, priorizando navegação intuitiva, hierarquia clara e interface limpa.
+- Stack candidata gratuita: Next.js + TypeScript, PostgreSQL em plano gratuito (Neon ou alternativa equivalente), Drizzle ORM, autenticação open-source, Tailwind CSS e componentes acessíveis. Provedor e limites devem ser validados antes da implementação.
