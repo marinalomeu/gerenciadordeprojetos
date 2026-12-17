@@ -168,3 +168,24 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 - [x] Admin pode revogar convites pendentes; consumo e revogação são auditados sem persistir token em texto puro.
 - [x] Criador do projeto, gestores e Admin podem adicionar ao projeto usuários já cadastrados, sem criar novas contas.
 - [ ] Validar na POC o canal de entrega de convites que preserve custo recorrente zero.
+
+
+## Atualização de escopo — IA individual e notificações adiadas (2026-12-17)
+
+- [x] Aprovado que cada usuário poderá conectar sua própria conta Claude e/ou ChatGPT, individualmente.
+- [x] Mantidas autorização explícita e revogável, escopos configuráveis, limite às permissões do usuário conectado e auditoria das ações.
+- [x] Mantida a exigência de custo recorrente zero para a plataforma: não contratar nem custear APIs de modelos; validar na POC os mecanismos e limites da conta/serviço pessoal.
+- [x] Notificações retiradas do escopo ativo por enquanto. Central, push, lembretes, resumos e agendadores não devem ser detalhados nem implementados até retomada explícita.
+
+## Próximos passos atualizados
+
+1. Validar a POC de autenticação e sessão com Cloudflare Pages Functions + Neon.
+2. Validar o fluxo de convites sem custo recorrente.
+3. Validar conexões individuais Claude e ChatGPT: mecanismos oficiais disponíveis, MCP remoto, autorização, escopos, armazenamento seguro, revogação e limites de conta.
+4. Definir rotina de backup/exportação externa e testar restauração sem serviço pago.
+5. Definir dados iniciais dos projetos e seed de demonstração.
+6. Validar protótipos e critérios de aceite dos fluxos prioritários.
+7. Revalidar cotas e termos dos fornecedores antes do deploy.
+8. Aguardar aprovação explícita antes de iniciar implementação completa.
+
+Itens anteriores relativos a notificações ficam suspensos; não são tarefas pendentes da etapa atual.
