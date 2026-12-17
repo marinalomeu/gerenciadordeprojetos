@@ -106,7 +106,8 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 ## Limitações atuais conhecidas
 
-- Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.\n- Não existe ainda endpoint de detalhe individual GET para tarefa.
+- Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.
+- Não existe ainda endpoint de detalhe individual GET para tarefa.
 - Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
 - Não existem ainda APIs para edição/arquivamento/membros de projetos, lixeira (listar/restaurar/expurgo), subtarefas, comentários, tags, links, timer/apontamentos, recorrência, dependências ou campos personalizados.
 - O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
