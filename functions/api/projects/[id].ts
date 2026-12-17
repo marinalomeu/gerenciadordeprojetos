@@ -137,3 +137,32 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   await sql.transaction(queries);
   return Response.json({ updated: true }, { headers: { "Cache-Control": "no-store" } });
 };
+
+
+export const onRequestDelete = async ({ request, env, params }: Context): Promise<Response> => {
+  if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
+  const member = await getAuthenticatedMember(request, env);
+  if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
+  if (member.role !== "Admin") {
+    return Response.json({ error: "Somente Admin pode excluir projetos." }, { status: 403 });
+  }
+  if (!z.string().uuid().safeParse(params.id).success) {
+    return Response.json({ error: "Projeto não encontrado." }, { status: 404 });
+  }
+
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`
+    SELECT id FROM projects
+    WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}
+    LIMIT 1
+  `;
+  if (!rows.length) return Response.json({ error: "Projeto não encontrado." }, { status: 404 });
+
+  await sql.transaction([
+    sql`DELETE FROM projects
+      WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}`,
+    sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'project.deleted', 'project', ${params.id}::uuid)`
+  ]);
+  return Response.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });
+};
