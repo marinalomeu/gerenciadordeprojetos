@@ -10,11 +10,8 @@ import {
   type TaskStatus
 } from "./domain";
 
-interface Env {
-  DEMO_ACTOR_ID?: string;
-}
-
 const store = createDemoStore();
+const DEMO_ACTOR_ID = "user-a";
 
 function createServer(actorId: string) {
   const actor = demoActors[actorId];
@@ -82,9 +79,10 @@ function createServer(actorId: string) {
   return server;
 }
 
+const handler = createMcpHandler(() => createServer(DEMO_ACTOR_ID));
+
 export default {
-  fetch(request: Request, env: Env, ctx: ExecutionContext) {
-    const actorId = env.DEMO_ACTOR_ID ?? "user-a";
-    return createMcpHandler(() => createServer(actorId))(request, env, ctx);
+  fetch(request: Request, env: unknown, ctx: ExecutionContext) {
+    return handler(request, env, ctx);
   }
 };
