@@ -208,3 +208,21 @@ Itens anteriores relativos a notificações ficam suspensos; não são tarefas p
 - [ ] Avaliar conexão remota Claude somente depois da validação local; OAuth MCP, se necessário, não substitui nem amplia o login humano.
 
 A POC local ainda não foi executada. Nenhum recurso remoto foi criado ou publicado. A autorização por papéis e projetos continua obrigatória.
+
+
+## Execução da fundação do MVP — 17/12/2026
+
+- [x] Iniciada implementação em React/Vite/TypeScript diretamente no GitHub.
+- [x] Criado shell de navegação e primeira tela Board de All Tasks com dados demonstrativos locais.
+- [x] Criada base de conexão Drizzle/Neon (sem DATABASE_URL e sem provisionamento).
+- [x] Criada migration inicial de workspace, três contas como modelo de membros, sessões, projetos, tarefas, vínculos N:N, responsáveis e histórico de status.
+- [x] Criado endpoint de health-check para Pages Functions.
+- [x] Criado CI da aplicação (typecheck, testes e build).
+- [ ] Aguardar/validar CI e corrigir eventuais falhas.
+- [ ] Expandir schema conforme o briefing completo.
+- [ ] Implementar autenticação manual segura para exatamente três contas.
+- [ ] Implementar API e autorização por papel/projeto.
+- [ ] Conectar frontend à API e substituir fixtures.
+- [ ] Só provisionar banco, secrets ou deploy após autorização explícita.
+
+**Limite desta entrega:** a tela é uma prévia interativa com dados locais; não existe ainda login funcional, persistência, banco remoto ou deploy. Não inserir senhas nem dados reais até a implementação segura da autenticação.
