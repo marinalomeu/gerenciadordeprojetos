@@ -28,6 +28,12 @@
 | GET | `/api/trash` | Sim, respeita projeto restrito | Implementado |
 | PATCH | `/api/trash/:id` | Criador, Manager ou Admin | Implementado (restauração) |
 | DELETE | `/api/trash/:id` | Criador, Manager ou Admin | Implementado (exclusão definitiva) |
+| POST | `/api/tasks/:id/subtasks` | Criador, responsável, Manager ou Admin | Implementado |
+| PATCH/DELETE | `/api/tasks/:id/subtasks/:subtaskId` | Criador, responsável, Manager ou Admin | Implementado |
+| POST | `/api/tasks/:id/comments` | Membro com acesso à tarefa | Implementado |
+| PATCH/DELETE | `/api/tasks/:id/comments/:commentId` | Autor, Manager ou Admin | Implementado |
+| POST | `/api/tasks/:id/links` | Criador, responsável, Manager ou Admin | Implementado |
+| DELETE | `/api/tasks/:id/links/:linkId` | Criador, responsável, Manager ou Admin | Implementado |
 | POST | `/api/tasks` | Sim, exceto Viewer | Implementado |
 | PATCH | `/api/tasks/:id` | Criador, responsável, Manager ou Admin | Implementado |
 | DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |
@@ -110,6 +116,14 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 `DELETE /api/tasks/:id` marca `deleted_at`; não exclui definitivamente. Resposta 200: `{ "deleted": true, "retentionDays": 60 }`.
 
+### Subtarefas, comentários e links externos
+
+Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks/:id/subtasks` recebe `{ title, position? }`; `PATCH /api/tasks/:id/subtasks/:subtaskId` aceita `title`, `isCompleted` e `position`; DELETE remove a subtarefa. Mutação exige permissão de edição da tarefa (criador, responsável, Manager ou Admin).
+
+`POST /api/tasks/:id/comments` recebe `{ body }`; membros com acesso à tarefa podem comentar. Edição e remoção são exclusivas do autor, Manager ou Admin.
+
+`POST /api/tasks/:id/links` recebe `{ url, label? }`; somente URLs HTTP/HTTPS são aceitas. Exclusão exige permissão de edição da tarefa.
+
 ### Lixeira
 
 `GET /api/trash` lista até 500 tarefas excluídas visíveis ao membro. `PATCH /api/trash/:id` restaura uma tarefa, limpando `deleted_at`. `DELETE /api/trash/:id` exclui definitivamente. Restauração e exclusão definitiva são permitidas ao criador, Manager ou Admin, respeitando a visibilidade de projetos restritos. Todas as ações são auditadas.
@@ -119,7 +133,7 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 - Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.
 - A lixeira não possui paginação nem filtro de data; lista até 500 tarefas visíveis.
 - Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
-- Não existem ainda APIs de escrita para subtarefas, comentários, tags, links, timer/apontamentos, recorrência, dependências ou campos personalizados.
+- Não existem ainda APIs de escrita para tags, timer/apontamentos, recorrência, dependências ou campos personalizados.
 - O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
 - A API depende de `DATABASE_URL`; sem ela, endpoints de domínio não estarão operacionais.
 
