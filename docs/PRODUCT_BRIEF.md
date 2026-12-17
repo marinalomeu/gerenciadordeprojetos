@@ -120,7 +120,7 @@ Criar uma área **All Tasks / Todas as tarefas** que reúna todas as tarefas da 
 - Estarão disponíveis agrupamentos por status, responsável, prioridade, projeto e situação do prazo.
 
 ### Visualizações previstas
-- **List View:** tabela/listagem de tarefas.
+- **List View:** tabela agrupada sempre por status. As colunas poderão ser adicionadas, removidas e reorganizadas pelo usuário. Por padrão, serão exibidos título, status, prioridade, responsáveis, Due date, projetos associados, etiquetas e criador. A tabela permitirá edição direta nas células para todos os campos exibidos que sejam editáveis, respeitando as permissões do usuário. Subtarefas aparecerão como linhas independentes, identificadas como subtarefas.
 - **Board View:** Kanban organizado sempre pelos sete status padrão, sem agrupamento alternativo. Cada cartão exibe título, prioridade, responsáveis, due date e projetos associados. Tarefas sem status definido são tratadas como Backlog.
   - A movimentação entre colunas pode ser feita por drag-and-drop ou pela alteração de status no menu do cartão.
   - Ações rápidas no cartão permitem alterar status, prioridade e responsáveis.
