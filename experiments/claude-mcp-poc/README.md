@@ -27,7 +27,7 @@ Conecte o MCP Inspector ao endereço local indicado pelo Wrangler, normalmente `
 
 ## Testar outro usuário
 
-Altere `DEMO_ACTOR_ID` em `wrangler.toml` para `user-b` e reinicie o Worker. A identidade é configuração de servidor exclusiva desta POC; não é mecanismo de autenticação de produção.
+Altere `DEMO_ACTOR_ID` no início de `src/index.ts` para `user-b` e reinicie o Worker. A identidade é configuração de servidor exclusiva desta POC; não é mecanismo de autenticação de produção.
 
 ## Limitações deliberadas
 
