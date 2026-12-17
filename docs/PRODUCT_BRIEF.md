@@ -107,11 +107,17 @@ Criar uma área **All Tasks / Todas as tarefas** que reúna todas as tarefas da 
 - Criador da tarefa.
 
 ### Recursos requeridos
-- Busca por título/nome e descrição.
+- Busca por título/nome, descrição, comentários e valores dos campos personalizados.
 - Combinação simultânea de filtros.
 - Ordenação por prazo, prioridade e data de criação.
 - Limpeza rápida dos filtros.
 - Cada usuário pode salvar suas próprias combinações de filtros e visualizações. No MVP, essas visualizações salvas são privadas do usuário; compartilhamento com a equipe fica fora do escopo inicial.
+
+### Comportamento e organização da visualização
+- Ao abrir All Tasks, a visualização inicial será **Board View**.
+- Os filtros serão apresentados em uma barra superior com controles expansíveis.
+- Tarefas associadas a vários projetos aparecerão em uma única linha/registro, exibindo todos os projetos associados; nunca haverá uma linha duplicada por projeto.
+- Estarão disponíveis agrupamentos por status, responsável, prioridade, projeto e situação do prazo.
 
 ### Visualizações previstas
 - **List View:** tabela/listagem de tarefas.
