@@ -2,7 +2,7 @@
 
 Plataforma web responsiva para gestão de projetos, tarefas e demandas operacionais de equipe. O foco é execução do trabalho, responsabilidades, prazos, prioridades e visibilidade da operação.
 
-**Fase atual:** implementação da fundação do MVP. A arquitetura e as decisões principais estão aprovadas; frontend, API e schema inicial estão em construção. A integração MCP com Claude permanece adiada até existir API real.
+**Fase atual:** implementação do backend inicial do MVP. O frontend demonstrativo, as migrations, a autenticação por sessão e os primeiros endpoints estão no repositório. A aplicação ainda não está conectada a um banco provisionado nem publicada. A integração MCP com Claude permanece adiada até existir API real.
 
 ## Fonte de verdade e continuidade
 
@@ -67,10 +67,27 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - [x] Migration SQL inicial para workspace, membros, sessões, projetos, tarefas, vínculos N:N, responsáveis e histórico.
 - [x] Endpoint de health-check criado; informa quando DATABASE_URL ainda não está configurada.
 - [x] CI de aplicação criado para typecheck, testes e build.
-- [ ] Validar CI verde e corrigir erros de compilação.
-- [ ] Completar schema relacional e regras de autorização.
-- [ ] Implementar login fechado para três contas, com hash de senha e sessões revogáveis.
-- [ ] Implementar API de projetos e tarefas com autorização server-side.
-- [ ] Substituir dados demonstrativos por chamadas à API.
+- [x] CI da aplicação validado em execução anterior: typecheck, testes e build passaram.
+- [x] Schema inicial expandido para membros, projetos restritos, tarefas, subtarefas, comentários, tags, dependências, tempo, campos personalizados, recorrência, links e auditoria.
+- [x] Login fechado por allowlist de contas, PBKDF2-SHA256, sessões revogáveis e cookie HttpOnly/Secure/SameSite.
+- [x] Endpoint de bootstrap de uso único para criar exatamente três contas, com um único Admin; protegido por secret e sem senha em texto puro persistida.
+- [x] Endpoints iniciais de autenticação, projetos e tarefas, com autorização server-side.
+- [ ] Confirmar CI verde após o lote mais recente e corrigir eventuais erros.
+- [ ] Completar operações de projeto, lixeira/restauração e regras de autorização configuráveis.
+- [ ] Conectar frontend à API e substituir dados demonstrativos.
+- [ ] Executar testes de integração com banco de teste.
 - [ ] Provisionar Neon e configurar secrets somente após autorização explícita.
 - [ ] Publicar Cloudflare Pages somente após aprovação explícita.
+
+
+## API inicial (ainda sem banco conectado)
+
+- `POST /api/auth/login`: login por e-mail e senha; respostas genéricas e rate limit por e-mail/IP com hashes.
+- `GET /api/auth/me`: retorna a sessão autenticada.
+- `POST /api/auth/logout`: revoga a sessão e limpa o cookie.
+- `POST /api/admin/bootstrap`: rota de configuração única; exige `BOOTSTRAP_SECRET`, cria um workspace e exatamente três contas, com um Admin. Desabilita-se após o primeiro uso.
+- `GET/POST /api/projects`: lista projetos visíveis e cria projetos para Admin/Manager.
+- `GET/POST /api/tasks`: lista e cria tarefas, incluindo tarefas sem projeto e associação a múltiplos projetos.
+- `PATCH/DELETE /api/tasks/:id`: atualiza tarefas e envia para lixeira com retenção prevista de 60 dias.
+
+**Segurança e limites:** todas as rotas que leem ou alteram dados exigem sessão; o banco é acessado somente server-side. A rota de bootstrap não deve ser habilitada até o banco estar provisionado e as migrations aplicadas. O endpoint de health-check apenas verifica configuração da variável, não prova conectividade com o banco. O frontend ainda usa dados locais demonstrativos.
