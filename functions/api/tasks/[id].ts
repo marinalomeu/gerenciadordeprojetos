@@ -97,11 +97,17 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
   if (!z.string().uuid().safeParse(params.id).success) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
-    SELECT id, created_by FROM tasks
-    WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id} AND deleted_at IS NULL
+    SELECT t.id, t.created_by,
+      NOT EXISTS (
+        SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+        WHERE tp.task_id = t.id AND p.is_restricted = true
+          AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
+      ) AS can_view
+    FROM tasks t
+    WHERE t.id = ${params.id}::uuid AND t.workspace_id = ${member.workspace_id} AND t.deleted_at IS NULL
   `;
-  const task = rows[0] as { id: string; created_by: string } | undefined;
-  if (!task) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
+  const task = rows[0] as { id: string; created_by: string; can_view: boolean } | undefined;
+  if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
   if (member.role !== "Admin" && member.role !== "Manager" && task.created_by !== member.id) {
     return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
   }
