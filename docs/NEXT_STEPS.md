@@ -189,3 +189,17 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 8. Aguardar aprovação explícita antes de iniciar implementação completa.
 
 Itens anteriores relativos a notificações ficam suspensos; não são tarefas pendentes da etapa atual.
+
+
+## Validação técnica documental — MCP (2026-12-17)
+
+- [x] Confirmado na documentação Anthropic: conectores MCP remotos personalizados disponíveis no Claude Free e planos superiores; limite de um conector personalizado no Free.
+- [x] Confirmado na documentação OpenAI: servidores MCP personalizados documentados para ChatGPT Business e Enterprise/Edu, com gestão/publicação no workspace; suporte em contas individuais Free/Plus/Pro não confirmado.
+- [x] Identificada arquitetura candidata: servidor MCP remoto em Cloudflare Workers, Streamable HTTP, OAuth por usuário e autorização no backend Neon.
+- [x] Identificados limites documentados de Workers Free: 100.000 requisições/dia e 10 ms de CPU por requisição; capacidade real depende de medição.
+- [ ] POC: conectar Claude Free com OAuth individual e operações de leitura/escrita.
+- [ ] POC: comprovar isolamento entre usuários, escopos, auditoria e revogação imediata.
+- [ ] POC: validar ChatGPT em workspace Business ou Enterprise/Edu, se houver ambiente de teste disponível, sem contratar plano pago para a equipe.
+- [ ] POC: medir consumo e confirmar operação sem API paga de modelos.
+
+A conexão Claude tem compatibilidade documental inicial. A conexão ChatGPT permanece condicionada aos requisitos de plano/workspace confirmados na POC. Não provisionar nem implementar antes da aprovação explícita.
