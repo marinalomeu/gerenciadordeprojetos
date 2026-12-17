@@ -5,6 +5,8 @@
   "name": "gerenciadordeprojetos",
   "main": "worker/index.ts",
   "compatibility_date": "2025-09-01",
+  // Preserva variáveis criadas no painel da Cloudflare a cada deploy (os segredos já são preservados).
+  "keep_vars": true,
   "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",

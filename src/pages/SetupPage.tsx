@@ -52,7 +52,7 @@ export function SetupPage() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setError("A configuração inicial já foi feita. Entre com uma das contas criadas.");
       else if (err instanceof ApiError && err.status === 401) setError("Segredo de configuração incorreto.");
-      else if (err instanceof ApiError && err.status === 404) setError("A configuração inicial não está habilitada neste ambiente (banco ou segredo não configurados).");
+      else if (err instanceof ApiError && err.status === 404) setError("O servidor não encontrou DATABASE_URL ou BOOTSTRAP_SECRET. Cadastre os dois em Cloudflare → Workers → gerenciadordeprojetos → Settings → Variables and Secrets (tipo Secret) e tente de novo. Para conferir, abra /api/health.");
       else setError(err instanceof Error ? err.message : "Não foi possível concluir a configuração.");
     } finally { setBusy(false); }
   }
