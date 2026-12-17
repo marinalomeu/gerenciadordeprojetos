@@ -39,7 +39,6 @@ Não habilitar Neon Data API por padrão. A documentação recomenda Functions o
 - 1 GB de armazenamento Postgres por projeto (até 20 GB totais na conta).
 - 5 GB de transferência pública por projeto/mês, compartilhados entre produtos do projeto.
 - Até 10 branches por projeto.
-- Até 60.000 MAU no Neon Managed Better Auth.
 - Compute escala a zero após 5 minutos sem atividade.
 - Histórico de restauração instantânea de 6 horas e uma snapshot manual.
 - Sem backups agendados automáticos equivalentes a um plano pago; manter exportação externa.
@@ -217,17 +216,16 @@ Usuários comuns não podem editar ou apagar a auditoria. Consulta respeita perm
 
 ## 14. Decisões ainda necessárias antes da implementação
 
-1. Provar integração Cloudflare Pages Functions + Neon driver + Neon Managed Better Auth.
+1. Implementar e validar o login fechado das três contas com sessão server-side.
 2. Fechar matriz de permissões e testes da API/RLS.
-3. Definir processo de convite e primeiro administrador.
-4. Definir push web e resumos programados em cotas gratuitas.
-5. Definir autenticação e protocolo das integrações IA.
-6. Definir backup/exportação externa, periodicidade, armazenamento e teste de restauração.
-7. Fechar nomes/contextos dos projetos iniciais, se usados em seed/demonstração.
-8. Confirmar protótipos e critérios de aceite.
-9. Revalidar preços, cotas e termos antes de publicar.
+3. Definir migrations/Drizzle e modelo relacional completo.
+4. Definir backup/exportação externa e testar restauração sem serviço pago.
+5. Validar limites de Pages Functions e Neon Free para uso de três pessoas.
+6. Validar a POC local do Claude MCP antes de integrar à API.
+7. Fechar nomes/contextos dos projetos iniciais e seed de demonstração.
+8. Revalidar preços, cotas e termos antes de publicar.
 
-Nenhum recurso será implementado nem serviço provisionado até aprovação explícita do usuário.
+Nenhum recurso remoto será provisionado nem publicado sem aprovação explícita do usuário.
 
 ## 15. Modelo relacional proposto — primeira versão
 
@@ -370,9 +368,9 @@ Grupos mínimos:
 
 ## 18. Segurança: fluxo de cada requisição
 
-1. Browser envia requisição HTTPS à Pages Function com sessão/token.
-2. Middleware valida assinatura, issuer, audience, expiração e revogação conforme o mecanismo suportado pelo Neon Managed Better Auth.
-3. Resolve o membro ativo e workspace; rejeita usuário desativado ou sem membership.
+1. Browser envia requisição HTTPS à Pages Function com cookie de sessão HttpOnly.
+2. Middleware valida a sessão opaca no armazenamento server-side, sua expiração e revogação.
+3. Resolve a conta ativa e workspace; rejeita usuário desativado ou sem membership.
 4. Carrega permissões globais e verifica acesso ao projeto/tarefa relacionado.
 5. Valida payload e regras de domínio.
 6. Executa operação usando credencial server-side de menor privilégio e transação quando necessário.
@@ -399,10 +397,10 @@ A POC não deve conter dados reais da equipe nem habilitar serviços opcionais (
 
 ## 20. Pendências e decisões que exigem validação
 
-- Confirmar documentação e compatibilidade do Neon Managed Better Auth com o modelo de SPA + Cloudflare Pages Functions; se houver incompatibilidade, apresentar alternativa antes de implementar.
-- Validar na POC a entrega segura dos convites por e-mail ou, se não houver opção gratuita viável, disponibilização controlada do link para compartilhamento pelo Admin.
-- Definir agendamento de lembretes/resumos sem custo adicional; não prometer push agendado antes da POC.
-- Definir protocolo de conexão de Claude/ChatGPT, escopos e armazenamento seguro de credenciais.
+- Implementar login fechado por e-mail/senha e sessão server-side para as três contas.
+- Integrar a identidade da sessão às ferramentas MCP após a POC local.
+- Avaliar separadamente OAuth de protocolo MCP remoto, somente se necessário para Claude; isso não altera o login humano simplificado.
+- Notificações continuam adiadas e não são pendência ativa.
 - Definir rotina de backup externo, destino gratuito, retenção e teste de restauração.
 - Definir dados iniciais e nomes dos projetos para seed.
 - Aprovar protótipos e critérios de aceite de UX.
