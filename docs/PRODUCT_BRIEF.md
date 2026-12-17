@@ -173,6 +173,15 @@ Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal 
 - **Exclusão definitiva de tarefas:** permitida a administradores, gestores e criadores das respectivas tarefas.
 - **Exclusão de projetos:** exclusiva de administradores.
 
+### Matriz de permissões — decisões confirmadas
+- **Comentários:** autor, gestores e administradores podem editar ou excluir.
+- **Links externos:** quem pode editar a tarefa pode gerenciar seus links.
+- **Campos personalizados:** administradores, gestores e criador do projeto podem criar, editar e excluir.
+- **Registros de tempo:** qualquer pessoa com acesso de visualização à tarefa pode visualizar os apontamentos.
+- **Produtividade:** cada pessoa visualiza os próprios dados; gestores e administradores visualizam os dados da equipe.
+- **Exclusão definitiva de tarefas:** administradores, gestores e criadores das tarefas.
+- **Exclusão de projetos:** somente administradores.
+
 ### Assistentes de IA e integrações
 - Deve ser possível conceder autorização ao Claude e/ou ao ChatGPT para criar, editar e excluir tarefas.
 - A autorização deve ser explícita e administrável pela equipe; não se presume acesso apenas por usar o sistema.
