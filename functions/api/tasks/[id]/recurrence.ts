@@ -100,10 +100,13 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
     }
     const queries = input.scope === "next"
       ? [sql`UPDATE task_recurrence_rules SET next_occurrence = ${input.nextOccurrence}::date, updated_at = now() WHERE id = ${rule.id}::uuid`]
-      : [sql`UPDATE task_recurrence_rules SET frequency = ${input.frequency!}, interval_count = ${input.intervalCount!},
+      : [sql`UPDATE task_recurrence_rules r SET frequency = ${input.frequency!}, interval_count = ${input.intervalCount!},
           weekdays = ${input.weekdays ?? null}::smallint[], ends_at = ${input.endsAt ?? null}::date,
-          next_occurrence = ${input.nextOccurrence}::date, is_active = true, updated_at = now()
-          WHERE id = ${rule.id}::uuid`];
+          next_occurrence = ${input.nextOccurrence}::date,
+          anchor_day = EXTRACT(DAY FROM o.occurrence_date)::smallint,
+          anchor_is_month_end = o.occurrence_date = (date_trunc('month', o.occurrence_date::timestamp) + interval '1 month - 1 day')::date,
+          is_active = true, updated_at = now()
+          FROM task_recurrence_occurrences o WHERE r.id = ${rule.id}::uuid AND o.task_id = ${params.id}::uuid`];
     queries.push(sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_updated', 'task', ${params.id}::uuid,
         jsonb_build_object('scope', ${input.scope}, 'nextOccurrence', ${input.nextOccurrence}))`);
