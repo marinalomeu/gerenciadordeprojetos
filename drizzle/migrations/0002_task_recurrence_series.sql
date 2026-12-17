@@ -25,7 +25,7 @@ CREATE INDEX task_recurrence_occurrences_rule_idx
 
 INSERT INTO task_recurrence_occurrences (rule_id, task_id, occurrence_date, sequence)
 SELECT r.id, r.task_id,
-  COALESCE(r.next_occurrence, t.due_date, t.start_date, r.created_at::date),
+  COALESCE(t.due_date, t.start_date, r.created_at::date),
   1
 FROM task_recurrence_rules r
 JOIN tasks t ON t.id = r.task_id
