@@ -26,7 +26,9 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 - Claude e ChatGPT poderão receber autorização explícita para criar, editar e excluir tarefas.
 - Dashboard reunirá indicadores operacionais, por projeto/responsável e produtividade.
 - Notificações serão exclusivamente internas no MVP, configuráveis por evento, projeto acompanhado e horário de recebimento.
-- Campos personalizados poderão ser globais ou específicos por projeto, com tipos de texto curto/longo, número, data, seleção, checkbox, URL e moeda; a arquitetura deve permitir novos tipos.
+- Campos personalizados poderão ser globais ou específicos por projeto, com tipos de texto curto/longo, número, data, seleção, checkbox, URL e moeda; a arquitetura deve permitir novos tipos. Obrigatoriedade é configurável globalmente ou por projeto; campos podem ser arquivados ou excluídos definitivamente.
+- Registros de tempo: criador, gestores e administradores podem editar; gestores e administradores podem lançar tempo em nome de terceiros. Cada usuário pode manter um cronômetro ativo por tarefa, inclusive em várias tarefas simultaneamente.
+- Próxima ocorrência recorrente pode ser criada imediatamente, em data programada ou próxima ao vencimento, conforme configuração da série.
 - Dependências terão listas de tarefas predecessoras e sucessoras.
 - Registros de tempo terão responsável, data, duração e descrição, com relatórios por pessoa, projeto e período; visibilidade configurável.
 - O momento de criação da próxima ocorrência recorrente será configurável por série.
