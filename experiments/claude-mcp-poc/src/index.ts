@@ -36,7 +36,7 @@ function createServer(actorId: string) {
     "list_my_tasks",
     {
       description: "Lista somente as tarefas do workspace associado à identidade de demonstração configurada no servidor.",
-      inputSchema: {}
+      inputSchema: z.object({})
     },
     async () => ({
       content: [{ type: "text", text: JSON.stringify(listTasks(store, actor), null, 2) }]
