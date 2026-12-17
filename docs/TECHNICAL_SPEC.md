@@ -524,6 +524,10 @@ A documentação oficial da Anthropic confirma conectores personalizados por MCP
 ### Arquitetura candidata
 
 - Hospedar um endpoint MCP remoto em Cloudflare Workers, separado do frontend estático Pages, usando transporte Streamable HTTP.
+- Usar Workers OAuth Provider v1 como base para OAuth 2.1; Claude oferece identidade OAuth publicada (CIMD) e registro dinâmico. O provider Cloudflare suporta CIMD e DCR, mas CIMD exige habilitação e a flag `global_fetch_strictly_public`.
+- Preferir papéis separados de Authorization Server e Resource Server, ligados por Service Binding; o Authorization Server requer KV para persistência.
+- A rota `/authorize` é código da aplicação: o provider OAuth não autentica a pessoa. Deve validar a sessão humana e apresentar consentimento. A integração da sessão Neon Managed Better Auth nesse fluxo é um gate técnico obrigatório.
+- No desenvolvimento local, o provider aceita URLs HTTP em loopback; isso permite testar OAuth/MCP localmente com MCP Inspector, mas não substitui teste remoto. Claude conecta ao endpoint a partir da infraestrutura Anthropic, exigindo HTTPS público na porta 443, salvo túnel corporativo.
 - Implementar autenticação OAuth por usuário e autorização server-side em cada chamada.
 - Reutilizar as regras de domínio e autorização do backend Neon; não duplicar regras de permissão dentro de cada ferramenta.
 - Cada token deve identificar o usuário humano e a conexão Claude; revogação da conexão deve invalidar o acesso subsequente.
@@ -542,4 +546,4 @@ A documentação oficial da Anthropic confirma conectores personalizados por MCP
 6. Testar transporte Streamable HTTP e OAuth a partir do ambiente remoto Claude.
 7. Medir consumo de Workers Free e confirmar que nenhuma chamada à API de modelo da Anthropic é realizada pela plataforma.
 
-ChatGPT não será incluído na POC nem no MVP. Sua eventual inclusão exigirá nova decisão explícita.
+O plano completo da POC, incluindo gates e etapas local/remota, está em [docs/CLAUDE_MCP_POC.md](CLAUDE_MCP_POC.md). ChatGPT não será incluído na POC nem no MVP. Sua eventual inclusão exigirá nova decisão explícita.
