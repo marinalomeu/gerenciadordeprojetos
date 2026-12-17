@@ -111,7 +111,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   let recurrenceQueries: Parameters<typeof sql.transaction>[0] = [];
   if (statusChanged && input.status === "Done") {
     const recurrenceRows = await sql`
-      SELECT r.id AS rule_id, r.next_occurrence, r.ends_at, r.frequency, r.interval_count, r.weekdays,
+      SELECT r.id AS rule_id, r.next_occurrence, r.ends_at, r.frequency, r.interval_count, r.weekdays, r.anchor_day, r.anchor_is_month_end,
         o.occurrence_date, o.sequence, t.title, t.description, t.priority, t.start_date, t.due_date, t.created_by
       FROM task_recurrence_occurrences o JOIN task_recurrence_rules r ON r.id = o.rule_id
       JOIN tasks t ON t.id = o.task_id
@@ -119,13 +119,13 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
     `;
     const recurrence = recurrenceRows[0] as {
       rule_id: string; next_occurrence: string; ends_at: string | null; frequency: RecurrenceFrequency;
-      interval_count: number; weekdays: number[] | null; occurrence_date: string; sequence: number;
+      interval_count: number; weekdays: number[] | null; anchor_day: number; anchor_is_month_end: boolean; occurrence_date: string; sequence: number;
       title: string; description: string | null; priority: string; start_date: string | null;
       due_date: string | null; created_by: string;
     } | undefined;
     if (recurrence && (!recurrence.ends_at || recurrence.next_occurrence <= recurrence.ends_at)) {
       const nextDate = recurrence.next_occurrence;
-      const followingDate = nextOccurrenceDate(nextDate, recurrence.frequency, recurrence.interval_count, recurrence.weekdays);
+      const followingDate = nextOccurrenceDate(nextDate, recurrence.frequency, recurrence.interval_count, recurrence.weekdays, recurrence.anchor_day, recurrence.anchor_is_month_end);
       const hasFollowing = !recurrence.ends_at || followingDate <= recurrence.ends_at;
       const dayShift = daysBetween(recurrence.occurrence_date, nextDate);
       const nextStart = shiftDateByDays(input.startDate !== undefined ? input.startDate : recurrence.start_date, dayShift);
