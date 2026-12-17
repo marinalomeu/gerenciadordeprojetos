@@ -298,3 +298,12 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 ## Revisão do escopo de IA — D-148
 
 - **D-148 — Somente Claude no MVP:** a integração com ChatGPT fica retirada do escopo atual. O MVP terá exclusivamente integração individual com Claude via MCP remoto. Cada usuário conecta sua própria conta Claude; permanecem válidas as regras de autorização explícita, escopos, limite às permissões do usuário, auditoria, revogação e confirmação configurável para ações destrutivas definidas em D-143/D-144. Não contratar nem custear API da Anthropic; utilizar os mecanismos e limites da conta/serviço do próprio usuário, sem presumir que uma assinatura inclui API. A arquitetura, a POC e os critérios de aceite devem considerar somente Claude. Qualquer retomada de ChatGPT exige nova decisão explícita.
+
+
+## Revisão de acesso — 2026-12-17
+
+| ID | Decisão | Estado |
+|---|---|---|
+| D-149 | O acesso ao MVP será fechado para exatamente três contas cadastradas manualmente por um administrador. Login por e-mail e senha; sem cadastro público, convites, OAuth ou provedor externo de identidade. E-mails não cadastrados não podem iniciar sessão. Senhas serão armazenadas somente como hashes seguros; sessões serão validadas no servidor. | Confirmada |
+
+D-149 substitui, para o MVP, os fluxos anteriores de bootstrap, convites e Neon Managed Better Auth. A autorização funcional por papel e projeto continua válida; esta decisão simplifica somente a autenticação e o provisionamento das três contas.
