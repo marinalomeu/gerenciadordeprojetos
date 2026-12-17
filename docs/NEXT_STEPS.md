@@ -276,3 +276,16 @@ O último CI registrado no histórico desta implementação passou em typecheck,
 - [x] Implementado `DELETE /api/trash/:id` para exclusão definitiva por criador, Manager ou Admin, com auditoria.
 - [x] Atualizados tipos e métodos do cliente HTTP e contratos documentados.
 - [ ] Validar CI após as alterações; não há banco de teste nem Neon provisionado para integração real.
+
+
+## Recursos colaborativos e apontamento de tempo
+
+- [x] CRUD básico de subtarefas em uma única camada, com progresso independente do status da tarefa.
+- [x] Criação, edição e remoção de comentários com autoria e regras de acesso.
+- [x] Inclusão e remoção de links externos, aceitando somente HTTP/HTTPS.
+- [x] CRUD de tags por workspace e associação em lote às tarefas.
+- [x] Cronômetro por tarefa, apontamento manual e edição/remoção de registros de tempo.
+- [x] Validação de membro-alvo para apontamentos lançados em nome de terceiros.
+- [x] Reforçada a regra de Viewer read-only nas mutações de tarefas, projetos e recursos associados.
+- [ ] Implementar relatórios agregados de tempo, recorrência, dependências e campos personalizados.
+- [ ] Corrigir/validar todas as rotas via CI; a execução #53 identificou erros de tipagem no primeiro corte da lixeira, que foram corrigidos posteriormente, mas ainda não há resultado de CI para a versão atual.
