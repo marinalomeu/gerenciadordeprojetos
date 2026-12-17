@@ -156,14 +156,26 @@ export const taskCustomValues = pgTable("task_custom_values", {
 export const taskRecurrenceRules = pgTable("task_recurrence_rules", {
   id: uuid("id").defaultRandom().primaryKey(),
   taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  seriesId: uuid("series_id").notNull().defaultRandom(),
   frequency: varchar("frequency", { length: 16 }).notNull(),
   intervalCount: integer("interval_count").notNull().default(1),
   weekdays: smallint("weekdays").array(),
   endsAt: date("ends_at"),
   nextOccurrence: date("next_occurrence"),
+  isActive: boolean("is_active").notNull().default(true),
   createdBy: uuid("created_by").notNull().references(() => members.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [uniqueIndex("task_recurrence_rules_task_uq").on(table.taskId), uniqueIndex("task_recurrence_rules_series_uq").on(table.seriesId), index("task_recurrence_rules_active_idx").on(table.isActive, table.nextOccurrence)]);
+
+export const taskRecurrenceOccurrences = pgTable("task_recurrence_occurrences", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  ruleId: uuid("rule_id").notNull().references(() => taskRecurrenceRules.id, { onDelete: "cascade" }),
+  taskId: uuid("task_id").notNull().unique().references(() => tasks.id, { onDelete: "cascade" }),
+  occurrenceDate: date("occurrence_date").notNull(),
+  sequence: integer("sequence").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
-});
+}, table => [uniqueIndex("task_recurrence_occurrences_rule_sequence_uq").on(table.ruleId, table.sequence), uniqueIndex("task_recurrence_occurrences_rule_date_uq").on(table.ruleId, table.occurrenceDate), index("task_recurrence_occurrences_rule_idx").on(table.ruleId, table.sequence)]);
 
 export const taskExternalLinks = pgTable("task_external_links", {
   id: uuid("id").defaultRandom().primaryKey(),
