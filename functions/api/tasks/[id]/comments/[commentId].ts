@@ -10,7 +10,7 @@ async function getComment(databaseUrl:string,taskId:string,commentId:string,work
  NOT EXISTS(SELECT 1 FROM task_projects tp JOIN projects p ON p.id=tp.project_id WHERE tp.task_id=t.id AND p.is_restricted=true AND NOT EXISTS(SELECT 1 FROM project_members pm WHERE pm.project_id=p.id AND pm.member_id=${memberId})) AS can_view
  FROM task_comments c JOIN tasks t ON t.id=c.task_id
  WHERE c.id=${commentId}::uuid AND c.task_id=${taskId}::uuid AND t.workspace_id=${workspaceId} AND t.deleted_at IS NULL LIMIT 1`;
- return (rows as Array<{id:string;author_id:string;created_by:string;can_view:boolean}>)[0];
+ return (rows as unknown as Array<{id:string;author_id:string;created_by:string;can_view:boolean}>)[0];
 }
 export const onRequestPatch=async({request,env,params}:Context):Promise<Response>=>{
  if(!env.DATABASE_URL)return Response.json({error:"Banco ainda não configurado."},{status:503});
