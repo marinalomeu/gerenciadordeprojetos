@@ -72,7 +72,7 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - [x] Login fechado por allowlist de contas, PBKDF2-SHA256, sessões revogáveis e cookie HttpOnly/Secure/SameSite.
 - [x] Endpoint de bootstrap de uso único para criar exatamente três contas, com ao menos um Admin; protegido por secret e sem senha em texto puro persistida.
 - [x] Endpoints iniciais de autenticação, projetos e tarefas, com autorização server-side.
-- [ ] Confirmar CI verde após o lote mais recente e corrigir eventuais erros.
+- [x] CI verde confirmado após o lote de backend: instalação, typecheck (incluindo Pages Functions), testes unitários e build.
 - [ ] Completar operações de projeto, lixeira/restauração e regras de autorização configuráveis.
 - [ ] Conectar frontend à API e substituir dados demonstrativos.
 - [ ] Executar testes de integração com banco de teste.
