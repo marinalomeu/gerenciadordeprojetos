@@ -76,7 +76,7 @@ export function LoginPage({ apiAvailable, notice }: { apiAvailable: boolean; not
             </div>
             <button type="submit" disabled={busy} className="btn-primary w-full py-2.5 text-[14px]">{busy ? <><Loader2 size={16} className="animate-spin" /> Entrando…</> : "Entrar"}</button>
           </form>
-          <p className="mt-5 text-center text-[12px] text-muted">Não tem acesso? Solicite um convite a um administrador.</p>
+          <p className="mt-5 text-center text-[12px] text-muted">Não tem acesso? Peça ao administrador do workspace para criar a sua conta.</p>
 
           {demoAllowed && <div className="mt-8 border-t border-line pt-6">
             <button type="button" onClick={enterDemo} className="btn-secondary w-full"><FlaskConical size={15} /> Explorar prévia com dados demonstrativos</button>

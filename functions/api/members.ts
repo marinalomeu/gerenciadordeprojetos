@@ -16,19 +16,21 @@ const memberInput = z.object({
   role: z.enum(["Admin", "Manager", "Collaborator", "Viewer"])
 }).strict();
 
-/** Lista as pessoas ativas do workspace (e-mail só para Admin/Manager). */
+/** Lista as pessoas do workspace (e-mail só para Admin/Manager; inativas só para Admin). */
 export const onRequestGet = async ({ request, env }: Context): Promise<Response> => {
   if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
   const member = await getAuthenticatedMember(request, env);
   if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
   const canSeeEmail = member.role === "Admin" || member.role === "Manager";
+  // Admin também vê contas desativadas, para poder reativá-las.
+  const includeInactive = member.role === "Admin";
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
-    SELECT id, display_name AS "displayName", role, created_at AS "createdAt",
+    SELECT id, display_name AS "displayName", role, is_active AS "isActive", created_at AS "createdAt",
       CASE WHEN ${canSeeEmail} OR id = ${member.id}::uuid THEN email ELSE NULL END AS email
     FROM members
-    WHERE workspace_id = ${member.workspace_id}::uuid AND is_active = true
-    ORDER BY display_name
+    WHERE workspace_id = ${member.workspace_id}::uuid AND (is_active OR ${includeInactive}::boolean)
+    ORDER BY is_active DESC, display_name
   `;
   return Response.json({ members: rows, maxMembers: MAX_MEMBERS }, { headers: { "Cache-Control": "no-store" } });
 };

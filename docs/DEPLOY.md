@@ -39,7 +39,7 @@ A `main` publica em produção (`https://gerenciadordeprojetos.<sua-conta>.worke
 ## 4. Primeiro acesso
 
 1. Rode as migrations (passo 2) no banco de destino.
-2. Abra `https://<endereço do Worker>/#/setup`, informe o `BOOTSTRAP_SECRET`, o nome do workspace e de uma a três contas (ao menos um Admin, senhas com 12+ caracteres). Quem ainda não tem e-mail pode ser cadastrado depois: o Admin usa **Equipe → Adicionar pessoa** (limite de três contas ativas).
+2. Abra `https://<endereço do Worker>/#/setup`, informe o `BOOTSTRAP_SECRET`, o nome do workspace e de uma a três contas (ao menos um Admin, senhas com 12+ caracteres). Quem ainda não tem e-mail pode ser cadastrado depois: o Admin usa **Equipe → Adicionar pessoa** (limite de três contas ativas). Depois do primeiro acesso, cada pessoa deve trocar a senha inicial em **Configurações → Senha e sessão**.
 3. A configuração só funciona uma vez; depois disso a API responde 409. Opcional: apague o `BOOTSTRAP_SECRET` do Cloudflare.
 
 `GET /api/health` informa se o `DATABASE_URL` está configurado.
