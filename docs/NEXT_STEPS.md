@@ -118,3 +118,16 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 6. Produzir especificação funcional/técnica e protótipos dos fluxos principais.
 7. Implementar somente após aprovação explícita, em lotes testáveis.
 - [x] Recebida a logo oficial VALOR INTERNACIONAL; aplicação definida no canto superior esquerdo, preservando transparência e proporção. Como a marca é branca, usar sobre a área de navegação azul escuro.
+
+## Arquitetura aprovada
+
+- [x] Cloudflare Pages + Supabase + React/Vite/TypeScript aprovados como arquitetura-base.
+- [x] Subdomínio gratuito `*.pages.dev` aprovado para a primeira publicação.
+- [x] Limites do Supabase Free e necessidade de exportação manual/monitoramento registrados.
+
+## Próxima etapa
+
+1. Produzir especificação técnica: arquitetura de aplicação, modelo relacional, autenticação, RLS, papéis e permissões, auditoria, notificações e integração IA.
+2. Definir estratégia de backup/exportação manual e política de retenção compatível com custo zero.
+3. Validar fluxos críticos e critérios de aceite antes de iniciar implementação.
+4. Aguardar aprovação explícita para começar o desenvolvimento.
