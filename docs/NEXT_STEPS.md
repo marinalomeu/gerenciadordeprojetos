@@ -202,7 +202,7 @@ Itens anteriores relativos a notificações ficam suspensos; não são tarefas p
 - [x] POC ChatGPT cancelada por decisão de escopo (D-148); somente Claude será validado.
 - [ ] POC: medir consumo e confirmar operação sem API paga de modelos.
 
-A conexão Claude tem compatibilidade documental inicial. ChatGPT está fora do escopo atual por decisão explícita (D-148). Não provisionar nem implementar antes da aprovação explícita.
+A conexão Claude tem compatibilidade documental inicial. ChatGPT está fora do escopo atual por decisão explícita (D-148). A implementação da POC local está planejada; provisionamento e publicação remota dependem de autorização específica.
 
 
 ## Revisão de escopo de IA — 2026-12-17
@@ -211,3 +211,15 @@ A conexão Claude tem compatibilidade documental inicial. ChatGPT está fora do 
 - [ ] POC individual Claude MCP: conexão, leitura/escrita autorizadas, isolamento entre usuários, escopos, auditoria e revogação.
 - [ ] Medir consumo do Cloudflare Workers Free e confirmar ausência de API paga de modelo.
 - [ ] Aguardar aprovação explícita antes de provisionar endpoint remoto ou iniciar implementação.
+
+
+## POC Claude — planejamento técnico (2026-12-17)
+
+- [x] Confirmada compatibilidade documental Claude MCP remoto, incluindo OAuth com identidade publicada (CIMD) ou registro automático (DCR).
+- [x] Confirmado que Cloudflare Workers OAuth Provider v1 suporta CIMD e DCR; arquitetura split Authorization Server/Resource Server com Service Binding.
+- [x] Identificado gate crítico: Cloudflare OAuth Provider não é provedor de identidade; a rota /authorize precisa autenticar o usuário e obter consentimento. Validar sessão Neon Managed Better Auth nesse fluxo.
+- [x] Criado plano de POC local/remota em `docs/CLAUDE_MCP_POC.md`.
+- [ ] Implementar e executar POC local com dados sintéticos, sem banco/credenciais reais.
+- [ ] Testar OAuth local com MCP Inspector, scopes, isolamento, auditoria, refresh e revogação.
+- [ ] Validar integração server-side da sessão Neon Managed Better Auth; não criar projeto Neon nem migrations sem aprovação específica.
+- [ ] Solicitar autorização específica antes de provisionar KV/Workers ou publicar endpoint HTTPS público para teste Claude.
