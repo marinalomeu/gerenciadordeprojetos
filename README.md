@@ -52,3 +52,5 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - UX inspirada em ClickUp e Notion, priorizando navegação intuitiva, hierarquia clara e interface limpa.
 - Stack candidata gratuita: Next.js + TypeScript, PostgreSQL em plano gratuito (Neon ou alternativa equivalente), Drizzle ORM, autenticação open-source, Tailwind CSS e componentes acessíveis. Provedor e limites devem ser validados antes da implementação.
 - A logo oficial fornecida (wordmark VALOR INTERNACIONAL, branca e com fundo transparente) deverá aparecer no canto superior esquerdo do gerenciador, preservando proporção e transparência.
+- Arquitetura-base aprovada: Cloudflare Pages + Supabase + React/Vite/TypeScript.
+- Endereço inicial: subdomínio gratuito fornecido pela Cloudflare; domínio próprio fica para uma etapa futura, se desejado.
