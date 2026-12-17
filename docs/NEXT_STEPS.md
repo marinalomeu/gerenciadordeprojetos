@@ -131,3 +131,16 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 2. Definir estratégia de backup/exportação manual e política de retenção compatível com custo zero.
 3. Validar fluxos críticos e critérios de aceite antes de iniciar implementação.
 4. Aguardar aprovação explícita para começar o desenvolvimento.
+- [x] Criada especificação técnica inicial em `docs/TECHNICAL_SPEC.md`, incluindo arquitetura, domínios relacionais, segurança/RLS, auditoria, IA, notificações, testes e pendências.
+- [x] Registrada justificativa da escolha Supabase versus Neon (D-129).
+
+## Pendências antes da implementação
+
+1. Fechar matriz granular de permissões e cenários de teste.
+2. Definir primeiro administrador e fluxo de convites.
+3. Validar push web e resumos programados nas cotas gratuitas.
+4. Definir protocolo/autenticação das integrações IA.
+5. Definir rotina, destino e teste de restauração dos backups manuais.
+6. Definir dados iniciais de projetos e seed de demonstração.
+7. Validar protótipos e critérios de aceite.
+8. Revalidar limites e termos dos fornecedores antes do deploy.
