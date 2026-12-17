@@ -74,7 +74,7 @@ Resposta 200:
 
 ### Projetos
 
-`GET /api/projects` retorna `{ "projects": [...] }`. Cada item contém `id`, `name`, `description`, `isRestricted`, `canViewContent` e `createdAt`. Em projetos restritos sem acesso, a descrição é `null` e `canViewContent` é `false`.
+`GET /api/projects` retorna `{ "projects": [...] }`. Cada item contém `id`, `name`, `description`, `isRestricted`, `canViewContent`, `createdAt` e `archivedAt`. Admins/Managers podem usar `?includeArchived=true` para listar também projetos arquivados e restaurá-los via PATCH. Em projetos restritos sem acesso, a descrição é `null` e `canViewContent` é `false`.
 
 `POST /api/projects` recebe:
 
