@@ -1,6 +1,6 @@
 import type {
   ApiErrorBody,
-  CreateProjectInput,
+  CreateProjectInput,\n  ProjectDeletedResponse,\n  ProjectDetailResponse,\n  UpdateProjectInput,
   CreateTaskInput,
   CreatedResponse,
   DeletedResponse,
@@ -72,6 +72,23 @@ export const api = {
     return request<CreatedResponse>("/api/projects", {
       method: "POST",
       body: JSON.stringify(input)
+    });
+  },
+
+  getProject(id: string) {
+    return request<ProjectDetailResponse>(`/api/projects/${encodeURIComponent(id)}`);
+  },
+
+  updateProject(id: string, input: UpdateProjectInput) {
+    return request<UpdatedResponse>(`/api/projects/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input)
+    });
+  },
+
+  deleteProject(id: string) {
+    return request<ProjectDeletedResponse>(`/api/projects/${encodeURIComponent(id)}`, {
+      method: "DELETE"
     });
   },
 
