@@ -226,3 +226,23 @@ A POC local ainda não foi executada. Nenhum recurso remoto foi criado ou public
 - [ ] Só provisionar banco, secrets ou deploy após autorização explícita.
 
 **Limite desta entrega:** a tela é uma prévia interativa com dados locais; não existe ainda login funcional, persistência, banco remoto ou deploy. Não inserir senhas nem dados reais até a implementação segura da autenticação.
+
+
+## Divisão de trabalho aprovada — 2026-12-17
+
+- [x] Claude é responsável pelo desenho e implementação visual das telas, pois já tem acesso ao repositório.
+- [x] Agente técnico fica responsável pela estrutura: banco/schema/migrations, APIs, autorização, segurança, testes, CI e contratos.
+- [x] Criado `docs/IMPLEMENTATION_BOUNDARIES.md` para definir fronteiras de arquivos, integração e critérios de compatibilidade.
+- [ ] Inspecionar e consolidar contratos HTTP atuais para consumo tipado pelo frontend.
+- [ ] Completar APIs de projetos e tarefas (edição, arquivamento, membros e lixeira).
+- [ ] Implementar APIs de subtarefas, comentários, tags e links externos.
+- [ ] Implementar APIs de tempo, timer e relatórios.
+- [ ] Implementar recorrência, dependências e campos personalizados.
+- [ ] Adicionar testes de integração com banco de teste e reforçar testes de autorização por papel/projeto.
+- [ ] Integrar com as telas do Claude somente após contratos correspondentes estarem documentados e testáveis.
+
+### Estado operacional
+
+O último CI registrado no histórico desta implementação passou em typecheck, testes e build. Isso valida o código no pipeline, não a operação com dados reais: Neon não foi provisionado, migrations não foram aplicadas e a aplicação não está publicada. A POC MCP com Claude continua não validada e não deve ser apresentada como integração pronta.
+
+**Regra de continuidade:** antes de mexer em arquivos da interface, consultar `docs/IMPLEMENTATION_BOUNDARIES.md`. Não alterar páginas, componentes ou estilos visuais sob responsabilidade do Claude, salvo pedido explícito de coordenação.
