@@ -62,6 +62,13 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-056 | A visibilidade dos registros de tempo será controlada por permissões configuráveis. | Confirmada |
 | D-057 | Cada registro de tempo terá responsável, data, duração e descrição; haverá relatórios por pessoa, projeto e período. | Confirmada |
 | D-058 | O momento de criação da próxima ocorrência de uma tarefa recorrente será configurável por série. | Confirmada |
+| D-059 | A obrigatoriedade de campos personalizados pode ser configurada globalmente ou por projeto. | Confirmada |
+| D-060 | Campos personalizados podem ser arquivados, preservando valores/histórico, ou excluídos definitivamente. | Confirmada |
+| D-061 | A geração da próxima ocorrência pode ocorrer imediatamente após a conclusão, em data/horário programados ou próximo ao vencimento, conforme configuração da série. | Confirmada |
+| D-062 | O criador do apontamento, gestores e administradores podem editar registros de tempo. | Confirmada |
+| D-063 | Gestores e administradores podem lançar registros de tempo em nome de outros usuários. | Confirmada |
+| D-064 | Cada usuário pode manter um cronômetro ativo por tarefa e ter cronômetros simultâneos em tarefas diferentes. | Confirmada |
+| D-065 | A visibilidade dos relatórios de tempo é configurável por usuário e projeto. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -84,11 +91,15 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Ao concluir uma tarefa, registrar data/hora com edição manual permitida; reabertura mantém histórico.
 - Exclusão de tarefas envia para lixeira restaurável; retenção de 60 dias e exclusão definitiva após o prazo.
 - Campos personalizados podem ser globais ou específicos por projeto; tipos iniciais: texto curto/longo, número, data, seleção, checkbox, URL e moeda, com expansão futura.
-- Criação, edição e exclusão de campos personalizados seguem permissões configuráveis por projeto.
+- Criação, edição, arquivamento e exclusão de campos personalizados seguem permissões configuráveis por projeto; obrigatoriedade pode ser global ou por projeto; arquivamento preserva valores/histórico e exclusão definitiva é distinta.
 - Dependências são exibidas no detalhe por listas de predecessoras (tarefas das quais depende) e sucessoras (tarefas que dependem dela).
 - Registros de tempo incluem responsável, data, duração e descrição; relatórios podem ser consultados por pessoa, projeto e período.
 - Visibilidade dos registros de tempo é configurável por permissões.
-- A criação da próxima ocorrência recorrente é configurável por série.
+- A criação da próxima ocorrência recorrente é configurável por série: imediatamente após conclusão, em data/horário programados ou próximo ao vencimento.
+- O criador do apontamento, gestores e administradores podem editar registros de tempo.
+- Gestores e administradores podem registrar tempo em nome de terceiros.
+- Cada usuário pode manter um cronômetro ativo por tarefa e vários cronômetros simultâneos em tarefas diferentes.
+- A visibilidade de relatórios de tempo é configurável por usuário e projeto.
 - No MVP, referências e anexos contextuais serão representados por links externos; não haverá upload/armazenamento de arquivos.
 - O workspace define um fuso horário padrão; cada usuário visualiza datas e horários no próprio fuso.
 - Notificações do MVP são exclusivamente internas; canais externos estão fora do escopo por enquanto.
