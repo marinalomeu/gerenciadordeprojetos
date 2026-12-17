@@ -127,26 +127,23 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 
 ## Próxima etapa
 
-1. Validar prova de conceito: React/Vite no Pages + Pages Functions + Neon Free + Neon Managed Better Auth.
-2. Confirmar verificação de JWT/sessão na API e matriz de autorização no servidor; definir se políticas complementares serão implementadas com PostgreSQL RLS.
-3. Definir migrations/Drizzle, modelo relacional completo e estratégia de branches para desenvolvimento/testes.
-4. Definir backup/exportação externa e testar restauração sem serviço pago.
-5. Validar limites de Pages Functions e Neon Free para uso de três pessoas, incluindo notificações e resumos.
-6. Fechar matriz de permissões e critérios de aceite.
-7. Aguardar aprovação explícita antes da implementação completa.
+1. Construir a primeira versão navegável do frontend React/Vite.
+2. Implementar login fechado para três contas, sem cadastro público.
+3. Implementar API server-side e modelo de dados Neon/Drizzle, mantendo o banco sem provisionar até autorização.
+4. Fechar matriz de permissões e testes da API/RLS.
+5. Validar backup/exportação e limites gratuitos.
+6. Executar os testes da POC local do Claude MCP e integrar depois à sessão do produto.
+7. Aguardar autorização específica antes de provisionar banco, secrets ou deploy.
 - [x] Criada especificação técnica inicial em `docs/TECHNICAL_SPEC.md`.
 - [x] Decisão revisada: Neon substitui Supabase (D-130 a D-133).
 
 ## Pendências antes da implementação
 
-1. Aprovar e executar a prova de conceito isolada Cloudflare Pages Functions + Neon + autenticação.
-2. Validar na POC a entrega dos convites sem custo (e-mail gratuito compatível ou link controlado para compartilhamento).
-4. Validar push web e resumos programados nas cotas gratuitas.
-5. Definir protocolo/autenticação das integrações IA.
-6. Definir rotina, destino e teste de restauração dos backups manuais.
-7. Definir dados iniciais de projetos e seed de demonstração.
-8. Validar protótipos e critérios de aceite.
-9. Revalidar limites e termos dos fornecedores antes do deploy.
+1. Implementar e testar login manual das três contas.
+2. Definir migrations e dados iniciais de projetos.
+3. Definir rotina e teste de restauração dos backups.
+4. Validar protótipos e critérios de aceite.
+5. Revalidar limites e termos dos fornecedores antes do deploy.
 
 - [x] Expandida a especificação técnica com proposta de modelo relacional, estrutura da API, fluxo de autorização, migrations/branches e critérios de prova de conceito. Propostas técnicas ainda dependem de validação; nenhuma infraestrutura foi provisionada.
 
@@ -161,14 +158,12 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 - [x] Requisitos de segurança administrativa e autorização server-side registrados.
 
 
-## Bootstrap e convites concluídos no discovery
+## Contas de acesso — decisão D-149
 
-- [x] Primeiro Admin criado por bootstrap protegido, de uso único e exclusivamente server-side; sem cadastro público.
-- [x] Convites da plataforma exclusivos de Admin, vinculados ao e-mail, token seguro de uso único e validade de sete dias.
-- [x] Admin pode revogar convites pendentes; consumo e revogação são auditados sem persistir token em texto puro.
-- [x] Criador do projeto, gestores e Admin podem adicionar ao projeto usuários já cadastrados, sem criar novas contas.
-- [ ] Validar na POC o canal de entrega de convites que preserve custo recorrente zero.
-
+- [x] Decidido que haverá exatamente três contas cadastradas manualmente.
+- [x] E-mails fora da lista não poderão iniciar sessão; não haverá cadastro público, convites ou recuperação automática.
+- [x] Senhas serão armazenadas como hashes seguros; sessões serão validadas no servidor.
+- [x] Regras de autorização por perfil e projeto continuam obrigatórias.
 
 ## Atualização de escopo — IA individual e notificações adiadas (2026-12-17)
 
@@ -191,39 +186,16 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 Itens anteriores relativos a notificações ficam suspensos; não são tarefas pendentes da etapa atual.
 
 
-## Validação técnica documental — MCP (2026-12-17)
+## POC Claude MCP — estado atual
 
-- [x] Confirmado na documentação Anthropic: conectores MCP remotos personalizados disponíveis no Claude Free e planos superiores; limite de um conector personalizado no Free.
-- [x] ChatGPT avaliado documentalmente e, por decisão D-148, retirado do escopo atual. Não realizar POC nem contratar plano para essa integração.
-- [x] Identificada arquitetura candidata: servidor MCP remoto em Cloudflare Workers, Streamable HTTP, OAuth por usuário e autorização no backend Neon.
-- [x] Identificados limites documentados de Workers Free: 100.000 requisições/dia e 10 ms de CPU por requisição; capacidade real depende de medição.
-- [ ] POC: conectar Claude Free com OAuth individual e operações de leitura/escrita.
-- [ ] POC: comprovar isolamento entre usuários, escopos, auditoria e revogação imediata.
-- [x] POC ChatGPT cancelada por decisão de escopo (D-148); somente Claude será validado.
-- [ ] POC: medir consumo e confirmar operação sem API paga de modelos.
-
-A conexão Claude tem compatibilidade documental inicial. ChatGPT está fora do escopo atual por decisão explícita (D-148). A implementação da POC local está planejada; provisionamento e publicação remota dependem de autorização específica.
-
-
-## Revisão de escopo de IA — 2026-12-17
-
-- [x] Integração exclusivamente com Claude no MVP; ChatGPT removido do escopo (D-148).
-- [ ] POC individual Claude MCP: conexão, leitura/escrita autorizadas, isolamento entre usuários, escopos, auditoria e revogação.
-- [ ] Medir consumo do Cloudflare Workers Free e confirmar ausência de API paga de modelo.
-- [ ] Aguardar aprovação explícita antes de provisionar endpoint remoto ou iniciar implementação.
-
-
-## POC Claude — planejamento técnico (2026-12-17)
-
-- [x] Confirmada compatibilidade documental Claude MCP remoto, incluindo OAuth com identidade publicada (CIMD) ou registro automático (DCR).
-- [x] Confirmado que Cloudflare Workers OAuth Provider v1 suporta CIMD e DCR; arquitetura split Authorization Server/Resource Server com Service Binding.
-- [x] Identificado gate crítico: Cloudflare OAuth Provider não é provedor de identidade; a rota /authorize precisa autenticar o usuário e obter consentimento. Validar sessão Neon Managed Better Auth nesse fluxo.
-- [x] Criado plano de POC local/remota em `docs/CLAUDE_MCP_POC.md`.
-- [ ] Implementar e executar POC local com dados sintéticos, sem banco/credenciais reais.
-- [ ] Testar OAuth local com MCP Inspector, scopes, isolamento, auditoria, refresh e revogação.
-- [ ] Validar integração server-side da sessão Neon Managed Better Auth; não criar projeto Neon nem migrations sem aprovação específica.
-- [ ] Solicitar autorização específica antes de provisionar KV/Workers ou publicar endpoint HTTPS público para teste Claude.
-
+- [x] Criado servidor MCP local com SDK TypeScript v2 e Cloudflare Agents SDK.
+- [x] Criadas ferramentas de listagem, criação e atualização de status de tarefas sintéticas.
+- [x] Criados dois workspaces de demonstração e testes de isolamento/auditoria.
+- [ ] Executar instalação, testes e typecheck em ambiente com acesso ao npm.
+- [ ] Validar descoberta e execução pelo MCP Inspector.
+- [ ] Integrar ferramentas à sessão do login fechado do produto.
+- [ ] Avaliar conexão remota Claude após validação local; OAuth MCP, se exigido pelo protocolo, permanece separado do login humano.
+- [ ] Solicitar autorização específica antes de provisionar endpoint remoto, KV ou publicar.
 
 ## Atualização — acesso simplificado e POC local (D-149, 2026-12-17)
 
