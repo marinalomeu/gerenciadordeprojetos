@@ -130,3 +130,11 @@ CREATE TABLE login_attempts (
   attempted_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX login_attempts_email_time_idx ON login_attempts(email_hash, attempted_at DESC);
+
+-- Single-use bootstrap gate. The bootstrap endpoint claims this row and creates
+-- the workspace and exactly three members in one transaction.
+CREATE TABLE bootstrap_state (
+  id boolean PRIMARY KEY DEFAULT true CHECK (id = true),
+  completed_at timestamptz
+);
+INSERT INTO bootstrap_state (id, completed_at) VALUES (true, NULL);
