@@ -1,5 +1,9 @@
 import type {
   ApiErrorBody,
+  CreateCustomFieldInput,
+  CustomFieldDefinition,
+  TaskCustomFieldValue,
+  UpdateCustomFieldInput,
   CreateProjectInput,
   ProjectDeletedResponse,
   ProjectDetailResponse,
@@ -24,6 +28,11 @@ import type {
   SetTaskRecurrenceInput,
   UpdatedResponse
 } from "./contracts";
+
+export interface BootstrapInput {
+  workspaceName: string;
+  users: { email: string; displayName: string; password: string; role: "Admin" | "Manager" | "Collaborator" | "Viewer" }[];
+}
 
 export class ApiError extends Error {
   constructor(
@@ -72,6 +81,15 @@ export const api = {
     return request<LoginResponse>("/api/auth/me");
   },
 
+  /** Configuração inicial (uso único): cria o workspace e as três contas. */
+  bootstrapWorkspace(secret: string, input: BootstrapInput) {
+    return request<{ created: boolean; accountsCreated: number }>("/api/admin/bootstrap", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${secret}` },
+      body: JSON.stringify(input)
+    });
+  },
+
   logout() {
     return request<OkResponse>("/api/auth/logout", { method: "POST" });
   },
@@ -105,7 +123,35 @@ export const api = {
     });
   },
 
-  listCustomFields(projectId?: string, includeArchived = false) {\n    const query = new URLSearchParams();\n    if (projectId) query.set("projectId", projectId);\n    if (includeArchived) query.set("includeArchived", "true");\n    const suffix = query.size ? `?${query.toString()}` : "";\n    return request<{ fields: CustomFieldDefinition[] }>(`/api/custom-fields${suffix}`);\n  },\n\n  createCustomField(input: CreateCustomFieldInput) {\n    return request<CreatedResponse>("/api/custom-fields", { method: "POST", body: JSON.stringify(input) });\n  },\n\n  updateCustomField(id: string, input: UpdateCustomFieldInput) {\n    return request<UpdatedResponse>(`/api/custom-fields/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });\n  },\n\n  deleteCustomField(id: string) {\n    return request<{ deleted: true }>(`/api/custom-fields/${encodeURIComponent(id)}`, { method: "DELETE" });\n  },\n\n  getTaskCustomFields(taskId: string) {\n    return request<{ fields: TaskCustomFieldValue[] }>(`/api/tasks/${encodeURIComponent(taskId)}/custom-fields`);\n  },\n\n  setTaskCustomFieldValues(taskId: string, values: Record<string, string | number | boolean | null>) {\n    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/custom-fields`, { method: "PUT", body: JSON.stringify({ values }) });\n  },\n\n  listTasks() {
+  listCustomFields(projectId?: string, includeArchived = false) {
+    const query = new URLSearchParams();
+    if (projectId) query.set("projectId", projectId);
+    if (includeArchived) query.set("includeArchived", "true");
+    const suffix = query.size ? `?${query.toString()}` : "";
+    return request<{ fields: CustomFieldDefinition[] }>(`/api/custom-fields${suffix}`);
+  },
+
+  createCustomField(input: CreateCustomFieldInput) {
+    return request<CreatedResponse>("/api/custom-fields", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  updateCustomField(id: string, input: UpdateCustomFieldInput) {
+    return request<UpdatedResponse>(`/api/custom-fields/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  deleteCustomField(id: string) {
+    return request<{ deleted: true }>(`/api/custom-fields/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+
+  getTaskCustomFields(taskId: string) {
+    return request<{ fields: TaskCustomFieldValue[] }>(`/api/tasks/${encodeURIComponent(taskId)}/custom-fields`);
+  },
+
+  setTaskCustomFieldValues(taskId: string, values: Record<string, string | number | boolean | null>) {
+    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/custom-fields`, { method: "PUT", body: JSON.stringify({ values }) });
+  },
+
+  listTasks() {
     return request<TaskListResponse>("/api/tasks");
   },
 

@@ -1,3 +1,4 @@
+import "./db";
 import { neon } from "@neondatabase/serverless";
 import type { AppEnv, AuthenticatedMember } from "./types";
 import { getCookie, SESSION_COOKIE, sha256 } from "./security";

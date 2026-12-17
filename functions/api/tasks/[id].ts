@@ -57,8 +57,8 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
     task: { ...rows[0], projects, assignees },
     subtasks, comments, tags, externalLinks: links, timeEntries,
     permissions: {
-      canEdit: member.role === "Admin" || member.role === "Manager" || task.created_by === member.id || Boolean((rows[0] as { is_assignee?: boolean }).is_assignee),
-      canDelete: member.role === "Admin" || member.role === "Manager" || task.created_by === member.id
+      canEdit: member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || task.created_by === member.id || Boolean((rows[0] as { is_assignee?: boolean }).is_assignee)),
+      canDelete: member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || task.created_by === member.id)
     }
   }, { headers: { "Cache-Control": "no-store" } });
 };
@@ -75,7 +75,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   const input = parsed.data;
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
-    SELECT t.id, t.created_by, t.status,
+    SELECT t.id, t.created_by, t.status, t.start_date::text AS start_date, t.due_date::text AS due_date,
       EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id AND ta.member_id = ${member.id}) AS is_assignee,
       NOT EXISTS (
         SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
@@ -86,10 +86,15 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
     WHERE t.id = ${params.id}::uuid AND t.workspace_id = ${member.workspace_id} AND t.deleted_at IS NULL
     LIMIT 1
   `;
-  const current = rows[0] as { id: string; created_by: string; status: string; is_assignee: boolean; can_view: boolean } | undefined;
+  const current = rows[0] as { id: string; created_by: string; status: string; start_date: string | null; due_date: string | null; is_assignee: boolean; can_view: boolean } | undefined;
   if (!current || !current.can_view) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
   const canEdit = member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || current.created_by === member.id || current.is_assignee);
   if (!canEdit) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
+  const finalStart = input.startDate !== undefined ? input.startDate : current.start_date;
+  const finalDue = input.dueDate !== undefined ? input.dueDate : current.due_date;
+  if (finalStart && finalDue && finalStart > finalDue) return Response.json({ error: "A data de início não pode ser posterior ao prazo." }, { status: 400 });
+  if (input.assigneeIds && new Set(input.assigneeIds).size !== input.assigneeIds.length) return Response.json({ error: "Responsáveis repetidos." }, { status: 400 });
+  if (input.projectIds && new Set(input.projectIds).size !== input.projectIds.length) return Response.json({ error: "Projetos repetidos." }, { status: 400 });
 
   if (input.assigneeIds) {
     const valid = await sql`SELECT id FROM members WHERE workspace_id = ${member.workspace_id} AND is_active = true AND id = ANY(${input.assigneeIds}::uuid[])`;
@@ -115,7 +120,9 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
         o.occurrence_date, o.sequence, t.title, t.description, t.priority, t.start_date, t.due_date, t.created_by
       FROM task_recurrence_occurrences o JOIN task_recurrence_rules r ON r.id = o.rule_id
       JOIN tasks t ON t.id = o.task_id
-      WHERE o.task_id = ${params.id}::uuid AND r.is_active = true AND r.next_occurrence IS NOT NULL LIMIT 1
+      WHERE o.task_id = ${params.id}::uuid AND r.is_active = true AND r.next_occurrence IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM task_recurrence_occurrences later WHERE later.rule_id = o.rule_id AND later.sequence > o.sequence)
+      LIMIT 1
     `;
     const recurrence = recurrenceRows[0] as {
       rule_id: string; next_occurrence: string; ends_at: string | null; frequency: RecurrenceFrequency;
@@ -161,7 +168,8 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
       priority = CASE WHEN ${input.priority !== undefined} THEN ${input.priority ?? null} ELSE priority END,
       start_date = CASE WHEN ${input.startDate !== undefined} THEN ${input.startDate ?? null}::date ELSE start_date END,
       due_date = CASE WHEN ${input.dueDate !== undefined} THEN ${input.dueDate ?? null}::date ELSE due_date END,
-      completed_at = CASE WHEN ${statusChanged && input.status === "Done"} THEN now() ELSE completed_at END,
+      completed_at = CASE WHEN ${statusChanged && input.status === "Done"} THEN now()
+        WHEN ${statusChanged && input.status !== "Done"} THEN NULL ELSE completed_at END,
       updated_at = now()
       WHERE id = ${params.id}::uuid`,
     ...(input.projectIds ? [
@@ -213,6 +221,8 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
     JOIN task_recurrence_rules r ON r.id = o.rule_id
     JOIN tasks t ON t.id = o.task_id
     WHERE o.task_id = ${params.id}::uuid AND r.is_active = true AND r.next_occurrence IS NOT NULL
+      -- Só a ocorrência mais recente gera a próxima; reabrir e concluir (ou excluir) uma antiga não duplica a série.
+      AND NOT EXISTS (SELECT 1 FROM task_recurrence_occurrences later WHERE later.rule_id = o.rule_id AND later.sequence > o.sequence)
     LIMIT 1
   `;
   const recurrence = recurrenceRows[0] as {

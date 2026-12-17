@@ -1,0 +1,60 @@
+// Gerado a partir de functions/api (mesmas rotas do Cloudflare Pages). Ao criar um arquivo novo
+// em functions/api, adicione-o aqui; o teste worker/routes.test.ts confere que nenhum ficou de fora.
+import { route, type Route } from "./router";
+import * as r0 from "../functions/api/admin/bootstrap";
+import * as r1 from "../functions/api/auth/login";
+import * as r2 from "../functions/api/auth/logout";
+import * as r3 from "../functions/api/auth/me";
+import * as r4 from "../functions/api/custom-fields";
+import * as r5 from "../functions/api/custom-fields/[id]";
+import * as r6 from "../functions/api/health";
+import * as r7 from "../functions/api/projects";
+import * as r8 from "../functions/api/projects/[id]";
+import * as r9 from "../functions/api/tags";
+import * as r10 from "../functions/api/tags/[id]";
+import * as r11 from "../functions/api/tasks";
+import * as r12 from "../functions/api/tasks/[id]";
+import * as r13 from "../functions/api/tasks/[id]/comments";
+import * as r14 from "../functions/api/tasks/[id]/comments/[commentId]";
+import * as r15 from "../functions/api/tasks/[id]/custom-fields";
+import * as r16 from "../functions/api/tasks/[id]/dependencies";
+import * as r17 from "../functions/api/tasks/[id]/links";
+import * as r18 from "../functions/api/tasks/[id]/links/[linkId]";
+import * as r19 from "../functions/api/tasks/[id]/recurrence";
+import * as r20 from "../functions/api/tasks/[id]/subtasks";
+import * as r21 from "../functions/api/tasks/[id]/subtasks/[subtaskId]";
+import * as r22 from "../functions/api/tasks/[id]/tags";
+import * as r23 from "../functions/api/tasks/[id]/time-entries";
+import * as r24 from "../functions/api/tasks/[id]/time-entries/[entryId]";
+import * as r25 from "../functions/api/trash";
+import * as r26 from "../functions/api/trash/[id]";
+
+export const ROUTES: Route[] = [
+  route("/api/tasks/:id/comments/:commentId", r14),
+  route("/api/tasks/:id/links/:linkId", r18),
+  route("/api/tasks/:id/subtasks/:subtaskId", r21),
+  route("/api/tasks/:id/time-entries/:entryId", r24),
+  route("/api/tasks/:id/comments", r13),
+  route("/api/tasks/:id/custom-fields", r15),
+  route("/api/tasks/:id/dependencies", r16),
+  route("/api/tasks/:id/links", r17),
+  route("/api/tasks/:id/recurrence", r19),
+  route("/api/tasks/:id/subtasks", r20),
+  route("/api/tasks/:id/tags", r22),
+  route("/api/tasks/:id/time-entries", r23),
+  route("/api/admin/bootstrap", r0),
+  route("/api/auth/login", r1),
+  route("/api/auth/logout", r2),
+  route("/api/auth/me", r3),
+  route("/api/custom-fields/:id", r5),
+  route("/api/projects/:id", r8),
+  route("/api/tags/:id", r10),
+  route("/api/tasks/:id", r12),
+  route("/api/trash/:id", r26),
+  route("/api/custom-fields", r4),
+  route("/api/health", r6),
+  route("/api/projects", r7),
+  route("/api/tags", r9),
+  route("/api/tasks", r11),
+  route("/api/trash", r25)
+];

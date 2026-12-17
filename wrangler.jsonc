@@ -1,0 +1,19 @@
+{
+  // Worker conectado ao repositório pelo Cloudflare (Workers Builds).
+  // O nome precisa ser igual ao do Worker no painel.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gerenciadordeprojetos",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  // Limpeza diária (lixeira > 60 dias, sessões vencidas): 06:17 UTC.
+  "triggers": { "crons": ["17 6 * * *"] }
+  // Secrets (Settings → Variables and Secrets do Worker): DATABASE_URL e BOOTSTRAP_SECRET.
+}

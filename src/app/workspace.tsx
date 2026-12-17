@@ -1,0 +1,257 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ApiError } from "../lib/api/client";
+import type {
+  CreateProjectInput, CreateTaskInput, ProjectDetailResponse, ProjectSummary, TaskDetailResponse, TaskSummary, UpdateProjectInput, UpdateTaskInput
+} from "../lib/api/contracts";
+import { useToast } from "../components/ui/Toast";
+import type { DemoTaskExtras, PersonRef } from "./extras";
+import { useAuth, useSession } from "./session";
+import type { WorkspaceSource } from "./sources";
+
+type LoadState = "loading" | "ready" | "error";
+
+interface WorkspaceContextValue {
+  mode: "api" | "demo";
+  source: WorkspaceSource;
+  tasks: TaskSummary[];
+  projects: ProjectSummary[];
+  projectDetails: Record<string, ProjectDetailResponse>;
+  members: PersonRef[];
+  status: LoadState;
+  error: string | null;
+  refresh(): Promise<void>;
+  createTask(input: CreateTaskInput): Promise<string | null>;
+  updateTask(id: string, input: UpdateTaskInput, options?: { silent?: boolean }): Promise<boolean>;
+  trashTask(id: string): Promise<boolean>;
+  createProject(input: CreateProjectInput): Promise<string | null>;
+  updateProject(id: string, input: UpdateProjectInput, successMessage?: string): Promise<boolean>;
+  deleteProject(id: string): Promise<boolean>;
+  /** Detalhes (subtarefas, comentários, etiquetas, links, tempo) já carregados via GET /api/tasks/:id. */
+  details: Record<string, TaskDetailResponse>;
+  loadDetail(id: string): Promise<TaskDetailResponse | null>;
+  ensureDetails(ids: string[]): Promise<void>;
+  /** Executa uma mutação de recurso da tarefa e recarrega o detalhe. */
+  mutateDetail(taskId: string, action: () => Promise<unknown>, successMessage?: string): Promise<boolean>;
+  /** Recursos sem endpoint (histórico, dependências, estimativa): null no modo API. */
+  demoExtrasFor(taskId: string): DemoTaskExtras | null;
+  handleError(error: unknown, fallback?: string): void;
+  canCreateTask: boolean;
+  canCreateProject: boolean;
+  canEditTask(task: TaskSummary): boolean;
+  memberName(id: string | null | undefined): string | null;
+}
+
+const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
+
+export function errorMessage(error: unknown, fallback = "Não foi possível concluir a ação."): string {
+  const status = error instanceof ApiError ? error.status : (error as { status?: number } | null)?.status;
+  if (status === 403) return "Você não tem permissão para esta ação.";
+  if (status === 404) return "O item não foi encontrado ou não está mais disponível.";
+  if (status === 503) return "O servidor ainda não está disponível (banco não configurado).";
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
+
+/** Aplica localmente um PATCH para atualização otimista. */
+function patchTask(task: TaskSummary, input: UpdateTaskInput, projects: ProjectSummary[], members: PersonRef[]): TaskSummary {
+  const next = { ...task };
+  if (input.title !== undefined) next.title = input.title;
+  if (input.description !== undefined) next.description = input.description;
+  if (input.status !== undefined) {
+    if (input.status === "Done" && task.status !== "Done") next.completed_at = new Date().toISOString();
+    if (input.status !== "Done") next.completed_at = null;
+    next.status = input.status;
+  }
+  if (input.priority !== undefined) next.priority = input.priority;
+  if (input.startDate !== undefined) next.start_date = input.startDate;
+  if (input.dueDate !== undefined) next.due_date = input.dueDate;
+  if (input.projectIds !== undefined) {
+    next.projects = input.projectIds.map(id => ({ id, name: projects.find(p => p.id === id)?.name ?? task.projects.find(p => p.id === id)?.name ?? "Projeto" }));
+  }
+  if (input.assigneeIds !== undefined) {
+    next.assignees = input.assigneeIds.map(id => members.find(m => m.id === id) ?? task.assignees.find(a => a.id === id) ?? { id, displayName: "Membro" });
+  }
+  return next;
+}
+
+export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const { user, source } = useAuth();
+  const { expire } = useSession();
+  const { notify } = useToast();
+  const [tasks, setTasks] = useState<TaskSummary[]>([]);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [projectDetails, setProjectDetails] = useState<Record<string, ProjectDetailResponse>>({});
+  const [details, setDetails] = useState<Record<string, TaskDetailResponse>>({});
+  const [status, setStatus] = useState<LoadState>("loading");
+  const [error, setError] = useState<string | null>(null);
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+  const detailsRef = useRef(details);
+  detailsRef.current = details;
+
+  const handleError = useCallback((err: unknown, fallback?: string) => {
+    if (err instanceof ApiError && err.status === 401) { expire(); return; }
+    notify("error", errorMessage(err, fallback));
+  }, [expire, notify]);
+
+  const loadDetail = useCallback(async (id: string) => {
+    try {
+      const detail = await source.getTask(id);
+      if (!detail?.task) throw new Error("Resposta inesperada do servidor (detalhe da tarefa).");
+      setDetails(map => ({ ...map, [id]: detail }));
+      return detail;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) expire();
+      return null;
+    }
+  }, [source, expire]);
+
+  /** Carrega detalhes em lote com concorrência limitada (usado sob demanda na List View). */
+  const ensureDetails = useCallback(async (ids: string[]) => {
+    const queue = ids.filter(id => !detailsRef.current[id]);
+    const worker = async () => { for (let id = queue.shift(); id; id = queue.shift()) await loadDetail(id); };
+    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, worker));
+  }, [loadDetail]);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [nextTasks, nextProjects] = await Promise.all([source.listTasks(), source.listProjects()]);
+      setTasks(nextTasks);
+      setProjects(nextProjects);
+      setStatus("ready");
+      setError(null);
+      // Detalhes (membros/permissões) dos projetos visíveis, para seleção de responsáveis.
+      const results = await Promise.allSettled(nextProjects.filter(p => p.canViewContent).map(p => source.getProject(p.id)));
+      const map: Record<string, ProjectDetailResponse> = {};
+      results.forEach(result => { if (result.status === "fulfilled" && result.value?.project) map[result.value.project.id] = result.value; });
+      setProjectDetails(map);
+      // Na demonstração o detalhe é local; carregá-lo permite exibir contadores nos cartões.
+      if (source.mode === "demo") {
+        const all = await Promise.all(nextTasks.map(t => source.getTask(t.id)));
+        setDetails(Object.fromEntries(all.map(d => [d.task.id, d])));
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) { expire(); return; }
+      setStatus(current => current === "ready" ? current : "error");
+      setError(errorMessage(err, "Não foi possível carregar o workspace."));
+    }
+  }, [source, expire]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  /**
+   * Ainda não há endpoint de listagem de membros: a lista é derivada do usuário
+   * atual, dos responsáveis das tarefas e dos membros de projetos visíveis.
+   */
+  const members = useMemo(() => {
+    const map = new Map<string, PersonRef>([[user.id, { id: user.id, displayName: user.displayName }]]);
+    Object.values(projectDetails).forEach(d => d.members?.forEach(m => map.set(m.id, { id: m.id, displayName: m.displayName })));
+    tasks.forEach(t => t.assignees.forEach(a => map.set(a.id, a)));
+    Object.values(details).forEach(d => d.comments.forEach(c => { if (!map.has(c.authorId)) map.set(c.authorId, { id: c.authorId, displayName: c.authorName }); }));
+    return [...map.values()].sort((a, b) => a.displayName.localeCompare(b.displayName, "pt-BR"));
+  }, [user, projectDetails, tasks, details]);
+
+  const memberName = useCallback((id: string | null | undefined) => id ? members.find(m => m.id === id)?.displayName ?? null : null, [members]);
+
+  const createTask = useCallback(async (input: CreateTaskInput) => {
+    try {
+      const result = await source.createTask(input);
+      await refresh();
+      notify("success", "Tarefa criada.");
+      return result.id;
+    } catch (err) { handleError(err, "Não foi possível criar a tarefa."); return null; }
+  }, [source, refresh, notify, handleError]);
+
+  const updateTask = useCallback(async (id: string, input: UpdateTaskInput, options: { silent?: boolean } = {}) => {
+    const previous = tasksRef.current;
+    setTasks(list => list.map(t => t.id === id ? patchTask(t, input, projects, members) : t));
+    try {
+      await source.updateTask(id, input);
+      void refresh();
+      if (detailsRef.current[id]) void loadDetail(id);
+      if (!options.silent) notify("success", "Alterações salvas.");
+      return true;
+    } catch (err) {
+      setTasks(previous);
+      handleError(err, "Não foi possível salvar a tarefa.");
+      return false;
+    }
+  }, [source, refresh, loadDetail, notify, handleError, projects, members]);
+
+  const trashTask = useCallback(async (id: string) => {
+    const previous = tasksRef.current;
+    setTasks(list => list.filter(t => t.id !== id));
+    try {
+      const result = await source.moveTaskToTrash(id);
+      notify("success", `Tarefa enviada para a lixeira (restauração possível por ${result.retentionDays} dias).`);
+      void refresh();
+      return true;
+    } catch (err) {
+      setTasks(previous);
+      handleError(err, "Não foi possível excluir a tarefa.");
+      return false;
+    }
+  }, [source, refresh, notify, handleError]);
+
+  const mutateDetail = useCallback(async (taskId: string, action: () => Promise<unknown>, successMessage?: string) => {
+    try {
+      await action();
+      await loadDetail(taskId);
+      if (successMessage) notify("success", successMessage);
+      return true;
+    } catch (err) {
+      handleError(err);
+      void loadDetail(taskId);
+      return false;
+    }
+  }, [loadDetail, notify, handleError]);
+
+  const createProject = useCallback(async (input: CreateProjectInput) => {
+    try {
+      const result = await source.createProject(input);
+      await refresh();
+      notify("success", "Projeto criado.");
+      return result.id;
+    } catch (err) { handleError(err, "Não foi possível criar o projeto."); return null; }
+  }, [source, refresh, notify, handleError]);
+
+  const updateProject = useCallback(async (id: string, input: UpdateProjectInput, successMessage = "Projeto atualizado.") => {
+    try {
+      await source.updateProject(id, input);
+      await refresh();
+      notify("success", successMessage);
+      return true;
+    } catch (err) { handleError(err, "Não foi possível atualizar o projeto."); return false; }
+  }, [source, refresh, notify, handleError]);
+
+  const deleteProject = useCallback(async (id: string) => {
+    try {
+      await source.deleteProject(id);
+      await refresh();
+      notify("success", "Projeto excluído.");
+      return true;
+    } catch (err) { handleError(err, "Não foi possível excluir o projeto."); return false; }
+  }, [source, refresh, notify, handleError]);
+
+  const demoExtrasFor = useCallback((taskId: string) => source.demoExtras ? source.demoExtras.get(taskId) : null, [source]);
+
+  const value = useMemo<WorkspaceContextValue>(() => ({
+    mode: source.mode, source, tasks, projects, projectDetails, members, status, error, refresh,
+    createTask, updateTask, trashTask, createProject, updateProject, deleteProject,
+    details, loadDetail, ensureDetails, mutateDetail, demoExtrasFor, handleError,
+    canCreateTask: user.role !== "Viewer",
+    canCreateProject: user.role === "Admin" || user.role === "Manager",
+    // Regra final é do servidor; a UI usa a permissão contextual do detalhe quando disponível.
+    canEditTask: task => user.role !== "Viewer" && (details[task.id]?.permissions.canEdit ?? true),
+    memberName
+  }), [source, tasks, projects, projectDetails, members, status, error, refresh, createTask, updateTask, trashTask,
+    createProject, updateProject, deleteProject, details, loadDetail, ensureDetails, mutateDetail, demoExtrasFor, handleError, user.role, memberName]);
+
+  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
+}
+
+export function useWorkspace() {
+  const ctx = useContext(WorkspaceContext);
+  if (!ctx) throw new Error("useWorkspace fora do WorkspaceProvider");
+  return ctx;
+}

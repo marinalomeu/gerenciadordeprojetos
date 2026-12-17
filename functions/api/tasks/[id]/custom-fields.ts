@@ -15,7 +15,8 @@ function validValue(type: string, value: unknown, options: string[] | null): boo
     case "short_text": return typeof value === "string" && value.length <= 500;
     case "long_text": return typeof value === "string" && value.length <= 20_000;
     case "number": case "currency": return typeof value === "number" && Number.isFinite(value);
-    case "date": return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+    // Date.parse aceita "2026-02-31" (vira 3 de março); a volta para texto garante uma data real.
+    case "date": return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
     case "select": return typeof value === "string" && Boolean(options?.includes(value));
     case "checkbox": return typeof value === "boolean";
     case "url": {

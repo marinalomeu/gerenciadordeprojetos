@@ -1,4 +1,5 @@
-const ITERATIONS = 210_000;
+// O WebCrypto do Cloudflare Workers recusa PBKDF2 acima de 100.000 iterações.
+const ITERATIONS = 100_000;
 const encoder = new TextEncoder();
 
 function toBase64Url(bytes: Uint8Array): string {
