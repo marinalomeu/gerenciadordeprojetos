@@ -188,8 +188,9 @@ export const auditLogs = pgTable("audit_logs", {
 export const loginAttempts = pgTable("login_attempts", {
   id: uuid("id").defaultRandom().primaryKey(),
   emailHash: varchar("email_hash", { length: 64 }).notNull(),
+  ipHash: varchar("ip_hash", { length: 64 }).notNull(),
   attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull().defaultNow()
-}, table => [index("login_attempts_email_time_idx").on(table.emailHash, table.attemptedAt)]);
+}, table => [index("login_attempts_email_time_idx").on(table.emailHash, table.attemptedAt), index("login_attempts_ip_time_idx").on(table.ipHash, table.attemptedAt)]);
 
 export const bootstrapState = pgTable("bootstrap_state", {
   id: boolean("id").primaryKey().default(true),
