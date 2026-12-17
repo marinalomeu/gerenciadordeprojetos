@@ -9,7 +9,7 @@ import { ProjectFormModal } from "../components/projects/ProjectFormModal";
 import { GoalFormModal } from "../components/planning/GoalFormModal";
 import { GoalRow } from "../components/planning/goalParts";
 import { usePlanning } from "../app/planning";
-import { Avatar, AvatarStack, EmptyState, ErrorState, PendingApiNotice, ProgressBar, Skeleton, StatusBadge, DueLabel } from "../components/ui/atoms";
+import { Avatar, AvatarStack, EmptyState, ErrorState, ProgressBar, Skeleton, StatusBadge, DueLabel } from "../components/ui/atoms";
 import { ConfirmDialog } from "../components/ui/Modal";
 import { TaskViews } from "../components/tasks/TaskViews";
 import { useTaskCreator } from "../components/tasks/TaskCreateModal";
@@ -121,7 +121,7 @@ function ProjectGoals({ projectId }: { projectId: string }) {
       <h2 className="flex items-center gap-2 text-[13px] font-semibold"><Target size={15} /> Metas do projeto</h2>
       {canManage && <button className="btn-ghost py-1 text-[12px]" onClick={() => setCreating(true)}><Plus size={14} /> Meta</button>}
     </header>
-    {!available ? <div className="p-4"><PendingApiNotice feature="Metas" /></div>
+    {!available ? <div className="p-4"><Skeleton className="h-16" /></div>
       : list.length ? <div className="divide-y divide-line/70">{list.map(g => <GoalRow key={g.id} goal={g} hideProject />)}</div>
       : <p className="px-5 py-5 text-[13px] text-muted">Nenhuma meta para este projeto. <a className="text-navy-800 hover:underline" href={hrefTo("/goals")}>Ver todas as metas</a></p>}
     {creating && <GoalFormModal defaults={{ kind: "project", projectId }} onClose={() => setCreating(false)} />}

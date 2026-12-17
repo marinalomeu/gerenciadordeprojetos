@@ -32,6 +32,16 @@ import type {
   SetTaskRecurrenceInput,
   UpdatedResponse
 } from "./contracts";
+import type { Goal as PlanningGoal, Sprint as PlanningSprint } from "../../utils/planning";
+
+type GoalPayload = Omit<PlanningGoal, "id" | "checkIns" | "createdBy" | "createdAt">;
+
+/** GET /api/planning: sprints, vínculos tarefa ↔ sprint e metas (tipos em src/utils/planning.ts). */
+export interface PlanningSnapshot {
+  sprints: PlanningSprint[];
+  taskSprints: { taskId: string; sprintId: string; carriedFrom: string | null }[];
+  goals: PlanningGoal[];
+}
 
 export interface BootstrapInput {
   workspaceName: string;
@@ -99,6 +109,47 @@ export const api = {
 
   changePassword(input: ChangePasswordInput) {
     return request<UpdatedResponse>("/api/auth/password", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  getPlanning() {
+    return request<PlanningSnapshot>("/api/planning");
+  },
+
+  createSprint(input: { name: string; goal: string | null; startDate: string; endDate: string }) {
+    return request<{ id: string }>("/api/sprints", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  updateSprint(id: string, input: { name?: string; goal?: string | null; startDate?: string; endDate?: string; action?: "start" }) {
+    return request<UpdatedResponse>(`/api/sprints/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  closeSprint(id: string, carryTo: "next" | "backlog") {
+    return request<{ closed: true; nextSprint: { id: string; name: string } | null; summary: { total: number; done: number; carriedOver: number } }>(
+      `/api/sprints/${encodeURIComponent(id)}/close`, { method: "POST", body: JSON.stringify({ carryTo }) });
+  },
+
+  setSprintTasks(taskIds: string[], sprintId: string | null) {
+    return request<UpdatedResponse>("/api/sprint-tasks", { method: "PUT", body: JSON.stringify({ taskIds, sprintId }) });
+  },
+
+  createGoal(input: GoalPayload) {
+    return request<{ id: string }>("/api/goals", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  updateGoal(id: string, input: GoalPayload) {
+    return request<UpdatedResponse>(`/api/goals/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  deleteGoal(id: string) {
+    return request<{ deleted: true }>(`/api/goals/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+
+  goalCheckIn(goalId: string, input: { keyResultId: string; value: number; note: string | null }) {
+    return request<{ id: string }>(`/api/goals/${encodeURIComponent(goalId)}/check-ins`, { method: "POST", body: JSON.stringify(input) });
+  },
+
+  setKeyResultTasks(goalId: string, keyResultId: string, taskIds: string[]) {
+    return request<UpdatedResponse>(`/api/goals/${encodeURIComponent(goalId)}/key-result-tasks`, { method: "PUT", body: JSON.stringify({ keyResultId, taskIds }) });
   },
 
   /** Configuração inicial (uso único): cria o workspace e de uma a três contas. */

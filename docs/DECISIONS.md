@@ -301,6 +301,7 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 
 | ID | Decisão | Estado |
 |---|---|---|
+| D-153 | Sprints e metas passam a ser salvos no banco (migração 0004): sprints com no máximo um ativo por workspace, vínculo N:N tarefa ↔ sprint (a pendência levada adiante fica nos dois), metas com 1 a 5 resultados-chave, tarefas vinculadas e check-ins. A interface lê tudo por `GET /api/planning` e grava pelas rotas descritas em docs/SPRINTS_E_METAS.md. | Confirmada |
 | D-152 | Cada pessoa troca a própria senha em Configurações (`POST /api/auth/password`, encerra as outras sessões). O Admin, em Equipe, muda perfil, define senha provisória e desativa/reativa contas (`PATCH /api/members/:id`); desativar encerra as sessões e libera vaga no limite de três contas ativas. O Admin não pode desativar a si mesmo nem retirar o próprio perfil de Admin. | Confirmada |
 | D-151 | O bootstrap aceita de uma a três contas (ao menos um Admin). Contas restantes são criadas depois pelo Admin em Equipe (`POST /api/members`), respeitando o limite de três contas ativas por workspace; não há convite nem cadastro público. Refina D-149. | Confirmada |
 | D-149 | O acesso ao MVP será fechado para exatamente três contas cadastradas manualmente por um administrador. Login por e-mail e senha; sem cadastro público, convites, OAuth ou provedor externo de identidade. E-mails não cadastrados não podem iniciar sessão. Senhas serão armazenadas somente como hashes seguros; sessões serão validadas no servidor. | Confirmada |
