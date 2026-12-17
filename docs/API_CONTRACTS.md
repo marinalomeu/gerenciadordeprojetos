@@ -24,6 +24,10 @@
 | GET | `/api/projects` | Sim | Implementado |
 | POST | `/api/projects` | Admin/Manager | Implementado |
 | GET | `/api/tasks` | Sim | Implementado |
+| GET | `/api/tasks/:id` | Sim, respeita projeto restrito | Implementado |
+| GET | `/api/trash` | Sim, respeita projeto restrito | Implementado |
+| PATCH | `/api/trash/:id` | Criador, Manager ou Admin | Implementado (restauração) |
+| DELETE | `/api/trash/:id` | Criador, Manager ou Admin | Implementado (exclusão definitiva) |
 | POST | `/api/tasks` | Sim, exceto Viewer | Implementado |
 | PATCH | `/api/tasks/:id` | Criador, responsável, Manager ou Admin | Implementado |
 | DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |
@@ -83,7 +87,7 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 - `projects: [{ id, name }]`;
 - `assignees: [{ id, displayName }]`.
 
-**Atenção:** os nomes de campos da tarefa no GET ainda usam snake_case por refletirem a consulta SQL. Não converter silenciosamente no frontend; uma futura normalização deve ser coordenada e refletida nos contratos.
+**Atenção:** os nomes de campos principais da tarefa no GET ainda usam snake_case por refletirem a consulta SQL. Os relacionamentos são retornados em arrays separados no detalhe. Não converter silenciosamente no frontend; uma futura normalização deve ser coordenada e refletida nos contratos.
 
 `POST /api/tasks` recebe:
 
@@ -102,14 +106,20 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 `PATCH /api/tasks/:id` aceita os mesmos campos parcialmente. Arrays `projectIds` e `assigneeIds`, quando enviados, substituem as associações atuais. Resposta 200: `{ "updated": true }`.
 
+`GET /api/tasks/:id` retorna `task`, `subtasks`, `comments`, `tags`, `externalLinks`, `timeEntries` e permissões contextuais. O endpoint oculta tarefas associadas a projetos restritos sem acesso.
+
 `DELETE /api/tasks/:id` marca `deleted_at`; não exclui definitivamente. Resposta 200: `{ "deleted": true, "retentionDays": 60 }`.
+
+### Lixeira
+
+`GET /api/trash` lista até 500 tarefas excluídas visíveis ao membro. `PATCH /api/trash/:id` restaura uma tarefa, limpando `deleted_at`. `DELETE /api/trash/:id` exclui definitivamente. Restauração e exclusão definitiva são permitidas ao criador, Manager ou Admin, respeitando a visibilidade de projetos restritos. Todas as ações são auditadas.
 
 ## Limitações atuais conhecidas
 
 - Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.
-- Não existe ainda endpoint de detalhe individual GET para tarefa.
+- A lixeira não possui paginação nem filtro de data; lista até 500 tarefas visíveis.
 - Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
-- Não existem ainda APIs para edição/arquivamento/membros de projetos, lixeira (listar/restaurar/expurgo), subtarefas, comentários, tags, links, timer/apontamentos, recorrência, dependências ou campos personalizados.
+- Não existem ainda APIs de escrita para subtarefas, comentários, tags, links, timer/apontamentos, recorrência, dependências ou campos personalizados.
 - O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
 - A API depende de `DATABASE_URL`; sem ela, endpoints de domínio não estarão operacionais.
 
