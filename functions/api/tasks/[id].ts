@@ -87,7 +87,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   `;
   const current = rows[0] as { id: string; created_by: string; status: string; is_assignee: boolean; can_view: boolean } | undefined;
   if (!current || !current.can_view) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
-  const canEdit = member.role === "Admin" || member.role === "Manager" || current.created_by === member.id || current.is_assignee;
+  const canEdit = member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || current.created_by === member.id || current.is_assignee);
   if (!canEdit) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
 
   if (input.assigneeIds) {
@@ -155,7 +155,7 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
   `;
   const task = rows[0] as { id: string; created_by: string; can_view: boolean } | undefined;
   if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
-  if (member.role !== "Admin" && member.role !== "Manager" && task.created_by !== member.id) {
+  if (member.role === "Viewer" || (member.role !== "Admin" && member.role !== "Manager" && task.created_by !== member.id)) {
     return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
   }
   await sql.transaction([
