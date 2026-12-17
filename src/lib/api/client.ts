@@ -20,6 +20,8 @@ import type {
   RestoredResponse,
   PermanentDeleteResponse,
   UpdateTaskInput,
+  TaskRecurrence,
+  SetTaskRecurrenceInput,
   UpdatedResponse
 } from "./contracts";
 
@@ -206,6 +208,20 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input)
     });
+  },
+
+  getTaskRecurrence(taskId: string) {
+    return request<{ recurrence: TaskRecurrence | null }>("/api/tasks/" + encodeURIComponent(taskId) + "/recurrence");
+  },
+
+  setTaskRecurrence(taskId: string, input: SetTaskRecurrenceInput) {
+    return request<CreatedResponse | UpdatedResponse>("/api/tasks/" + encodeURIComponent(taskId) + "/recurrence", {
+      method: "PUT", body: JSON.stringify(input)
+    });
+  },
+
+  cancelTaskRecurrence(taskId: string) {
+    return request<{ deleted: true }>("/api/tasks/" + encodeURIComponent(taskId) + "/recurrence", { method: "DELETE" });
   },
 
   listTaskDependencies(taskId: string) {
