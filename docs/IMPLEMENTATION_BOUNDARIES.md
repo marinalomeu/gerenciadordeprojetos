@@ -24,7 +24,7 @@
 2. O agente técnico deve concentrar mudanças estruturais em `functions/`, `src/lib/db/`, `drizzle/`, testes de backend e documentação técnica.
 3. Não editar nem substituir arquivos do outro escopo sem coordenação explícita.
 4. O frontend deve consumir a API por HTTP; nunca conectar diretamente ao Neon nem expor `DATABASE_URL`, segredos ou credenciais no bundle do navegador.
-5. Os contratos atuais devem ser tratados como referência inicial, mas ainda não são uma API estável: confirmar payloads e respostas com os tipos/rotas existentes antes de integrar. Se um contrato precisar mudar, documentar a mudança e manter frontend e backend compatíveis.
+5. Os contratos atuais estão documentados em `docs/API_CONTRACTS.md` e tipados em `src/lib/api/contracts.ts`; o cliente HTTP está em `src/lib/api/client.ts`. Ainda são contratos iniciais: ao evoluir uma rota, atualizar a documentação e os tipos no mesmo lote. Se um contrato precisar mudar, coordenar com Claude para manter frontend e backend compatíveis.
 6. Não introduzir autenticação pública, novos provedores de IA, notificações ou serviços pagos.
 7. Não provisionar banco, KV, secrets, endpoints públicos ou deploy sem autorização explícita.
 8. Não assumir que CI verde significa que o backend está operacional: o banco ainda não foi provisionado e migrations não foram aplicadas.
