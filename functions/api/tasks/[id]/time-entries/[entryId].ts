@@ -17,7 +17,7 @@ export const onRequestPatch=async({request,env,params}:Context):Promise<Response
  const row=rows[0] as {id:string;member_id:string;created_by:string;ended_at:string|null;can_view:boolean}|undefined;
  if(!row||!row.can_view)return Response.json({error:"Registro de tempo não encontrado."},{status:404});
  const isManager=member.role==="Admin"||member.role==="Manager";
- const canEdit=isManager||row.created_by===member.id||row.member_id===member.id;
+ const canEdit=member.role!=="Viewer"&&(isManager||row.created_by===member.id||row.member_id===member.id);
  if(!canEdit)return Response.json({error:"Permissão insuficiente."},{status:403});
  if(parsed.data.action==="stop"){
   if(row.ended_at)return Response.json({error:"O cronômetro já foi encerrado."},{status:409});
@@ -37,7 +37,7 @@ export const onRequestDelete=async({request,env,params}:Context):Promise<Respons
  FROM time_entries te JOIN tasks t ON t.id=te.task_id WHERE te.id=${params.entryId}::uuid AND t.id=${params.id}::uuid AND t.workspace_id=${member.workspace_id} AND t.deleted_at IS NULL LIMIT 1`;
  const row=rows[0] as {id:string;member_id:string;created_by:string;can_view:boolean}|undefined;
  if(!row||!row.can_view)return Response.json({error:"Registro de tempo não encontrado."},{status:404});
- if(member.role!=="Admin"&&member.role!=="Manager"&&row.created_by!==member.id&&row.member_id!==member.id)return Response.json({error:"Permissão insuficiente."},{status:403});
+ if(member.role==="Viewer"||(member.role!=="Admin"&&member.role!=="Manager"&&row.created_by!==member.id&&row.member_id!==member.id))return Response.json({error:"Permissão insuficiente."},{status:403});
  await sql`DELETE FROM time_entries WHERE id=${params.entryId}::uuid AND task_id=${params.id}::uuid`;
  return Response.json({deleted:true});
 };
