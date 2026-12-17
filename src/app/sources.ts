@@ -15,7 +15,8 @@ type ApiMethods = Pick<typeof api,
   | "listCustomFields" | "createCustomField" | "updateCustomField" | "deleteCustomField"
   | "getTaskCustomFields" | "setTaskCustomFieldValues"
   | "getTaskRecurrence" | "setTaskRecurrence" | "cancelTaskRecurrence"
-  | "listTaskDependencies" | "setTaskDependencies">;
+  | "listTaskDependencies" | "setTaskDependencies"
+  | "listMembers" | "createMember">;
 
 /**
  * Origem de dados da interface. "api" usa exclusivamente o cliente HTTP oficial

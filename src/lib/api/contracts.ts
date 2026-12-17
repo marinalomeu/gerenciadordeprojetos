@@ -236,3 +236,13 @@ export interface ApiErrorBody {
   error?: string;
   details?: unknown;
 }
+
+export interface WorkspaceMember {
+  id: string;
+  displayName: string;
+  role: MemberRole;
+  /** Visível para Admin/Manager e para a própria pessoa. */
+  email: string | null;
+  createdAt: string;
+}
+export interface CreateMemberInput { email: string; displayName: string; password: string; role: MemberRole }

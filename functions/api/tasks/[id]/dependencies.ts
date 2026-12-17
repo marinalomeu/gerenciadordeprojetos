@@ -104,7 +104,7 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
       VALUES (${params.id}::uuid, ${id}::uuid, ${member.id}::uuid)`),
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.dependencies_updated', 'task', ${params.id}::uuid,
-        jsonb_build_object('dependencyCount', ${ids.length}))`
+        jsonb_build_object('dependencyCount', ${ids.length}::int))`
   ];
   await sql.transaction(queries);
   return Response.json({ updated: true }, { headers: { "Cache-Control": "no-store" } });

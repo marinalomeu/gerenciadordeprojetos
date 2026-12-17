@@ -33,7 +33,7 @@ export const onRequestPost=async({request,env,params}:Context):Promise<Response>
    sql`INSERT INTO time_entries(id,task_id,member_id,started_at,ended_at,duration_seconds,description)
     VALUES(${id}::uuid,${params.id}::uuid,${targetMemberId}::uuid,${input.startedAt},${input.endedAt},${duration},${input.description??null})`,
    sql`INSERT INTO audit_logs(workspace_id,actor_id,action,entity_type,entity_id,metadata)
-    VALUES(${member.workspace_id}::uuid,${member.id}::uuid,'time_entry.created','task',${params.id}::uuid,jsonb_build_object('entryId',${id},'memberId',${targetMemberId}))`
+    VALUES(${member.workspace_id}::uuid,${member.id}::uuid,'time_entry.created','task',${params.id}::uuid,jsonb_build_object('entryId',${id}::text,'memberId',${targetMemberId}::text))`
   ]);
   return Response.json({id,created:true},{status:201});
  }
@@ -43,7 +43,7 @@ export const onRequestPost=async({request,env,params}:Context):Promise<Response>
    sql`INSERT INTO time_entries(id,task_id,member_id,started_at,description)
     VALUES(${id}::uuid,${params.id}::uuid,${member.id}::uuid,now(),${input.description??null})`,
    sql`INSERT INTO audit_logs(workspace_id,actor_id,action,entity_type,entity_id,metadata)
-    VALUES(${member.workspace_id}::uuid,${member.id}::uuid,'timer.started','task',${params.id}::uuid,jsonb_build_object('entryId',${id}))`
+    VALUES(${member.workspace_id}::uuid,${member.id}::uuid,'timer.started','task',${params.id}::uuid,jsonb_build_object('entryId',${id}::text))`
   ]);
  }catch{return Response.json({error:"Já existe um cronômetro ativo desta pessoa para esta tarefa."},{status:409})}
  return Response.json({id,created:true,started:true},{status:201});

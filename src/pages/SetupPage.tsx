@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, KeyRound, Loader2, Plus, X } from "lucide-react";
 import { api, ApiError, type BootstrapInput } from "../lib/api/client";
 import { navigate } from "../app/router";
 import { BrandLogo } from "../components/ui/BrandLogo";
@@ -18,7 +18,7 @@ function accountErrors(a: Account) {
 }
 
 /**
- * Configuração inicial (uso único): cria o workspace e as três contas do MVP (D-149)
+ * Configuração inicial (uso único): cria o workspace e de uma a três contas (D-149)
  * pelo endpoint de bootstrap. O segredo de bootstrap é definido nas variáveis do
  * Cloudflare Pages e nunca fica no código. Depois do primeiro uso, a API recusa (409).
  */
@@ -63,12 +63,12 @@ export function SetupPage() {
       {done ? <div className="card p-8 text-center">
         <CheckCircle2 size={36} className="mx-auto text-emerald-600" />
         <h1 className="mt-3 text-xl font-semibold text-navy-950">Workspace criado</h1>
-        <p className="mt-1.5 text-[14px] text-muted">As três contas já podem entrar. Esta tela não poderá ser usada novamente.</p>
+        <p className="mt-1.5 text-[14px] text-muted">As contas criadas já podem entrar. Esta tela não poderá ser usada novamente.</p>
         <button className="btn-primary mx-auto mt-6" onClick={() => navigate("/dashboard")}>Ir para o login</button>
       </div> : <form onSubmit={submit} noValidate className="space-y-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-navy-950">Configuração inicial</h1>
-          <p className="mt-1.5 text-[13px] text-muted">Uso único: cria o workspace e as três contas de acesso. Depois disso, a configuração fica bloqueada.</p>
+          <p className="mt-1.5 text-[13px] text-muted">Uso único: cria o workspace e de uma a três contas de acesso (ao menos uma Admin). Depois disso, a configuração fica bloqueada.</p>
         </div>
         {error && <div role="alert" className="flex gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-[13px] text-rose-800"><AlertCircle size={16} className="mt-0.5 flex-none" />{error}</div>}
         <section className="card grid gap-4 p-5 sm:grid-cols-2">
@@ -81,7 +81,10 @@ export function SetupPage() {
             {submitted && !secret.trim() && <span className="mt-1 block text-[12px] text-rose-700">Informe o segredo.</span>}</label>
         </section>
         {accounts.map((a, i) => <section key={i} className="card grid gap-4 p-5 sm:grid-cols-2">
-          <h2 className="text-[13px] font-semibold sm:col-span-2">Conta {i + 1}</h2>
+          <div className="flex items-center justify-between sm:col-span-2">
+            <h2 className="text-[13px] font-semibold">Conta {i + 1}</h2>
+            {accounts.length > 1 && <button type="button" className="btn-ghost py-1 text-[12px]" onClick={() => setAccounts(list => list.filter((_, j) => j !== i))}><X size={13} /> Cadastrar depois</button>}
+          </div>
           <label className="block"><span className="field-label">Nome</span>
             <input className="field-input mt-1" value={a.displayName} maxLength={120} onChange={e => update(i, { displayName: e.target.value })} />
             {submitted && errors[i].displayName && <span className="mt-1 block text-[12px] text-rose-700">{errors[i].displayName}</span>}</label>
@@ -94,7 +97,9 @@ export function SetupPage() {
           <label className="block"><span className="field-label">Papel</span>
             <select className="field-input mt-1" value={a.role} onChange={e => update(i, { role: e.target.value as Role })}>{ROLES.map(r => <option key={r}>{r}</option>)}</select></label>
         </section>)}
-        {submitted && duplicate && <p className="text-[13px] text-rose-700">Os três e-mails devem ser diferentes.</p>}
+        {accounts.length < 3 && <button type="button" className="btn-secondary w-full justify-center" onClick={() => setAccounts(list => [...list, { ...EMPTY }])}><Plus size={14} /> Adicionar conta ({accounts.length} de 3)</button>}
+        {accounts.length < 3 && <p className="text-[12px] text-muted">As contas restantes podem ser criadas depois por uma pessoa Admin, na tela Team.</p>}
+        {submitted && duplicate && <p className="text-[13px] text-rose-700">Os e-mails devem ser diferentes.</p>}
         {submitted && noAdmin && <p className="text-[13px] text-rose-700">Defina ao menos uma conta como Admin.</p>}
         <div className="flex justify-end"><button className="btn-primary" disabled={busy}>{busy ? <><Loader2 size={15} className="animate-spin" /> Criando…</> : "Criar workspace e contas"}</button></div>
       </form>}

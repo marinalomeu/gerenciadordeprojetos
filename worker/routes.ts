@@ -26,6 +26,7 @@ import * as r21 from "../functions/api/tasks/[id]/subtasks/[subtaskId]";
 import * as r22 from "../functions/api/tasks/[id]/tags";
 import * as r23 from "../functions/api/tasks/[id]/time-entries";
 import * as r24 from "../functions/api/tasks/[id]/time-entries/[entryId]";
+import * as rMembers from "../functions/api/members";
 import * as r25 from "../functions/api/trash";
 import * as r26 from "../functions/api/trash/[id]";
 
@@ -53,6 +54,7 @@ export const ROUTES: Route[] = [
   route("/api/trash/:id", r26),
   route("/api/custom-fields", r4),
   route("/api/health", r6),
+  route("/api/members", rMembers),
   route("/api/projects", r7),
   route("/api/tags", r9),
   route("/api/tasks", r11),
