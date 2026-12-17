@@ -1,0 +1,114 @@
+import { neon } from "@neondatabase/serverless";
+import { z } from "zod";
+import { getAuthenticatedMember } from "../_shared/auth";
+import type { AppEnv } from "../_shared/types";
+
+interface Context { request: Request; env: AppEnv; params: { id: string } }
+const updateInput = z.object({
+  title: z.string().trim().min(1).max(240).optional(),
+  description: z.string().max(20_000).nullable().optional(),
+  status: z.enum(["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done"]).optional(),
+  priority: z.enum(["Urgent", "High", "Medium", "Low", "None"]).optional(),
+  startDate: z.string().date().nullable().optional(),
+  dueDate: z.string().date().nullable().optional(),
+  projectIds: z.array(z.string().uuid()).max(20).optional(),
+  assigneeIds: z.array(z.string().uuid()).max(3).optional()
+});
+
+export const onRequestPatch = async ({ request, env, params }: Context): Promise<Response> => {
+  if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
+  const member = await getAuthenticatedMember(request, env);
+  if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
+  if (!z.string().uuid().safeParse(params.id).success) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
+  let body: unknown;
+  try { body = await request.json(); } catch { return Response.json({ error: "Dados inválidos." }, { status: 400 }); }
+  const parsed = updateInput.safeParse(body);
+  if (!parsed.success || Object.keys(parsed.data ?? {}).length === 0) return Response.json({ error: "Dados da tarefa inválidos." }, { status: 400 });
+  const input = parsed.data;
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`
+    SELECT t.id, t.created_by, t.status,
+      EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id AND ta.member_id = ${member.id}) AS is_assignee,
+      NOT EXISTS (
+        SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+        WHERE tp.task_id = t.id AND p.is_restricted = true
+          AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
+      ) AS can_view
+    FROM tasks t
+    WHERE t.id = ${params.id}::uuid AND t.workspace_id = ${member.workspace_id} AND t.deleted_at IS NULL
+    LIMIT 1
+  `;
+  const current = rows[0] as { id: string; created_by: string; status: string; is_assignee: boolean; can_view: boolean } | undefined;
+  if (!current || !current.can_view) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
+  const canEdit = member.role === "Admin" || member.role === "Manager" || current.created_by === member.id || current.is_assignee;
+  if (!canEdit) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
+
+  if (input.assigneeIds) {
+    const valid = await sql`SELECT id FROM members WHERE workspace_id = ${member.workspace_id} AND is_active = true AND id = ANY(${input.assigneeIds}::uuid[])`;
+    if (valid.length !== input.assigneeIds.length) return Response.json({ error: "Um ou mais responsáveis são inválidos." }, { status: 400 });
+  }
+  if (input.projectIds) {
+    const valid = await sql`
+      SELECT p.id FROM projects p
+      WHERE p.workspace_id = ${member.workspace_id} AND p.archived_at IS NULL
+        AND p.id = ANY(${input.projectIds}::uuid[])
+        AND (p.is_restricted = false OR EXISTS (
+          SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id}
+        ))
+    `;
+    if (valid.length !== input.projectIds.length) return Response.json({ error: "Um ou mais projetos não estão disponíveis." }, { status: 403 });
+  }
+
+  const statusChanged = input.status !== undefined && input.status !== current.status;
+  const queries = [
+    sql`UPDATE tasks SET
+      title = CASE WHEN ${input.title !== undefined} THEN ${input.title ?? null} ELSE title END,
+      description = CASE WHEN ${input.description !== undefined} THEN ${input.description ?? null} ELSE description END,
+      status = CASE WHEN ${input.status !== undefined} THEN ${input.status ?? null} ELSE status END,
+      priority = CASE WHEN ${input.priority !== undefined} THEN ${input.priority ?? null} ELSE priority END,
+      start_date = CASE WHEN ${input.startDate !== undefined} THEN ${input.startDate ?? null}::date ELSE start_date END,
+      due_date = CASE WHEN ${input.dueDate !== undefined} THEN ${input.dueDate ?? null}::date ELSE due_date END,
+      completed_at = CASE WHEN ${statusChanged && input.status === "Done"} THEN now() ELSE completed_at END,
+      updated_at = now()
+      WHERE id = ${params.id}::uuid`,
+    ...(input.projectIds ? [
+      sql`DELETE FROM task_projects WHERE task_id = ${params.id}::uuid`,
+      ...input.projectIds.map(projectId => sql`INSERT INTO task_projects (task_id, project_id) VALUES (${params.id}::uuid, ${projectId}::uuid)`)
+    ] : []),
+    ...(input.assigneeIds ? [
+      sql`DELETE FROM task_assignees WHERE task_id = ${params.id}::uuid`,
+      ...input.assigneeIds.map(memberId => sql`INSERT INTO task_assignees (task_id, member_id) VALUES (${params.id}::uuid, ${memberId}::uuid)`)
+    ] : []),
+    ...(statusChanged ? [sql`
+      INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
+      VALUES (${params.id}::uuid, ${member.id}::uuid, ${current.status}, ${input.status!})
+    `] : []),
+    sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.updated', 'task', ${params.id}::uuid)`
+  ];
+  await sql.transaction(queries);
+  return Response.json({ updated: true }, { headers: { "Cache-Control": "no-store" } });
+};
+
+export const onRequestDelete = async ({ request, env, params }: Context): Promise<Response> => {
+  if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
+  const member = await getAuthenticatedMember(request, env);
+  if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
+  if (!z.string().uuid().safeParse(params.id).success) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`
+    SELECT id, created_by FROM tasks
+    WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id} AND deleted_at IS NULL
+  `;
+  const task = rows[0] as { id: string; created_by: string } | undefined;
+  if (!task) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
+  if (member.role !== "Admin" && member.role !== "Manager" && task.created_by !== member.id) {
+    return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
+  }
+  await sql.transaction([
+    sql`UPDATE tasks SET deleted_at = now(), updated_at = now() WHERE id = ${params.id}::uuid`,
+    sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.trashed', 'task', ${params.id}::uuid)`
+  ]);
+  return Response.json({ deleted: true, retentionDays: 60 }, { headers: { "Cache-Control": "no-store" } });
+};
