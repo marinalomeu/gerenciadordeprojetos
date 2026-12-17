@@ -11,6 +11,7 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 1. [Briefing completo do produto](docs/PRODUCT_BRIEF.md) — visão, escopo, regras, requisitos e questões em aberto.
 2. [Registro de decisões](docs/DECISIONS.md) — decisões confirmadas e regras invariáveis.
 3. [Próximos passos e estado atual](docs/NEXT_STEPS.md) — o que já foi definido e como continuar.
+4. [Plano da POC MCP com Claude](docs/CLAUDE_MCP_POC.md) — etapas, arquitetura candidata e critérios de validação.
 
 ## Resumo das decisões fundamentais
 
