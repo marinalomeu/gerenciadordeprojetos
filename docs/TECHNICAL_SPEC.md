@@ -515,3 +515,38 @@ A decisão D-143 a D-145, registrada em `docs/DECISIONS.md`, prevalece sobre pro
 ## 24. Notificações adiadas
 
 Notificações, central interna, push, lembretes, resumos, preferências de notificação e respectivos agendadores ficam fora do escopo ativo. Não implementar nem reservar recursos de infraestrutura para esses itens até retomada explícita do discovery. Referências anteriores a notificações nesta especificação e no modelo de dados ficam suspensas e não autorizam implementação.
+
+
+## 25.1. Resultado de validação de compatibilidade MCP (17/12/2026)
+
+### Claude
+
+A documentação oficial da Anthropic confirma conectores personalizados por MCP remoto nos planos Free, Pro, Max, Ultra, Team e Enterprise. No Free, o usuário pode manter um conector personalizado. Cada usuário conecta e autentica sua própria conta; em Team/Enterprise, a organização pode precisar habilitar o conector antes da autenticação individual. O endpoint precisa ser público, HTTPS na porta 443, e acessível a partir da infraestrutura Anthropic.
+
+### ChatGPT
+
+A documentação oficial da OpenAI consultada confirma conexões a servidores MCP personalizados no ChatGPT Business e Enterprise/Edu. No Business, administradores/proprietários criam e publicam o app para o workspace; no Enterprise/Edu, administradores também controlam permissões por RBAC. O usuário final utiliza o app publicado, sujeito à autenticação configurada. A documentação não confirma suporte equivalente a servidores MCP personalizados em contas individuais Free, Plus ou Pro. Não prometer essa compatibilidade sem teste e sem revalidação dos requisitos de plano.
+
+### Arquitetura candidata
+
+- Hospedar um endpoint MCP remoto em Cloudflare Workers, separado do frontend estático Pages, usando transporte Streamable HTTP.
+- Implementar autenticação OAuth por usuário e autorização server-side em cada chamada.
+- Reutilizar as regras de domínio e autorização do backend Neon; não duplicar regras de permissão dentro de cada ferramenta.
+- Cada token deve identificar o usuário humano e a conexão de IA; revogação da conexão deve invalidar o acesso subsequente.
+- Não confiar em identidade informada pelo cliente MCP em parâmetros ou argumentos de ferramentas.
+- Não usar credencial compartilhada entre usuários nem expor segredos no navegador.
+- Cloudflare documenta servidor MCP remoto com OAuth via Workers. O plano Workers Free documenta 100.000 requisições/dia e 10 ms de CPU por requisição; a POC deve medir autenticação, validação de tokens, chamadas ao Neon e latência dentro desses limites.
+- Compatibilidade final com Claude e ChatGPT, inclusive OAuth/DCR, renovação de tokens, descoberta de ferramentas, operações de escrita e revogação, depende de teste real da POC.
+
+### Critérios de aceite da POC MCP
+
+1. Conectar uma conta individual Claude Free e executar leitura e escrita permitidas.
+2. Confirmar que um segundo usuário não acessa tarefas/projetos do primeiro.
+3. Revogar uma conexão e comprovar que chamadas subsequentes são recusadas.
+4. Testar permissões de leitura, criação, edição, comentários e exclusão, incluindo confirmação humana conforme configuração.
+5. Verificar que logs/auditoria não armazenam tokens nem conteúdo sensível desnecessário.
+6. Testar transporte Streamable HTTP e OAuth a partir do ambiente remoto dos clientes.
+7. Validar ChatGPT em workspace Business ou Enterprise/Edu, se houver acesso de teste disponível, confirmando fluxo por usuário e requisitos administrativos. Não contratar plano para a POC sem aprovação.
+8. Medir consumo de Workers Free e confirmar que nenhuma chamada a API de modelo da Anthropic/OpenAI é realizada pela plataforma.
+
+A compatibilidade de ChatGPT em contas individuais Free/Plus/Pro permanece não confirmada e é uma limitação externa, não um defeito a ser contornado com API paga.
