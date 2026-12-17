@@ -255,3 +255,14 @@ O último CI registrado no histórico desta implementação passou em typecheck,
 - [x] Criado cliente HTTP tipado em `src/lib/api/client.ts`, com cookie de sessão gerenciado pelo navegador e erros tipados.
 - [ ] Executar CI após a inclusão do cliente tipado; confirmar typecheck, testes e build antes de ampliar as rotas.
 - [ ] Continuar pelas APIs de projetos, detalhe de tarefa e lixeira.
+
+
+## Expansão estrutural — projetos (17/12/2026)
+
+- [x] Implementado `GET /api/projects/:id`, respeitando projetos restritos e retornando membros/permissões apenas a quem pode ver o conteúdo.
+- [x] Implementado `PATCH /api/projects/:id` para nome, descrição, restrição de acesso e membros; o criador permanece membro e o limite de três membros é validado no servidor.
+- [x] Implementado `DELETE /api/projects/:id` com exclusão definitiva exclusiva de Admin e registro de auditoria. A interface deve exigir confirmação explícita.
+- [x] Atualizados contratos TypeScript, cliente HTTP e `docs/API_CONTRACTS.md`.
+- [ ] Implementar arquivamento/restauração de projetos separadamente da exclusão definitiva.
+- [ ] Adicionar testes de autorização e integração para operações de projeto.
+- [ ] Validar typecheck, testes e build após os commits recentes. O conector não retornou execução de CI para estes commits; não considerar esta expansão validada por pipeline ainda.
