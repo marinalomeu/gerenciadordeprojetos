@@ -119,6 +119,48 @@ export const api = {
     return request<PermanentDeleteResponse>(`/api/trash/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
 
+  createSubtask(taskId: string, input: { title: string; position?: number }) {
+    return request<CreatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/subtasks`, {
+      method: "POST", body: JSON.stringify(input)
+    });
+  },
+
+  updateSubtask(taskId: string, subtaskId: string, input: { title?: string; isCompleted?: boolean; position?: number }) {
+    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/subtasks/${encodeURIComponent(subtaskId)}`, {
+      method: "PATCH", body: JSON.stringify(input)
+    });
+  },
+
+  deleteSubtask(taskId: string, subtaskId: string) {
+    return request<{ deleted: true }>(`/api/tasks/${encodeURIComponent(taskId)}/subtasks/${encodeURIComponent(subtaskId)}`, { method: "DELETE" });
+  },
+
+  createComment(taskId: string, body: string) {
+    return request<CreatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/comments`, {
+      method: "POST", body: JSON.stringify({ body })
+    });
+  },
+
+  updateComment(taskId: string, commentId: string, body: string) {
+    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/comments/${encodeURIComponent(commentId)}`, {
+      method: "PATCH", body: JSON.stringify({ body })
+    });
+  },
+
+  deleteComment(taskId: string, commentId: string) {
+    return request<{ deleted: true }>(`/api/tasks/${encodeURIComponent(taskId)}/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" });
+  },
+
+  createExternalLink(taskId: string, input: { url: string; label?: string | null }) {
+    return request<CreatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/links`, {
+      method: "POST", body: JSON.stringify(input)
+    });
+  },
+
+  deleteExternalLink(taskId: string, linkId: string) {
+    return request<{ deleted: true }>(`/api/tasks/${encodeURIComponent(taskId)}/links/${encodeURIComponent(linkId)}`, { method: "DELETE" });
+  },
+
   createTask(input: CreateTaskInput) {
     return request<CreatedResponse>("/api/tasks", {
       method: "POST",
