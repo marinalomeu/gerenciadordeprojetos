@@ -121,18 +121,21 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 
 ## Arquitetura aprovada
 
-- [x] Cloudflare Pages + Supabase + React/Vite/TypeScript aprovados como arquitetura-base.
+- [x] Cloudflare Pages + Neon + React/Vite/TypeScript aprovados como arquitetura-base (revisão posterior à escolha inicial do Supabase).
 - [x] Subdomínio gratuito `*.pages.dev` aprovado para a primeira publicação.
-- [x] Limites do Supabase Free e necessidade de exportação manual/monitoramento registrados.
+- [x] Limites do Neon Free e necessidade de exportação/monitoramento registrados.
 
 ## Próxima etapa
 
-1. Produzir especificação técnica: arquitetura de aplicação, modelo relacional, autenticação, RLS, papéis e permissões, auditoria, notificações e integração IA.
-2. Definir estratégia de backup/exportação manual e política de retenção compatível com custo zero.
-3. Validar fluxos críticos e critérios de aceite antes de iniciar implementação.
-4. Aguardar aprovação explícita para começar o desenvolvimento.
-- [x] Criada especificação técnica inicial em `docs/TECHNICAL_SPEC.md`, incluindo arquitetura, domínios relacionais, segurança/RLS, auditoria, IA, notificações, testes e pendências.
-- [x] Registrada justificativa da escolha Supabase versus Neon (D-129).
+1. Validar prova de conceito: React/Vite no Pages + Pages Functions + Neon Free + Neon Managed Better Auth.
+2. Confirmar verificação de JWT/sessão na API e matriz de autorização no servidor; definir se políticas complementares serão implementadas com PostgreSQL RLS.
+3. Definir migrations/Drizzle, modelo relacional completo e estratégia de branches para desenvolvimento/testes.
+4. Definir backup/exportação externa e testar restauração sem serviço pago.
+5. Validar limites de Pages Functions e Neon Free para uso de três pessoas, incluindo notificações e resumos.
+6. Fechar matriz de permissões e critérios de aceite.
+7. Aguardar aprovação explícita antes da implementação completa.
+- [x] Criada especificação técnica inicial em `docs/TECHNICAL_SPEC.md`.
+- [x] Decisão revisada: Neon substitui Supabase (D-130 a D-133).
 
 ## Pendências antes da implementação
 
