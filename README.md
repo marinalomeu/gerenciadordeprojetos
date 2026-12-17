@@ -22,7 +22,7 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 - Start date e Due date são opcionais e independentes.
 - Prioridades: Urgent, High, Medium, Low, None.
 - Deve existir uma central All Tasks com filtros por prazo, responsável, projeto, status, pontualidade e prioridade.
-- A equipe inicial terá até cinco pessoas; permissões serão personalizáveis. Administradores e gestores criam projetos; criadores, gestores e administradores configuram seus projetos. Projetos restritos aparecem para não autorizados, mas sem acesso ao conteúdo. Exclusão de projetos é exclusiva de administradores. A exclusão de projetos é exclusiva de administradores; a exclusão definitiva de tarefas cabe a administradores, gestores e criadores.
+- A equipe inicial terá até cinco pessoas; usuários podem integrar múltiplos projetos, e a equipe pode ser organizada em departamentos e subequipes. As permissões são globais por usuário. Administradores e gestores criam projetos; criadores, gestores e administradores configuram seus projetos. Projetos restritos aparecem para não autorizados, mas sem acesso ao conteúdo. Exclusão de projetos é exclusiva de administradores. A exclusão de projetos é exclusiva de administradores; a exclusão definitiva de tarefas cabe a administradores, gestores e criadores.
 - Claude e ChatGPT poderão receber uma autorização geral por integração, limitada às permissões do usuário autorizador e ao que ele pode visualizar; ações destrutivas e auditoria terão configurações próprias.
 - Dashboard reunirá indicadores operacionais, por projeto/responsável e produtividade.
 - Notificações serão exclusivamente internas no MVP, configuráveis por evento, projeto acompanhado e horário de recebimento.
