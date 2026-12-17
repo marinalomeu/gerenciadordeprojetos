@@ -389,3 +389,13 @@ As quatro visualizações e as notificações internas definidas fazem parte do 
 - A logo oficial fornecida pelo usuário é o wordmark branco “VALOR INTERNACIONAL”, em arquivo WebP com transparência.
 - Deve aparecer no canto superior esquerdo da interface do gerenciador, na área de navegação/cabeçalho, preservando proporção e transparência; não aplicar fundo preto nem distorcer a marca.
 - Como a marca é branca e a interface principal é off-white, a implementação deverá garantir contraste suficiente no espaço em que ela for exibida (por exemplo, uma área de navegação azul escuro). Não alterar as cores originais da logo.
+
+## 22. Arquitetura-base aprovada
+
+- Frontend: React + Vite + TypeScript.
+- Hospedagem/publicação: Cloudflare Pages, inicialmente em subdomínio gratuito `*.pages.dev`.
+- Backend gerenciado: Supabase Free, usando PostgreSQL, Auth e recursos necessários dentro das cotas gratuitas.
+- Código-fonte e documentação: GitHub.
+- Custo recorrente pretendido: R$ 0. Não ativar planos pagos nem recursos que gerem cobrança sem aprovação explícita.
+- Restrições operacionais conhecidas do Supabase Free: 500 MB de banco, 5 GB de egress, 1 GB de Storage, ausência de backups automáticos e possibilidade de pausa após sete dias de baixa atividade. A aplicação deverá prever rotina de exportação/backup manual e monitoramento de cotas. Se a continuidade operacional exigir recurso pago, apresentar alternativas e pedir autorização antes de qualquer alteração.
+- Cloudflare Pages Free oferece subdomínio `pages.dev` e limites de builds; verificar se a aplicação permanece como site estático e evitar Functions pagas/uso que exceda cotas gratuitas.
