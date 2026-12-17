@@ -139,6 +139,28 @@ export interface CreateTaskInput {
 
 export type UpdateTaskInput = Partial<CreateTaskInput>;
 
+export type RecurrenceFrequency = "daily" | "weekly" | "monthly" | "custom";
+export interface TaskRecurrence {
+  id: string;
+  series_id: string;
+  frequency: RecurrenceFrequency;
+  interval_count: number;
+  weekdays: number[] | null;
+  ends_at: string | null;
+  next_occurrence: string | null;
+  is_active: boolean;
+  occurrence_date: string;
+  sequence: number;
+}
+export interface SetTaskRecurrenceInput {
+  scope?: "next" | "all_future";
+  frequency?: RecurrenceFrequency;
+  intervalCount?: number;
+  weekdays?: number[] | null;
+  endsAt?: string | null;
+  nextOccurrence: string;
+}
+
 export interface TaskDependency {
   id: string;
   title: string;
