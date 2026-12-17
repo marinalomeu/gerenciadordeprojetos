@@ -119,9 +119,18 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-103 | All Tasks oferecerá agrupamentos por status, responsável, prioridade, projeto e situação do prazo. | Confirmada |
 | D-104 | A busca de All Tasks considerará título, descrição, comentários e valores dos campos personalizados. | Confirmada |
 
+| D-105 | O Board View utilizará sempre os sete status padrão como colunas, sem agrupamento alternativo. | Confirmada |
+| D-106 | Cartões do Board exibirão título, prioridade, responsáveis, Due date e projetos associados. | Confirmada |
+| D-107 | Tarefas sem status definido serão tratadas como Backlog no Board. | Confirmada |
+| D-108 | A movimentação de cartões no Board poderá ocorrer por drag-and-drop ou alteração de status pelo menu do cartão. | Confirmada |
+| D-109 | Ações rápidas dos cartões do Board permitirão alterar status, prioridade e responsáveis. | Confirmada |
+
 ## Regras invariáveis de domínio
 
 - All Tasks abre inicialmente em Board e apresenta filtros em uma barra superior expansível.
+- O Board utiliza sempre os sete status padrão como colunas; tarefas sem status definido são tratadas como Backlog.
+- Cartões do Board exibem título, prioridade, responsáveis, Due date e projetos associados.
+- Cartões podem ser movidos por drag-and-drop ou pelo menu; ações rápidas permitem alterar status, prioridade e responsáveis.
 - Tarefas compartilhadas são exibidas uma única vez em All Tasks, com todos os projetos associados visíveis.
 - All Tasks permite agrupamento por status, responsável, prioridade, projeto e situação do prazo.
 - A busca de All Tasks considera título, descrição, comentários e valores dos campos personalizados.
