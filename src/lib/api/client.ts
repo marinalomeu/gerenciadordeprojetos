@@ -1,6 +1,9 @@
 import type {
   ApiErrorBody,
-  CreateProjectInput,\n  ProjectDeletedResponse,\n  ProjectDetailResponse,\n  UpdateProjectInput,
+  CreateProjectInput,
+  ProjectDeletedResponse,
+  ProjectDetailResponse,
+  UpdateProjectInput,
   CreateTaskInput,
   CreatedResponse,
   DeletedResponse,
