@@ -13,6 +13,9 @@ import type {
   ProjectListResponse,
   TaskListResponse,
   TaskDetailResponse,
+  WorkspaceTag,
+  CreateTimeEntryInput,
+  TimeEntryCreatedResponse,
   TrashListResponse,
   RestoredResponse,
   PermanentDeleteResponse,
@@ -159,6 +162,42 @@ export const api = {
 
   deleteExternalLink(taskId: string, linkId: string) {
     return request<{ deleted: true }>(`/api/tasks/${encodeURIComponent(taskId)}/links/${encodeURIComponent(linkId)}`, { method: "DELETE" });
+  },
+
+  listTags() {
+    return request<{ tags: WorkspaceTag[] }>("/api/tags");
+  },
+
+  createTag(input: { name: string; color?: string }) {
+    return request<CreatedResponse>("/api/tags", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  updateTag(id: string, input: { name?: string; color?: string }) {
+    return request<UpdatedResponse>(`/api/tags/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  deleteTag(id: string) {
+    return request<{ deleted: true }>(`/api/tags/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+
+  setTaskTags(taskId: string, tagIds: string[]) {
+    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/tags`, { method: "PUT", body: JSON.stringify({ tagIds }) });
+  },
+
+  createTimeEntry(taskId: string, input: CreateTimeEntryInput) {
+    return request<TimeEntryCreatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/time-entries`, { method: "POST", body: JSON.stringify(input) });
+  },
+
+  stopTimer(taskId: string, entryId: string, description?: string) {
+    return request<{ stopped: true }>(`/api/tasks/${encodeURIComponent(taskId)}/time-entries/${encodeURIComponent(entryId)}`, { method: "PATCH", body: JSON.stringify({ action: "stop", description }) });
+  },
+
+  updateTimeEntry(taskId: string, entryId: string, input: { description?: string | null; durationSeconds?: number }) {
+    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/time-entries/${encodeURIComponent(entryId)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  deleteTimeEntry(taskId: string, entryId: string) {
+    return request<{ deleted: true }>(`/api/tasks/${encodeURIComponent(taskId)}/time-entries/${encodeURIComponent(entryId)}`, { method: "DELETE" });
   },
 
   createTask(input: CreateTaskInput) {
