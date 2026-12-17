@@ -2,7 +2,7 @@
 
 Plataforma web responsiva para gestão de projetos, tarefas e demandas operacionais de equipe. O foco é execução do trabalho, responsabilidades, prazos, prioridades e visibilidade da operação.
 
-**Fase atual:** Product Discovery / definição do MVP. Ainda não iniciar implementação sem fechar os requisitos críticos e a stack, salvo solicitação explícita.
+**Fase atual:** implementação da fundação do MVP. A arquitetura e as decisões principais estão aprovadas; frontend, API e schema inicial estão em construção. A integração MCP com Claude permanece adiada até existir API real.
 
 ## Fonte de verdade e continuidade
 
@@ -56,3 +56,21 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - Arquitetura-base revisada: Cloudflare Pages + Neon PostgreSQL + React/Vite/TypeScript; Cloudflare Pages Functions será a camada intermediária de API e autorização.
 - Endereço inicial: subdomínio gratuito fornecido pela Cloudflare; domínio próprio fica para uma etapa futura, se desejado.
 - A especificação técnica está em [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md). Neon foi escolhido como backend PostgreSQL; a aplicação não acessará o banco diretamente pelo navegador. A API server-side em Cloudflare Pages Functions validará identidade e permissões antes de consultar o banco.
+
+
+## Estado da implementação — 17/12/2026
+
+- [x] Estrutura React + Vite + TypeScript criada.
+- [x] Identidade visual inicial aplicada (off-white e azul escuro empoeirado).
+- [x] Primeira tela navegável de All Tasks criada com dados demonstrativos locais; ainda não representa dados persistidos nem autenticação.
+- [x] Base Drizzle para Neon criada, sem conexão ou provisionamento de banco.
+- [x] Migration SQL inicial para workspace, membros, sessões, projetos, tarefas, vínculos N:N, responsáveis e histórico.
+- [x] Endpoint de health-check criado; informa quando DATABASE_URL ainda não está configurada.
+- [x] CI de aplicação criado para typecheck, testes e build.
+- [ ] Validar CI verde e corrigir erros de compilação.
+- [ ] Completar schema relacional e regras de autorização.
+- [ ] Implementar login fechado para três contas, com hash de senha e sessões revogáveis.
+- [ ] Implementar API de projetos e tarefas com autorização server-side.
+- [ ] Substituir dados demonstrativos por chamadas à API.
+- [ ] Provisionar Neon e configurar secrets somente após autorização explícita.
+- [ ] Publicar Cloudflare Pages somente após aprovação explícita.
