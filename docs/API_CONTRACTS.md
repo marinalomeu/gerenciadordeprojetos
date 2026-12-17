@@ -42,6 +42,7 @@
 | POST | `/api/tasks` | Sim, exceto Viewer | Implementado |
 | PATCH | `/api/tasks/:id` | Criador, responsável, Manager ou Admin | Implementado |
 | DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |\n| GET/PUT | `/api/tasks/:id/dependencies` | Leitura: membro com acesso; escrita: criador, responsável, Manager ou Admin | Implementado (bloqueio visual, sem bloquear conclusão) |
+| GET/PUT/DELETE | `/api/tasks/:id/recurrence` | Leitura: membro com acesso; escrita: criador, responsável, Manager ou Admin | Implementado no código; requer migration 0002 |
 | POST | `/api/admin/bootstrap` | Segredo de bootstrap, uso único | Implementado; não habilitar ainda |
 | GET | `/api/health` | Não | Implementado |
 
@@ -121,7 +122,17 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 `DELETE /api/tasks/:id` marca `deleted_at`; não exclui definitivamente. Resposta 200: `{ "deleted": true, "retentionDays": 60 }`.
 
-### Dependências entre tarefas\n\n`GET /api/tasks/:id/dependencies` retorna `{ dependencies: [...] }`, com título, status, vencimento e `is_satisfied` (verdadeiro quando a tarefa predecessora está Done). `PUT` recebe `{ dependsOnTaskIds: [uuid] }` e substitui a lista inteira. O servidor valida workspace, acesso a projetos restritos, duplicatas, autorreferência e ciclos; relações são soft-blocking e não impedem alteração manual de status ou conclusão. A escrita exige permissão de edição da tarefa.\n\n### Subtarefas, comentários e links externos
+### Dependências entre tarefas\n\n`GET /api/tasks/:id/dependencies` retorna `{ dependencies: [...] }`, com título, status, vencimento e `is_satisfied` (verdadeiro quando a tarefa predecessora está Done). `PUT` recebe `{ dependsOnTaskIds: [uuid] }` e substitui a lista inteira. O servidor valida workspace, acesso a projetos restritos, duplicatas, autorreferência e ciclos; relações são soft-blocking e não impedem alteração manual de status ou conclusão. A escrita exige permissão de edição da tarefa.\n\n### Recorrência
+
+`GET /api/tasks/:id/recurrence` retorna `{ recurrence: null }` quando a tarefa não pertence a uma série, ou a regra e os dados da ocorrência atual.
+
+`PUT /api/tasks/:id/recurrence` cria ou atualiza a série. Para criar ou alterar toda a programação, envie `scope: "all_future"`, `frequency` (`daily`, `weekly`, `monthly` ou `custom`), `intervalCount`, `nextOccurrence`, e opcionalmente `weekdays` (0=domingo a 6=sábado) e `endsAt`. `custom` representa um intervalo fixo em dias. Para alterar somente a data da próxima ocorrência, envie `scope: "next"` e `nextOccurrence`. A próxima data deve ser posterior à ocorrência atual e não ultrapassar `endsAt`.
+
+Ao concluir uma ocorrência, a API cria a próxima tarefa dentro da mesma transação da alteração de status. A nova tarefa herda título, descrição, prioridade, responsáveis, projetos, tags e checklist (subtarefas reiniciadas); as datas são deslocadas pelo intervalo entre ocorrências e o status inicial é `To do`. Comentários, links externos e registros de tempo não são copiados. A série avança uma ocorrência por vez, evitando pré-criar tarefas futuras.
+
+`DELETE /api/tasks/:id/recurrence` cancela a série e impede novas ocorrências; não exclui tarefas já criadas nem a ocorrência atual. Excluir uma tarefa individual continua sendo uma ação separada.
+
+### Subtarefas, comentários e links externos
 
 Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks/:id/subtasks` recebe `{ title, position? }`; `PATCH /api/tasks/:id/subtasks/:subtaskId` aceita `title`, `isCompleted` e `position`; DELETE remove a subtarefa. Mutação exige permissão de edição da tarefa (criador, responsável, Manager ou Admin).
 
@@ -148,7 +159,7 @@ Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks
 - Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.
 - A lixeira não possui paginação nem filtro de data; lista até 500 tarefas visíveis.
 - Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
-- Não existem ainda APIs para relatórios agregados de tempo, recorrência ou campos personalizados. Dependências soft-blocking já possuem endpoint de leitura e substituição. O timer e os apontamentos manuais por tarefa já possuem endpoints.
+- Não existem ainda APIs para relatórios agregados de tempo ou campos personalizados. Recorrência e dependências possuem endpoints; geração de ocorrências depende da migration 0002 aplicada no banco.
 - O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
 - A API depende de `DATABASE_URL`; sem ela, endpoints de domínio não estarão operacionais.
 
@@ -163,5 +174,5 @@ Claude pode desenhar e implementar telas em paralelo. Para telas cujo backend ai
 3. Lixeira: listagem, restauração e expurgo após retenção, com autorização contextual.
 4. Subtarefas, comentários, tags e links externos.
 5. Registros de tempo, timer e relatórios.
-6. Recorrência, dependências e campos personalizados.
+6. Campos personalizados e relatórios agregados.
 7. Testes de integração PostgreSQL e matriz de autorização completa.
