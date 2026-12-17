@@ -38,6 +38,7 @@ export interface ProjectSummary {
   isRestricted: boolean;
   canViewContent: boolean;
   createdAt: string;
+  archivedAt: string | null;
 }
 
 export interface ProjectDetail {
