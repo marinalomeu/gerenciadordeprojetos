@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "vitest run",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run test/domain.test.ts",
+    "test:integration": "vitest run test/mcp.integration.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
