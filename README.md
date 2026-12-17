@@ -18,7 +18,7 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 - Existem inicialmente dois projetos e tarefas do dia a dia.
 - Uma tarefa pode não pertencer a nenhum projeto.
 - Uma tarefa pode pertencer a vários projetos, mas continua sendo um único registro, com dados globais sincronizados.
-- Status padrão: Backlog, To plan, To do, Doing, Waiting, To Review, Done.
+- Status padrão: Backlog, To plan, To do, Doing, Waiting, To Review, Done. A criação oferece formulário rápido e completo, com título, status e prioridade obrigatórios; modelos são globais e a duplicação permite selecionar os elementos copiados.
 - Start date e Due date são opcionais e independentes.
 - Prioridades: Urgent, High, Medium, Low, None.
 - Deve existir uma central All Tasks com filtros por prazo, responsável, projeto, status, pontualidade e prioridade.
