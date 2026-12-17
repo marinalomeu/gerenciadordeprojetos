@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
-import { hashPassword, randomToken, sessionCookie, sha256, verifyPassword, SESSION_MAX_AGE } from "../_shared/security";
+import { hashPassword, randomToken, sessionCookie, sha256, verifyPassword } from "../_shared/security";
 import type { AppEnv } from "../_shared/types";
 
 interface Context { request: Request; env: AppEnv }
