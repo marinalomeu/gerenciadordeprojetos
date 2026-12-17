@@ -113,8 +113,18 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-098 | Workload exibirá quantidade de tarefas e horas estimadas por pessoa, sem configuração de capacidade individual no MVP. | Confirmada |
 | D-099 | Componentes do Dashboard poderão detalhar dados ou abrir All Tasks com filtros correspondentes, conforme o componente. | Confirmada |
 
+| D-100 | All Tasks abrirá inicialmente na visualização Board. | Confirmada |
+| D-101 | Os filtros de All Tasks serão apresentados em uma barra superior com filtros expansíveis. | Confirmada |
+| D-102 | Tarefas compartilhadas entre projetos serão exibidas em uma única linha, mostrando todos os projetos associados. | Confirmada |
+| D-103 | All Tasks oferecerá agrupamentos por status, responsável, prioridade, projeto e situação do prazo. | Confirmada |
+| D-104 | A busca de All Tasks considerará título, descrição, comentários e valores dos campos personalizados. | Confirmada |
+
 ## Regras invariáveis de domínio
 
+- All Tasks abre inicialmente em Board e apresenta filtros em uma barra superior expansível.
+- Tarefas compartilhadas são exibidas uma única vez em All Tasks, com todos os projetos associados visíveis.
+- All Tasks permite agrupamento por status, responsável, prioridade, projeto e situação do prazo.
+- A busca de All Tasks considera título, descrição, comentários e valores dos campos personalizados.
 - Uma tarefa pode ter zero, um ou vários projetos.
 - Relação tarefa–projeto é muitos-para-muitos.
 - Nunca duplicar uma tarefa para representá-la em mais de um projeto.
