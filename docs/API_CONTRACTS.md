@@ -41,7 +41,7 @@
 | PATCH/DELETE | `/api/tasks/:id/time-entries/:entryId` | Autor do registro, criador da tarefa, Manager ou Admin | Implementado |
 | POST | `/api/tasks` | Sim, exceto Viewer | Implementado |
 | PATCH | `/api/tasks/:id` | Criador, responsável, Manager ou Admin | Implementado |
-| DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |
+| DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |\n| GET/PUT | `/api/tasks/:id/dependencies` | Leitura: membro com acesso; escrita: criador, responsável, Manager ou Admin | Implementado (bloqueio visual, sem bloquear conclusão) |
 | POST | `/api/admin/bootstrap` | Segredo de bootstrap, uso único | Implementado; não habilitar ainda |
 | GET | `/api/health` | Não | Implementado |
 
@@ -121,7 +121,7 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 `DELETE /api/tasks/:id` marca `deleted_at`; não exclui definitivamente. Resposta 200: `{ "deleted": true, "retentionDays": 60 }`.
 
-### Subtarefas, comentários e links externos
+### Dependências entre tarefas\n\n`GET /api/tasks/:id/dependencies` retorna `{ dependencies: [...] }`, com título, status, vencimento e `is_satisfied` (verdadeiro quando a tarefa predecessora está Done). `PUT` recebe `{ dependsOnTaskIds: [uuid] }` e substitui a lista inteira. O servidor valida workspace, acesso a projetos restritos, duplicatas, autorreferência e ciclos; relações são soft-blocking e não impedem alteração manual de status ou conclusão. A escrita exige permissão de edição da tarefa.\n\n### Subtarefas, comentários e links externos
 
 Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks/:id/subtasks` recebe `{ title, position? }`; `PATCH /api/tasks/:id/subtasks/:subtaskId` aceita `title`, `isCompleted` e `position`; DELETE remove a subtarefa. Mutação exige permissão de edição da tarefa (criador, responsável, Manager ou Admin).
 
@@ -148,7 +148,7 @@ Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks
 - Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.
 - A lixeira não possui paginação nem filtro de data; lista até 500 tarefas visíveis.
 - Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
-- Não existem ainda APIs para relatórios agregados de tempo, recorrência, dependências ou campos personalizados. O timer e os apontamentos manuais por tarefa já possuem endpoints.
+- Não existem ainda APIs para relatórios agregados de tempo, recorrência ou campos personalizados. Dependências soft-blocking já possuem endpoint de leitura e substituição. O timer e os apontamentos manuais por tarefa já possuem endpoints.
 - O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
 - A API depende de `DATABASE_URL`; sem ela, endpoints de domínio não estarão operacionais.
 
