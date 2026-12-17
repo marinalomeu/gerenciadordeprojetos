@@ -3,5 +3,3 @@ main = "src/index.ts"
 compatibility_date = "2026-12-17"
 compatibility_flags = ["nodejs_compat"]
 
-[vars]
-DEMO_ACTOR_ID = "user-a"
