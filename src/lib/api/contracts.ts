@@ -87,6 +87,8 @@ export interface UpdateProjectInput {
 
 export interface ProjectDeletedResponse {
   deleted: true;
+  /** Tarefas exclusivas de um projeto restrito enviadas à lixeira (D-154). */
+  trashedTasks?: number;
 }
 
 export interface CreateProjectInput {

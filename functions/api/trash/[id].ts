@@ -12,6 +12,9 @@ async function getTrashTask(databaseUrl: string, id: string, workspaceId: string
         SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
         WHERE tp.task_id = t.id AND p.is_restricted = true
           AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${memberId})
+      ) AND (
+        NOT EXISTS (SELECT 1 FROM task_private_access a WHERE a.task_id = t.id)
+        OR EXISTS (SELECT 1 FROM task_private_access a WHERE a.task_id = t.id AND a.member_id = ${memberId}::uuid)
       ) AS can_view
     FROM tasks t
     WHERE t.id = ${id}::uuid AND t.workspace_id = ${workspaceId} AND t.deleted_at IS NOT NULL
@@ -35,6 +38,8 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
 
   await sql.transaction([
     sql`UPDATE tasks SET deleted_at = NULL, updated_at = now() WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}`,
+    // Restaurada, a tarefa volta a ser comum (sem projeto): quem restaura decide torná-la visível.
+    sql`DELETE FROM task_private_access WHERE task_id = ${params.id}::uuid`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.restored', 'task', ${params.id}::uuid)`
   ]);

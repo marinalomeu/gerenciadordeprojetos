@@ -153,17 +153,38 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
 
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
-    SELECT id FROM projects
+    SELECT id, is_restricted FROM projects
     WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}
     LIMIT 1
   `;
   if (!rows.length) return Response.json({ error: "Projeto não encontrado." }, { status: 404 });
+  const restricted = rows[0].is_restricted === true;
 
-  await sql.transaction([
+  /*
+   * D-154: em projeto restrito, as tarefas que só pertencem a ele vão para a lixeira (restauráveis por 60 dias)
+   * e ficam visíveis apenas para quem participava do projeto. Tarefas em outros projetos seguem neles.
+   */
+  const results = await sql.transaction([
+    sql`WITH exclusive AS (
+          SELECT tp.task_id FROM task_projects tp JOIN tasks t ON t.id = tp.task_id
+          WHERE ${restricted}::boolean AND tp.project_id = ${params.id}::uuid AND t.deleted_at IS NULL
+            AND NOT EXISTS (SELECT 1 FROM task_projects other WHERE other.task_id = tp.task_id AND other.project_id <> ${params.id}::uuid)
+        ),
+        access AS (
+          INSERT INTO task_private_access (task_id, member_id)
+          SELECT e.task_id, pm.member_id FROM exclusive e JOIN project_members pm ON pm.project_id = ${params.id}::uuid
+          ON CONFLICT DO NOTHING
+          RETURNING task_id
+        )
+        UPDATE tasks SET deleted_at = now(), updated_at = now()
+        WHERE id IN (SELECT task_id FROM exclusive)
+        RETURNING id`,
     sql`DELETE FROM projects
       WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}`,
-    sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
-      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'project.deleted', 'project', ${params.id}::uuid)`
+    sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'project.deleted', 'project', ${params.id}::uuid,
+        jsonb_build_object('restricted', ${restricted}::boolean))`
   ]);
-  return Response.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });
+  const trashedTasks = (results[0] as unknown[]).length;
+  return Response.json({ deleted: true, trashedTasks }, { headers: { "Cache-Control": "no-store" } });
 };

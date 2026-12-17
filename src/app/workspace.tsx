@@ -242,9 +242,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const deleteProject = useCallback(async (id: string) => {
     try {
-      await source.deleteProject(id);
+      const result = await source.deleteProject(id);
       await refresh();
-      notify("success", "Projeto excluído.");
+      const trashed = result?.trashedTasks ?? 0;
+      notify("success", trashed ? `Projeto excluído. ${trashed} tarefa${trashed === 1 ? "" : "s"} do projeto ${trashed === 1 ? "foi" : "foram"} para a lixeira.` : "Projeto excluído.");
       return true;
     } catch (err) { handleError(err, "Não foi possível excluir o projeto."); return false; }
   }, [source, refresh, notify, handleError]);
