@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   AlignLeft, CalendarCheck, CheckSquare, Clock, Copy, Hash, ListChecks, MessageSquare, Plus, Repeat, SlidersHorizontal, Tag, Trash2, X,
-  History, Lock, AlertTriangle, Pencil, Users, UserRound
+  History, Lock, AlertTriangle, Pencil, Rocket, Target, Users, UserRound
 } from "lucide-react";
 import type { TaskDetailResponse, TaskSummary } from "../../lib/api/contracts";
 import type { DemoTaskExtras } from "../../app/extras";
@@ -16,6 +16,7 @@ import { ConfirmDialog, Modal } from "../ui/Modal";
 import { useToast } from "../ui/Toast";
 import { AssigneePicker, DatePicker, PriorityPicker, ProjectPicker, StatusPicker } from "./pickers";
 import { copyTaskLink } from "./TaskCard";
+import { SprintField, TaskGoalsField } from "../planning/TaskPlanningFields";
 import { CommentsPanel, LinksSection, Section, SubtasksSection, TagsField, TimeSection } from "./detailSections";
 
 function FieldRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -164,6 +165,8 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
             <span className="text-[12px]">{detail ? memberName(detail.task.created_by) ?? "Membro do workspace" : "—"}</span>
           </FieldRow>
           <FieldRow icon={<Repeat size={14} />} label="Recorrência"><PendingApiBadge /></FieldRow>
+          <FieldRow icon={<Rocket size={14} />} label="Sprint"><SprintField task={task} editable={editable} /></FieldRow>
+          <FieldRow icon={<Target size={14} />} label="Metas"><TaskGoalsField task={task} /></FieldRow>
         </div>
         {start && due && start > due && <p className="mt-2 flex items-center gap-1.5 text-[12px] text-amber-700"><AlertTriangle size={13} /> A Start date é posterior à Due date.</p>}
 

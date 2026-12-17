@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Activity, CalendarDays, ChevronDown, CircleUser, FlaskConical, FolderKanban, LayoutDashboard, ListChecks, Lock, LogOut,
-  Menu, Plus, Settings2, Trash2, Users, X, type LucideIcon
+  Menu, Plus, Rocket, Settings2, Target, Trash2, Users, X, type LucideIcon
 } from "lucide-react";
 import { hrefTo, useRoute } from "../../app/router";
 import { useAuth } from "../../app/session";
@@ -18,7 +18,9 @@ const WORKSPACE_LINKS: NavLink[] = [
   { label: "My Tasks", icon: ListChecks, href: hrefTo("/my-tasks"), match: p => p === "/my-tasks" },
   { label: "All Tasks", icon: FolderKanban, href: hrefTo("/tasks"), match: (p, v) => p === "/tasks" && v !== "calendar" && v !== "workload" },
   { label: "Calendar", icon: CalendarDays, href: hrefTo("/tasks", { view: "calendar" }), match: (p, v) => p === "/tasks" && v === "calendar" },
-  { label: "Workload", icon: Activity, href: hrefTo("/tasks", { view: "workload" }), match: (p, v) => p === "/tasks" && v === "workload" }
+  { label: "Workload", icon: Activity, href: hrefTo("/tasks", { view: "workload" }), match: (p, v) => p === "/tasks" && v === "workload" },
+  { label: "Sprints", icon: Rocket, href: hrefTo("/sprints"), match: p => p === "/sprints" },
+  { label: "Metas", icon: Target, href: hrefTo("/goals"), match: p => p === "/goals" }
 ];
 const MANAGE_LINKS: NavLink[] = [
   { label: "Projects", icon: FolderKanban, href: hrefTo("/projects"), match: p => p === "/projects" },

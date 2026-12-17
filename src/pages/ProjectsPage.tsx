@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, Archive, ArchiveRestore, CalendarDays, ChevronRight, FolderKanban, FolderPlus, Globe2, Info, LayoutDashboard, List, Lock, Plus, Settings2, Trash2, Users } from "lucide-react";
+import { Activity, Archive, ArchiveRestore, CalendarDays, ChevronRight, FolderKanban, FolderPlus, Globe2, Info, LayoutDashboard, List, Lock, Plus, Settings2, Target, Trash2, Users } from "lucide-react";
 import type { ProjectSummary, TaskSummary } from "../lib/api/contracts";
 import { hrefTo, navigate, useRoute } from "../app/router";
 import { useAuth } from "../app/session";
 import { useWorkspace } from "../app/workspace";
 import { PageHeader } from "../components/layout/AppShell";
 import { ProjectFormModal } from "../components/projects/ProjectFormModal";
-import { Avatar, AvatarStack, EmptyState, ErrorState, ProgressBar, Skeleton, StatusBadge, DueLabel } from "../components/ui/atoms";
+import { GoalFormModal } from "../components/planning/GoalFormModal";
+import { GoalRow } from "../components/planning/goalParts";
+import { usePlanning } from "../app/planning";
+import { Avatar, AvatarStack, EmptyState, ErrorState, PendingApiNotice, ProgressBar, Skeleton, StatusBadge, DueLabel } from "../components/ui/atoms";
 import { ConfirmDialog } from "../components/ui/Modal";
 import { TaskViews } from "../components/tasks/TaskViews";
 import { useTaskCreator } from "../components/tasks/TaskCreateModal";
@@ -109,6 +112,22 @@ const TABS: { id: ProjectTab; label: string; icon: typeof List }[] = [
   { id: "list", label: "List", icon: List }, { id: "calendar", label: "Calendar", icon: CalendarDays }, { id: "workload", label: "Workload", icon: Activity }
 ];
 
+function ProjectGoals({ projectId }: { projectId: string }) {
+  const { available, goals, canManage } = usePlanning();
+  const [creating, setCreating] = useState(false);
+  const list = goals.filter(g => g.kind === "project" && g.projectId === projectId);
+  return <section className="card overflow-hidden">
+    <header className="flex items-center justify-between border-b border-line px-5 py-3">
+      <h2 className="flex items-center gap-2 text-[13px] font-semibold"><Target size={15} /> Metas do projeto</h2>
+      {canManage && <button className="btn-ghost py-1 text-[12px]" onClick={() => setCreating(true)}><Plus size={14} /> Meta</button>}
+    </header>
+    {!available ? <div className="p-4"><PendingApiNotice feature="Metas" /></div>
+      : list.length ? <div className="divide-y divide-line/70">{list.map(g => <GoalRow key={g.id} goal={g} hideProject />)}</div>
+      : <p className="px-5 py-5 text-[13px] text-muted">Nenhuma meta para este projeto. <a className="text-navy-800 hover:underline" href={hrefTo("/goals")}>Ver todas as metas</a></p>}
+    {creating && <GoalFormModal defaults={{ kind: "project", projectId }} onClose={() => setCreating(false)} />}
+  </section>;
+}
+
 function Overview({ projectId, description, members, createdAt }: { projectId: string; description: string | null; members: { id: string; displayName: string; email: string }[]; createdAt: string }) {
   const { tasks } = useWorkspace();
   const s = projectStats(tasks, projectId);
@@ -130,6 +149,7 @@ function Overview({ projectId, description, members, createdAt }: { projectId: s
       </div>
     </section>
     <div className="space-y-4">
+      <ProjectGoals projectId={projectId} />
       <section className="card p-5">
         <h2 className="section-title mb-3 flex items-center gap-1.5"><Users size={13} /> Membros</h2>
         <ul className="space-y-2.5">{members.map(m => <li key={m.id} className="flex items-center gap-2.5"><Avatar id={m.id} name={m.displayName} size={28} /><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{m.displayName}</span><span className="block truncate text-[11px] text-muted">{m.email}</span></span></li>)}</ul>

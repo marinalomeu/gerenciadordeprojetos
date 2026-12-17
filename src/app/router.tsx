@@ -69,3 +69,28 @@ export function closeTask() {
   params.delete("task");
   navigate(current.path, params);
 }
+
+/** Abre o detalhe de uma meta (?goal=) na rota atual. */
+export function openGoal(goalId: string) {
+  const current = readRoute();
+  const params = new URLSearchParams(current.params);
+  params.set("goal", goalId);
+  params.delete("task");
+  navigate(current.path, params);
+}
+
+export function closeGoal() {
+  const current = readRoute();
+  const params = new URLSearchParams(current.params);
+  params.delete("goal");
+  navigate(current.path, params);
+}
+
+/** A partir do detalhe de uma meta, abre uma tarefa fechando a meta (evita painéis empilhados). */
+export function openTaskFromGoal(taskId: string) {
+  const current = readRoute();
+  const params = new URLSearchParams(current.params);
+  params.delete("goal");
+  params.set("task", taskId);
+  navigate(current.path, params);
+}
