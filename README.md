@@ -51,7 +51,7 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - Identidade visual: fundo off-white, azul escuro empoeirado/fechado para navegação e detalhes. Cores funcionais permanecem independentes para status, prioridades, etiquetas, alertas e indicadores.
 - A logo oficial fornecida pelo usuário será aplicada no canto superior esquerdo.
 - UX inspirada em ClickUp e Notion, priorizando navegação intuitiva, hierarquia clara e interface limpa.
-- Stack aprovada: React + Vite + TypeScript, Cloudflare Pages + Pages Functions, Neon PostgreSQL e autenticação Neon Managed Better Auth (sujeita à validação do fluxo completo). Drizzle ORM, Zod, Tailwind CSS e componentes acessíveis são a base técnica proposta.
+- Stack aprovada: React + Vite + TypeScript, Cloudflare Pages + Pages Functions, Neon PostgreSQL e login fechado por três contas manuais (D-149), sem provedor externo. Drizzle ORM, Zod, Tailwind CSS e componentes acessíveis são a base técnica proposta.
 - A logo oficial fornecida (wordmark VALOR INTERNACIONAL, branca e com fundo transparente) deverá aparecer no canto superior esquerdo do gerenciador, preservando proporção e transparência.
 - Arquitetura-base revisada: Cloudflare Pages + Neon PostgreSQL + React/Vite/TypeScript; Cloudflare Pages Functions será a camada intermediária de API e autorização.
 - Endereço inicial: subdomínio gratuito fornecido pela Cloudflare; domínio próprio fica para uma etapa futura, se desejado.
