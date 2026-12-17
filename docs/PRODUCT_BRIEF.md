@@ -169,7 +169,16 @@ Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal 
 - A autorização deve ser explícita e administrável pela equipe; não se presume acesso apenas por usar o sistema.
 - A integração deve ser identificável como agente/integração, e não como uma pessoa da equipe.
 - O desenho técnico deve prever registro de autoria e auditoria das ações executadas por IA, escopos de permissão configuráveis e possibilidade de revogar o acesso.
-- Ainda precisam ser definidos o fluxo de conexão/autenticação, o escopo por projeto, se as permissões de IA podem ser mais restritas que as do usuário autorizador e como serão confirmadas ações destrutivas.
+- Ainda precisam ser definidos o fluxo de conexão/autenticação, os detalhes técnicos dos escopos e a configuração operacional de auditoria. A autorização é geral por integração, limitada às permissões e à visibilidade do autorizador; a confirmação de ações destrutivas é configurável por integração.
+
+### Decisões adicionais de projetos e integrações de IA
+- Administradores e gestores podem criar projetos.
+- As configurações de um projeto podem ser alteradas pelo criador do projeto, gestores e administradores.
+- Em projetos restritos, usuários sem acesso podem ver que o projeto existe, mas não podem abrir o projeto nem visualizar suas tarefas.
+- Claude e ChatGPT recebem uma autorização geral por integração, com acesso às tarefas e aos projetos que o usuário autorizador pode visualizar.
+- A integração de IA nunca pode ter permissões superiores às do usuário que a autorizou.
+- A exigência de confirmação humana para ações destrutivas é configurável por integração. A execução automática só é permitida quando explicitamente autorizada.
+- A consulta ao histórico de ações das IAs é controlada por permissões configuráveis.
 
 A matriz detalhada de permissões, inclusive para comentários, links relacionados, campos personalizados, registros de tempo, configurações e exclusão definitiva/restauração, permanece em aberto.
 
