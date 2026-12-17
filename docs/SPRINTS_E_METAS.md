@@ -46,7 +46,7 @@ Tabelas sugeridas: `sprints (id, workspace_id, name, goal, start_date, end_date,
 4. **Saúde** comparando o progresso com o ritmo linear esperado para hoje: *no ritmo* até 10 p.p. abaixo; *em risco* até 25 p.p.; *atrasada* além disso; *concluída* em 100%; *não iniciada* antes do início do período.
 5. **Responsável**: uma pessoa (membro) **ou** um cargo (texto, ex.: "Coordenação de parcerias"). Obrigatório para metas de pessoa ou cargo; opcional nas demais.
 6. Atualizações (check-ins) guardam valor, comentário, autor e data, formando o histórico.
-7. Criar, editar e excluir: **Admin e Manager**. Atualizar progresso: Admin, Manager ou a pessoa responsável. Collaborator e Viewer apenas visualizam (confirmado em 17/12/2026).
+7. Criar, editar e excluir: **Admin e Manager**. Atualizar progresso: Admin, Manager ou a pessoa responsável. Os demais apenas visualizam (confirmado em 17/12/2026).
 8. Metas de projeto restrito devem respeitar a mesma visibilidade do projeto.
 
 ### Contrato sugerido
