@@ -62,6 +62,9 @@
 - [x] Definida visibilidade de projetos restritos para usuários sem acesso.
 - [x] Definido modelo geral de autorização de Claude/ChatGPT, limitado às permissões do autorizador.
 - [x] Definida política configurável de confirmação para ações destrutivas de IA e auditoria com permissões configuráveis.
+- [x] Definidas permissões de comentários, links externos, campos personalizados e visibilidade de registros de tempo.
+- [x] Definida visibilidade de relatórios de produtividade por usuário e gestão.
+- [x] Definidas permissões para exclusão definitiva de tarefas e projetos.
 
 ## Próximos passos recomendados
 1. Detalhar validações, valores padrão, filtros e formulário de criação/edição de campos personalizados e tarefas; especificar a política de recuperação de campos arquivados e confirmação da exclusão definitiva.
