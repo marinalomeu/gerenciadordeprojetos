@@ -40,13 +40,17 @@
 - [x] Definido registro de conclusão editável e possibilidade de reabertura com histórico.
 - [x] Definida lixeira restaurável para tarefas.
 - [x] Detalhada recorrência personalizada com dias específicos e intervalos configuráveis.
+- [x] Definida retenção da lixeira por 60 dias e restauração por usuários com permissão de visualização.
+- [x] Definida edição de recorrência com escolha entre próxima ocorrência ou todas as futuras.
+- [x] Definida exclusão isolada de ocorrência recorrente, sem cancelar a série.
+- [x] Definidas preferências de notificações por evento, projeto acompanhado e programação/horários de recebimento.
 
 ## Próximos passos recomendados
 1. Definir campos restantes e formulário de criação/edição de tarefa.
 2. Detalhar configuração de recorrências, apresentação visual das dependências e consolidação de tempo.
 4. Detalhar métricas, filtros e composição visual do Dashboard.
-5. Detalhar preferências e experiência das notificações internas.
-6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, anexos, configurações, exclusão definitiva e restauração.
+5. Detalhar a experiência visual das notificações internas e dos resumos programados.
+6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, anexos, configurações e exclusão definitiva.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
 8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
 9. Definir stack, arquitetura e identidade visual.
