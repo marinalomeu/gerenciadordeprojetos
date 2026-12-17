@@ -53,14 +53,19 @@
 - [x] Definida visibilidade configurável dos registros de tempo.
 - [x] Definidos campos dos registros de tempo e relatórios por pessoa, projeto e período.
 - [x] Definido momento configurável de criação da próxima ocorrência recorrente.
+- [x] Definida obrigatoriedade de campos personalizados global ou por projeto.
+- [x] Definidos arquivamento e exclusão definitiva de campos personalizados.
+- [x] Definidos direitos de edição e lançamento de apontamentos em nome de terceiros.
+- [x] Definida regra de cronômetros simultâneos: um por tarefa, múltiplas tarefas por usuário.
+- [x] Definida visibilidade de relatórios de tempo por usuário e projeto.
 
 ## Próximos passos recomendados
-1. Detalhar validações, obrigatoriedade, valores padrão, filtros e formulário de criação/edição de campos personalizados e tarefas.
-2. Detalhar regras de configuração da recorrência, incluindo quando gerar próxima ocorrência, e a experiência dos registros/relatórios de tempo.
+1. Detalhar validações, valores padrão, filtros e formulário de criação/edição de campos personalizados e tarefas; especificar a política de recuperação de campos arquivados e confirmação da exclusão definitiva.
+2. Detalhar experiência dos registros/relatórios de tempo e comportamento de cronômetros simultâneos; definir critérios de aceite.
 3. Definir fuso horário padrão do workspace, processo de configuração e comportamento de armazenamento/conversão.
 4. Detalhar métricas, filtros e composição visual do Dashboard.
 5. Detalhar a experiência visual das notificações internas e dos resumos programados.
-6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, registros de tempo, configurações e exclusão definitiva.
+6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, registros de tempo/relatórios, configurações e exclusão definitiva.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, escopos por projeto, identidade de agente, auditoria, revogação e confirmação de ações destrutivas.
 8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
 9. Definir stack, arquitetura e identidade visual.
