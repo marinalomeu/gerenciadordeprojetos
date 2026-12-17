@@ -15,6 +15,53 @@ const updateInput = z.object({
   assigneeIds: z.array(z.string().uuid()).max(3).optional()
 });
 
+
+export const onRequestGet = async ({ request, env, params }: Context): Promise<Response> => {
+  if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
+  const member = await getAuthenticatedMember(request, env);
+  if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
+  if (!z.string().uuid().safeParse(params.id).success) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
+
+  const sql = neon(env.DATABASE_URL);
+  const rows = await sql`
+    SELECT t.id, t.title, t.description, t.status, t.priority,
+      t.start_date, t.due_date, t.completed_at, t.created_at, t.updated_at,
+      t.created_by,
+      EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id AND ta.member_id = ${member.id}) AS is_assignee,
+      NOT EXISTS (
+        SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+        WHERE tp.task_id = t.id AND p.is_restricted = true
+          AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
+      ) AS can_view
+    FROM tasks t
+    WHERE t.id = ${params.id}::uuid
+      AND t.workspace_id = ${member.workspace_id}
+      AND t.deleted_at IS NULL
+    LIMIT 1
+  `;
+  const task = rows[0] as { id: string; created_by: string; can_view: boolean } | undefined;
+  if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
+
+  const [projects, assignees, subtasks, comments, tags, links, timeEntries] = await Promise.all([
+    sql`SELECT p.id, p.name FROM task_projects tp JOIN projects p ON p.id = tp.project_id WHERE tp.task_id = ${params.id}::uuid ORDER BY p.name`,
+    sql`SELECT m.id, m.display_name AS "displayName" FROM task_assignees ta JOIN members m ON m.id = ta.member_id WHERE ta.task_id = ${params.id}::uuid AND m.is_active = true ORDER BY m.display_name`,
+    sql`SELECT id, title, is_completed AS "isCompleted", position, created_by AS "createdBy", completed_at AS "completedAt" FROM task_subtasks WHERE task_id = ${params.id}::uuid ORDER BY position, created_at`,
+    sql`SELECT c.id, c.body, c.author_id AS "authorId", m.display_name AS "authorName", c.created_at AS "createdAt", c.edited_at AS "editedAt" FROM task_comments c JOIN members m ON m.id = c.author_id WHERE c.task_id = ${params.id}::uuid ORDER BY c.created_at`,
+    sql`SELECT g.id, g.name, g.color FROM task_tags tt JOIN tags g ON g.id = tt.tag_id WHERE tt.task_id = ${params.id}::uuid ORDER BY g.name`,
+    sql`SELECT id, url, label, created_by AS "createdBy", created_at AS "createdAt" FROM task_external_links WHERE task_id = ${params.id}::uuid ORDER BY created_at`,
+    sql`SELECT te.id, te.member_id AS "memberId", m.display_name AS "memberName", te.started_at AS "startedAt", te.ended_at AS "endedAt", te.duration_seconds AS "durationSeconds", te.description FROM time_entries te JOIN members m ON m.id = te.member_id WHERE te.task_id = ${params.id}::uuid ORDER BY te.started_at DESC`
+  ]);
+
+  return Response.json({
+    task: { ...rows[0], projects, assignees },
+    subtasks, comments, tags, externalLinks: links, timeEntries,
+    permissions: {
+      canEdit: member.role === "Admin" || member.role === "Manager" || task.created_by === member.id || Boolean((rows[0] as { is_assignee?: boolean }).is_assignee),
+      canDelete: member.role === "Admin" || member.role === "Manager" || task.created_by === member.id
+    }
+  }, { headers: { "Cache-Control": "no-store" } });
+};
+
 export const onRequestPatch = async ({ request, env, params }: Context): Promise<Response> => {
   if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
   const member = await getAuthenticatedMember(request, env);
