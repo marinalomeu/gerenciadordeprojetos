@@ -252,3 +252,13 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 - **D-127 — Endereço inicial:** publicar inicialmente em subdomínio gratuito da Cloudflare (`*.pages.dev`); domínio próprio não faz parte da primeira etapa.
 - **D-128 — Limites e continuidade:** considerar limites do Supabase Free (500 MB de banco, 5 GB egress, 1 GB Storage, sem backups automáticos e pausa possível após sete dias de baixa atividade); prever exportação manual periódica e monitoramento. Nenhum upgrade ou serviço com cobrança sem autorização explícita.
 - **D-129 — Justificativa do backend:** manter Supabase no MVP por integrar Auth, PostgreSQL, Data API, RLS e Realtime e reduzir a necessidade de backend próprio. Neon permanece alternativa válida, com vantagens em armazenamento gratuito e branching, mas exigiria camada intermediária de API/autorização para a SPA e maior esforço de implementação. Reavaliar se os requisitos mudarem; não provisionar serviços sem autorização.
+
+
+## Revisão de arquitetura — D-130 a D-133
+
+- **D-130 — Neon como backend PostgreSQL:** Neon substitui Supabase como provedor de banco de dados do MVP. Usar Neon Free, sem ativar plano pago ou serviço com cobrança sem autorização explícita. Esta decisão substitui a escolha anterior de Supabase registrada em D-126 e a justificativa D-129.
+- **D-131 — Camada server-side:** a aplicação React/Vite não acessará Neon diretamente do navegador. Cloudflare Pages Functions será a camada intermediária proposta para API, autenticação de requisições, autorização por usuário/projeto e acesso ao banco. A viabilidade e limites gratuitos devem ser validados em protótipo antes da implementação completa.
+- **D-132 — Neon Auth:** Neon Managed Better Auth é a opção preferencial para autenticação, sujeita à validação do fluxo completo e da integração com Pages Functions. A autenticação não concede automaticamente autorização sobre tarefas/projetos; a API deverá validar permissões em cada operação.
+- **D-133 — Cotas e proteção contra cobrança:** operar somente dentro do Neon Free. Referência consultada em dezembro de 2026: 100 CU-hours/projeto/mês, 1 GB Postgres/projeto, 5 GB de transferência pública/projeto/mês, 10 branches/projeto, até 60.000 MAU em Managed Better Auth, scale-to-zero após 5 minutos, 6 horas de histórico de restauração e uma snapshot manual. Monitorar cotas; ao esgotá-las, aceitar indisponibilidade temporária até renovação ou solicitar aprovação antes de qualquer upgrade. Manter backup/exportação externa testada.
+
+- **D-126 e D-128 — Supersedidas:** a arquitetura Supabase e suas limitações específicas deixam de ser vigentes. Permanecem válidas as decisões gerais de Cloudflare Pages, React/Vite/TypeScript, subdomínio gratuito, custo zero e monitoramento.
