@@ -358,3 +358,29 @@ As quatro visualizações e as notificações internas definidas fazem parte do 
 - Ao implementar funcionalidades, atualizar o status em `docs/NEXT_STEPS.md` e documentar mudanças de arquitetura.
 - Preservar as regras fundamentais: tarefa sem projeto é válida; tarefa pode pertencer a vários projetos; tarefa compartilhada é uma única entidade com dados globais.
 - Não iniciar desenvolvimento antes de fechar requisitos críticos e definir o MVP, salvo solicitação explícita.
+
+## 19. Diretrizes aprovadas de custo, UX e identidade visual
+
+- Custo operacional do MVP: R$ 0. Utilizar somente plataformas, serviços e planos gratuitos. Não contratar, habilitar ou migrar para serviços pagos sem aprovação explícita.
+- Equipe inicial: três pessoas. A solução deve atender esse porte sem complexidade ou infraestrutura desnecessária, mantendo possibilidade de expansão.
+- Interface: intuitiva, minimalista e profissional, inspirada em padrões de navegação e organização do ClickUp e do Notion, sem copiar suas interfaces.
+- Identidade visual: fundo off-white para conforto visual; azul escuro empoeirado e fechado para navegação e elementos de destaque.
+- Cores semânticas próprias continuam sendo usadas para status, prioridades, etiquetas, alertas e outros indicadores funcionais. Não substituir essas cores pelo azul institucional.
+- A logo oficial será enviada pelo usuário e incorporada ao gerenciador após recebimento. Até lá, não definir logotipo substituto.
+- Diretriz técnica: selecionar ferramentas com plano gratuito suficiente para o MVP. Stack candidata: Next.js + TypeScript, PostgreSQL em plano gratuito, Drizzle ORM, autenticação open-source, Tailwind CSS e componentes acessíveis. A escolha final dos provedores depende da validação dos limites e de manter custo zero.
+- Limites de planos gratuitos (armazenamento, compute, tráfego, execução e notificações) devem ser documentados. Nenhuma ativação automática de plano pago; qualquer risco de cobrança deve ser sinalizado previamente.
+
+## 20. Recomendações funcionais aprovadas como baseline para detalhamento
+
+- Calendar: tarefas com ou sem horário conforme os dados cadastrados; Start date e Due date distintos aparecem como início e entrega, com representação do período entre eles quando ambos existem; tarefas sem horário ficam em área separada no dia; eventos mostram título, status, prioridade, responsáveis, projetos e etiquetas; criação por clique em data e alteração de datas por arrastar, respeitando permissões.
+- Workload: uma linha por colaborador; quantidade de tarefas e horas estimadas; expansão para tarefas individuais; distribuição por status e atrasos; modos semanal e mensal; filtros por projeto, responsável e período. Sem capacidade individual configurável no MVP.
+- Detalhe da tarefa: cabeçalho com título/status/prioridade/responsáveis; informações de projeto, datas, etiquetas e campos personalizados; descrição/checklist, subtarefas, dependências, comentários, links externos, estimativa/apontamentos e histórico.
+- Formulários: criação rápida e completa; campos opcionais recolhidos inicialmente; validação imediata; salvamento explícito e indicação de alterações não salvas; confirmação para exclusão ou descarte de alterações.
+- Campos personalizados: valores padrão opcionais e validação por tipo; filtros em All Tasks; campos arquivados deixam de aparecer em novas edições, preservando valores históricos; exclusão definitiva requer confirmação e aviso de perda dos valores.
+- Tempo: acesso ao cronômetro no detalhe e em área global; indicador de cronômetro ativo; pausar/finalizar/editar registros; aviso ao iniciar outro cronômetro na mesma tarefa; relatórios por pessoa, projeto, tarefa e período; comparação estimado versus realizado; exportação CSV como recomendação sujeita à viabilidade sem custo.
+- Dashboard: widgets padrão de resumo, projetos, minha operação, equipe, pontualidade, tempo e atividade recente; personalização já aprovada permanece.
+- Notificações: central com lidas/não lidas, marcar individualmente ou todas, agrupamento por tarefa, navegação para a tarefa, preferências individuais e prevenção de duplicidade. Push conforme regras já aprovadas, sujeito à compatibilidade e viabilidade em plataformas gratuitas.
+- Administração: manter perfis-base Admin, Manager/Leader, Collaborator e Viewer com permissões personalizáveis; matriz final deverá contemplar projetos/membros, tarefas, comentários, campos, tempo/relatórios, configurações, lixeira, exclusão definitiva e auditoria.
+- IA: identidade própria por integração, autorização revogável e escopos configuráveis, auditoria; confirmação humana para exclusões como padrão inicial; nenhuma ação pode exceder permissões do autorizador.
+- Organização: usuário pode pertencer a múltiplos departamentos; administração de departamentos e subequipes restrita a administradores no MVP.
+- Configurações: idioma inicial pt-BR; BRL como moeda padrão sem bloquear outras moedas em campos; fuso do workspace definido por administrador; fuso individual detectado automaticamente com opção de alteração; desktop prioritário com experiência funcional em celular. Modo escuro fica fora da prioridade inicial.
