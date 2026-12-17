@@ -1,7 +1,10 @@
 import type {
-  ProjectDetailResponse, ProjectMember, ProjectSummary, SessionUser, TaskDetailResponse, TaskPriority, TaskStatus, TaskSummary, WorkspaceTag
+  CustomFieldDefinition, ProjectDetailResponse, ProjectMember, ProjectSummary, SessionUser, TaskDetailResponse, TaskPriority, TaskRecurrence, TaskStatus, TaskSummary, WorkspaceTag
 } from "../lib/api/contracts";
-import { addDays, todayISO } from "../utils/dates";
+import { ApiError } from "../lib/api/client";
+import { addDays, diffDays, normalizeDate, todayISO } from "../utils/dates";
+import { validateDraft, type ApiValue } from "../utils/customFields";
+import { nextOccurrence } from "../utils/recurrence";
 import type { DemoTaskExtras, PersonRef } from "./extras";
 import type { WorkspaceSource } from "./sources";
 
@@ -111,11 +114,50 @@ export function createDemoSource(): WorkspaceSource {
       activity: [
         { id: demoId("a"), actor: ref(creator), text: "criou a tarefa", at: task.created_at },
         ...(task.status !== "Backlog" ? [{ id: demoId("a"), actor: ref("demo-ana"), text: `alterou o status para ${task.status}`, at: new Date(Date.now() - (index + 2) * hour).toISOString() }] : [])
-      ],
-      blockedBy: index === 0 ? [{ id: tasks[1].id, title: tasks[1].title, status: tasks[1].status }] : [],
-      blocking: index === 1 ? [{ id: tasks[0].id, title: tasks[0].title, status: tasks[0].status }] : []
+      ]
     });
   });
+
+  // Dependências (lista "depende de" por tarefa), recorrência e campos personalizados.
+  const dependencies = new Map<string, string[]>([[tasks[0].id, [tasks[1].id]], [tasks[6].id, [tasks[0].id, tasks[3].id]]]);
+  const recurrences = new Map<string, TaskRecurrence>();
+  const weeklyTask = tasks.find(t => t.title.startsWith("Preparar pauta"));
+  if (weeklyTask) {
+    const occ = normalizeDate(weeklyTask.due_date) ?? today;
+    recurrences.set(weeklyTask.id, { id: demoId("rr"), series_id: demoId("rs"), frequency: "weekly", interval_count: 1, weekdays: [1], ends_at: null, next_occurrence: nextOccurrence(occ, "weekly", 1, [1]), is_active: true, occurrence_date: occ, sequence: 3 });
+  }
+  const monthlyTask = tasks.find(t => t.title.startsWith("Enviar relatório mensal"));
+  if (monthlyTask) {
+    const occ = normalizeDate(monthlyTask.due_date) ?? today;
+    recurrences.set(monthlyTask.id, { id: demoId("rr"), series_id: demoId("rs"), frequency: "monthly", interval_count: 1, weekdays: null, ends_at: null, next_occurrence: nextOccurrence(occ, "monthly", 1), is_active: true, occurrence_date: occ, sequence: 11 });
+  }
+  const field = (name: string, fieldType: CustomFieldDefinition["fieldType"], extra: Partial<CustomFieldDefinition> = {}): CustomFieldDefinition =>
+    ({ id: demoId("cf"), projectId: null, name, fieldType, isRequired: false, options: null, archivedAt: null, createdBy: "demo-ana", createdAt: now(), ...extra });
+  let customFields: CustomFieldDefinition[] = [
+    field("Centro de custo", "select", { options: ["Administrativo", "Comercial", "Projetos", "Institucional"] }),
+    field("Valor envolvido", "currency"),
+    field("Documento de referência", "url"),
+    field("Aprovado pela diretoria", "checkbox"),
+    field("Público-alvo", "short_text", { projectId: "demo-p-inst", isRequired: true }),
+    field("Data de publicação", "date", { projectId: "demo-p-inst" }),
+    field("Fornecedor", "short_text", { projectId: "demo-p-op" }),
+    field("Código legado", "short_text", { archivedAt: now() })
+  ];
+  const fieldValues = new Map<string, Record<string, ApiValue>>();
+  const instTask = tasks.find(t => t.projects.some(p => p.id === "demo-p-inst"));
+  if (instTask) fieldValues.set(instTask.id, { [customFields[0].id]: "Institucional", [customFields[1].id]: 18500, [customFields[4].id]: "Parceiros e conselho" });
+  const badRequest = (message: string, details?: unknown) => new ApiError(message, 400, details);
+  const fieldsFor = (task: TaskSummary) => customFields.filter(f => !f.archivedAt && (f.projectId === null || task.projects.some(p => p.id === f.projectId)));
+  const checkOptions = (type: string, options: string[] | null | undefined) => {
+    if (type === "select" && !options?.length) throw badRequest("Campos de seleção precisam de opções.");
+    if (type !== "select" && options?.length) throw badRequest("Somente campos de seleção aceitam opções.");
+    if (options && new Set(options).size !== options.length) throw badRequest("As opções não podem se repetir.");
+  };
+  const wouldCycle = (taskId: string, deps: string[]) => {
+    const seen = new Set<string>();
+    const visit = (id: string): boolean => id === taskId || (!seen.has(id) && (seen.add(id), (dependencies.get(id) ?? []).some(visit)));
+    return deps.some(visit);
+  };
 
   const projectRefs = (ids: string[]) => ids.flatMap(id => { const p = projects.find(x => x.id === id); return p ? [{ id: p.id, name: p.name }] : []; });
   const personRefs = (ids: string[]) => ids.slice(0, 3).flatMap(id => people.some(p => p.id === id) ? [ref(id)] : []);
@@ -159,7 +201,7 @@ export function createDemoSource(): WorkspaceSource {
         projects: projectRefs(input.projectIds ?? []), assignees: personRefs(input.assigneeIds ?? [])
       }, ...tasks];
       details.set(id, { createdBy: DEMO_USER.id, subtasks: [], comments: [], tags: [], externalLinks: [], timeEntries: [] });
-      extras.set(id, { estimateMinutes: null, blockedBy: [], blocking: [], activity: [{ id: demoId("a"), actor: ref(DEMO_USER.id), text: "criou a tarefa", at: created }] });
+      extras.set(id, { estimateMinutes: null, activity: [{ id: demoId("a"), actor: ref(DEMO_USER.id), text: "criou a tarefa", at: created }] });
       return delay({ id, created: true as const });
     },
     async updateTask(id, input) {
@@ -180,6 +222,23 @@ export function createDemoSource(): WorkspaceSource {
         }
         return next;
       });
+      // Recorrência: concluir uma ocorrência cria a próxima (mesma regra da API).
+      const rule = recurrences.get(id);
+      const done = tasks.find(t => t.id === id);
+      if (input.status === "Done" && rule?.is_active && rule.next_occurrence && done) {
+        const shift = diffDays(rule.next_occurrence, rule.occurrence_date);
+        const nextId = demoId("t");
+        const created = now();
+        const move = (v: string | null) => { const d = normalizeDate(v); return d ? addDays(d, shift) : null; };
+        tasks = [{ ...done, id: nextId, status: "To do", completed_at: null, created_at: created, updated_at: created, start_date: move(done.start_date), due_date: move(done.due_date) }, ...tasks];
+        const prev = details.get(id);
+        details.set(nextId, { createdBy: prev?.createdBy ?? DEMO_USER.id, subtasks: (prev?.subtasks ?? []).map(sub => ({ ...sub, id: demoId("s"), isCompleted: false, completedAt: null })), comments: [], tags: (prev?.tags ?? []).map(t => ({ ...t })), externalLinks: [], timeEntries: [] });
+        extras.set(nextId, { estimateMinutes: extras.get(id)?.estimateMinutes ?? null, activity: [{ id: demoId("a"), actor: ref(DEMO_USER.id), text: "criou a próxima ocorrência da série", at: created }] });
+        const anchor = rule.frequency === "monthly" ? Number(rule.occurrence_date.slice(8, 10)) : undefined;
+        const following = nextOccurrence(rule.next_occurrence, rule.frequency, rule.interval_count, rule.weekdays, anchor);
+        recurrences.set(nextId, { ...rule, occurrence_date: rule.next_occurrence, sequence: rule.sequence + 1, next_occurrence: rule.ends_at && following > rule.ends_at ? null : following });
+        recurrences.set(id, { ...rule, next_occurrence: null });
+      }
       return delay({ updated: true as const }, 100);
     },
     async moveTaskToTrash(id) {
@@ -303,8 +362,113 @@ export function createDemoSource(): WorkspaceSource {
       d.timeEntries = d.timeEntries.filter(e => e.id !== entryId);
       return delay({ deleted: true as const }, 80);
     },
+    // ---------- Campos personalizados ----------
+    async listCustomFields(projectId, includeArchived = false) {
+      return delay({ fields: customFields.filter(f => (includeArchived || !f.archivedAt) && (!projectId || f.projectId === null || f.projectId === projectId)).map(f => ({ ...f, options: f.options ? [...f.options] : null })) });
+    },
+    async createCustomField(input) {
+      if (!input.name.trim()) throw badRequest("Informe o nome do campo.");
+      checkOptions(input.fieldType, input.options);
+      const created = field(input.name.trim(), input.fieldType, { projectId: input.projectId ?? null, isRequired: input.isRequired ?? false, options: input.fieldType === "select" ? input.options ?? null : null, createdBy: DEMO_USER.id });
+      customFields = [...customFields, created];
+      return delay({ id: created.id, created: true as const });
+    },
+    async updateCustomField(id, input) {
+      const current = customFields.find(f => f.id === id);
+      if (!current) throw notFound("Campo");
+      if (input.options !== undefined) checkOptions(current.fieldType, input.options);
+      customFields = customFields.map(f => f.id !== id ? f : {
+        ...f, name: input.name?.trim() || f.name, isRequired: input.isRequired ?? f.isRequired,
+        options: input.options !== undefined ? input.options : f.options,
+        archivedAt: input.archived === undefined ? f.archivedAt : input.archived ? (f.archivedAt ?? now()) : null
+      });
+      return delay({ updated: true as const });
+    },
+    async deleteCustomField(id) {
+      customFields = customFields.filter(f => f.id !== id);
+      fieldValues.forEach(values => { delete values[id]; });
+      return delay({ deleted: true as const });
+    },
+    async getTaskCustomFields(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) throw notFound("Tarefa");
+      const values = fieldValues.get(taskId) ?? {};
+      return delay({ fields: fieldsFor(task).map(f => ({ fieldId: f.id, name: f.name, fieldType: f.fieldType, isRequired: f.isRequired, options: f.options, projectId: f.projectId, value: values[f.id] ?? null })) });
+    },
+    async setTaskCustomFieldValues(taskId, values) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) throw notFound("Tarefa");
+      const allowed = fieldsFor(task);
+      for (const [fieldId, value] of Object.entries(values)) {
+        const def = allowed.find(f => f.id === fieldId);
+        if (!def) throw badRequest("Campo não disponível para esta tarefa.");
+        const numeric = def.fieldType === "number" || def.fieldType === "currency";
+        const typeOk = value === null || (def.fieldType === "checkbox" ? typeof value === "boolean" : numeric ? typeof value === "number" && Number.isFinite(value) : typeof value === "string");
+        const draft = typeof value === "boolean" ? value : value === null ? "" : numeric ? String(value).replace(".", ",") : String(value);
+        if (!typeOk || validateDraft({ ...def, isRequired: false }, draft)) throw badRequest("Valor incompatível com o tipo do campo.", { fieldId });
+      }
+      const combined = { ...(fieldValues.get(taskId) ?? {}), ...values };
+      const missing = allowed.filter(f => f.isRequired && (combined[f.id] === null || combined[f.id] === undefined || combined[f.id] === ""));
+      if (missing.length) throw badRequest("Preencha todos os campos obrigatórios antes de salvar.", { fieldIds: missing.map(f => f.id) });
+      Object.keys(combined).forEach(k => { if (combined[k] === null || combined[k] === "") delete combined[k]; });
+      fieldValues.set(taskId, combined);
+      log(taskId, "atualizou campos personalizados");
+      return delay({ updated: true as const });
+    },
+    // ---------- Recorrência ----------
+    async getTaskRecurrence(taskId) {
+      const rule = recurrences.get(taskId);
+      return delay({ recurrence: rule ? { ...rule } : null }, 100);
+    },
+    async setTaskRecurrence(taskId, input) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) throw notFound("Tarefa");
+      const current = recurrences.get(taskId);
+      if (input.scope === "next") {
+        if (!current?.is_active) throw badRequest("A tarefa não pertence a uma série ativa.");
+        if (input.nextOccurrence <= current.occurrence_date) throw badRequest("A próxima data deve ser posterior à ocorrência atual.");
+        if (current.ends_at && input.nextOccurrence > current.ends_at) throw badRequest("A próxima data ultrapassa o fim da série.");
+        recurrences.set(taskId, { ...current, next_occurrence: input.nextOccurrence });
+        log(taskId, "alterou a próxima ocorrência");
+        return delay({ updated: true as const });
+      }
+      if (!input.frequency || !input.intervalCount) throw badRequest("Informe a frequência e o intervalo.");
+      const occurrence = current?.occurrence_date ?? normalizeDate(task.due_date) ?? todayISO();
+      if (input.nextOccurrence <= occurrence) throw badRequest("A próxima data deve ser posterior à ocorrência atual.");
+      if (input.endsAt && input.nextOccurrence > input.endsAt) throw badRequest("A próxima data ultrapassa o fim da série.");
+      recurrences.set(taskId, {
+        id: current?.id ?? demoId("rr"), series_id: current?.series_id ?? demoId("rs"), frequency: input.frequency, interval_count: input.intervalCount,
+        weekdays: input.frequency === "weekly" ? input.weekdays ?? null : null, ends_at: input.endsAt ?? null, next_occurrence: input.nextOccurrence,
+        is_active: true, occurrence_date: occurrence, sequence: current?.sequence ?? 1
+      });
+      log(taskId, current ? "alterou a programação da recorrência" : "tornou a tarefa recorrente");
+      return current ? delay({ updated: true as const }) : delay({ id: taskId, created: true as const });
+    },
+    async cancelTaskRecurrence(taskId) {
+      const current = recurrences.get(taskId);
+      if (!current) throw notFound("Recorrência");
+      recurrences.set(taskId, { ...current, is_active: false, next_occurrence: null });
+      log(taskId, "cancelou a recorrência");
+      return delay({ deleted: true as const });
+    },
+    // ---------- Dependências ----------
+    async listTaskDependencies(taskId) {
+      return delay({ dependencies: (dependencies.get(taskId) ?? []).flatMap(id => {
+        const t = tasks.find(x => x.id === id);
+        return t ? [{ id: t.id, title: t.title, status: t.status, due_date: t.due_date, is_satisfied: t.status === "Done" }] : [];
+      }) }, 100);
+    },
+    async setTaskDependencies(taskId, ids) {
+      if (ids.includes(taskId)) throw badRequest("Uma tarefa não pode depender de si mesma.");
+      if (new Set(ids).size !== ids.length) throw badRequest("Dependências duplicadas.");
+      if (ids.some(id => !tasks.some(t => t.id === id))) throw badRequest("Tarefa predecessora não encontrada.");
+      if (wouldCycle(taskId, ids)) throw badRequest("Esta dependência criaria um ciclo entre tarefas.");
+      dependencies.set(taskId, [...ids]);
+      log(taskId, "alterou as dependências");
+      return delay({ updated: true as const });
+    },
     demoExtras: {
-      get: taskId => extras.get(taskId) ?? { activity: [], blockedBy: [], blocking: [], estimateMinutes: null }
+      get: taskId => extras.get(taskId) ?? { activity: [], estimateMinutes: null }
     }
   };
   return source;

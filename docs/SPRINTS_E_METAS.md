@@ -16,8 +16,8 @@ Status: **proposta**. A interface está implementada em `src/` (modo demonstraç
 ### Regras
 
 1. No máximo **um sprint ativo** por workspace. Estados: `planned` → `active` → `closed`.
-2. Uma tarefa pertence a **no máximo um sprint** aberto (planejado ou ativo). Sem sprint = backlog.
-3. Ao **encerrar**, as tarefas não concluídas vão para o próximo sprint planejado (criado automaticamente com 14 dias se não houver) ou voltam ao backlog. O status das tarefas não muda.
+2. Uma tarefa **pode não ter sprint** (backlog) e pertence a **no máximo um sprint aberto** (planejado ou ativo) por vez.
+3. Ao **encerrar**, as tarefas não concluídas **continuam registradas no sprint encerrado** e podem ser **compartilhadas com o próximo** sprint planejado (criado automaticamente com 14 dias se não houver), ou ficar sem sprint aberto (backlog). Assim o histórico de cada sprint mostra tudo o que passou por ele, e a tarefa mostra todos os sprints em que esteve. O status das tarefas não muda.
 4. O encerramento grava um resumo imutável: total, concluídas, levadas adiante e data.
 5. Burndown por número de tarefas restantes por dia, usando `completed_at` das tarefas.
 6. Criar, editar, iniciar, encerrar e planejar: **Admin e Manager**. Demais perfis apenas visualizam (confirmado em 17/12/2026).
@@ -30,11 +30,11 @@ Status: **proposta**. A interface está implementada em `src/` (modo demonstraç
 | POST | `/api/sprints` | Cria sprint planejado `{ name, goal?, startDate, endDate }`. |
 | PATCH | `/api/sprints/:id` | Edita `{ name?, goal?, startDate?, endDate? }`; `{ action: "start" }` inicia (409 se já houver ativo). |
 | POST | `/api/sprints/:id/close` | `{ carryTo: "next" \| "backlog" }`; retorna o resumo e o sprint de destino. |
-| PUT | `/api/sprints/:id/tasks` | `{ add?: string[], remove?: string[] }` move tarefas para o sprint ou de volta ao backlog. |
+| PUT | `/api/sprints/:id/tasks` | `{ add?: string[], remove?: string[] }` (só sprints abertos) move tarefas para o sprint, tirando-as do sprint aberto anterior, ou de volta ao backlog; vínculos com sprints encerrados não mudam. |
 
-`TaskSummary` passaria a incluir `sprint_id: string | null` (ou a listagem de sprints traz `taskIds`).
+`TaskSummary` passaria a incluir `sprint_ids: string[]` (todos os sprints da tarefa, em ordem; no máximo um aberto), ou a listagem de sprints traz `taskIds`.
 
-Tabelas sugeridas: `sprints (id, workspace_id, name, goal, start_date, end_date, state, closed_summary jsonb, created_by, created_at)` e `tasks.sprint_id` (FK opcional) — a definir pelo responsável pelo banco.
+Tabelas sugeridas: `sprints (id, workspace_id, name, goal, start_date, end_date, state, closed_summary jsonb, created_by, created_at)` e `task_sprints (task_id, sprint_id, added_at, carried_from_sprint_id)` — relação N:N, já que a tarefa levada adiante fica nos dois sprints — a definir pelo responsável pelo banco.
 
 ## Metas
 

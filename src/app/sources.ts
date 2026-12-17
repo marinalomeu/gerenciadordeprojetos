@@ -11,7 +11,11 @@ type ApiMethods = Pick<typeof api,
   | "createComment" | "updateComment" | "deleteComment"
   | "createExternalLink" | "deleteExternalLink"
   | "listTags" | "createTag" | "setTaskTags"
-  | "createTimeEntry" | "stopTimer" | "deleteTimeEntry">;
+  | "createTimeEntry" | "stopTimer" | "deleteTimeEntry"
+  | "listCustomFields" | "createCustomField" | "updateCustomField" | "deleteCustomField"
+  | "getTaskCustomFields" | "setTaskCustomFieldValues"
+  | "getTaskRecurrence" | "setTaskRecurrence" | "cancelTaskRecurrence"
+  | "listTaskDependencies" | "setTaskDependencies">;
 
 /**
  * Origem de dados da interface. "api" usa exclusivamente o cliente HTTP oficial
@@ -22,7 +26,7 @@ export interface WorkspaceSource extends ApiMethods {
   mode: "api" | "demo";
   listTasks(): Promise<TaskSummary[]>;
   listProjects(includeArchived?: boolean): Promise<ProjectSummary[]>;
-  /** Recursos ainda sem endpoint (histórico, dependências, estimativa). Só no modo demo. */
+  /** Recursos ainda sem endpoint (histórico, estimativa). Só no modo demo. */
   demoExtras?: DemoOnlyExtras;
 }
 

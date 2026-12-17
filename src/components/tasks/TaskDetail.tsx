@@ -1,22 +1,23 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  AlignLeft, CalendarCheck, CheckSquare, Clock, Copy, Hash, ListChecks, MessageSquare, Plus, Repeat, SlidersHorizontal, Tag, Trash2, X,
+  AlignLeft, CalendarCheck, CheckSquare, Clock, Copy, Hash, MessageSquare, Plus, Repeat, SlidersHorizontal, Tag, Trash2, X,
   History, Lock, AlertTriangle, Pencil, Rocket, Target, Users, UserRound
 } from "lucide-react";
 import type { TaskDetailResponse, TaskSummary } from "../../lib/api/contracts";
 import type { DemoTaskExtras } from "../../app/extras";
-import { closeTask, hrefTo, openTask, useRoute } from "../../app/router";
+import { closeTask, hrefTo, useRoute } from "../../app/router";
 import { useWorkspace } from "../../app/workspace";
 import { normalizeTaskTitle } from "../../lib/tasks/rules";
 import { appendChecklistItem, parseChecklist, removeChecklistLine, toggleChecklistLine } from "../../utils/checklist";
 import { formatDateTime, formatRelativeTime, normalizeDate } from "../../utils/dates";
 import { deadlineState, effectiveStatus, taskCode } from "../../utils/tasks";
-import { DeadlineBadge, EmptyState, PendingApiBadge, PendingApiNotice, ProgressBar, ProjectChip, Skeleton, Spinner, StatusBadge } from "../ui/atoms";
+import { DeadlineBadge, EmptyState, PendingApiNotice, ProgressBar, ProjectChip, Skeleton, Spinner } from "../ui/atoms";
 import { ConfirmDialog, Modal } from "../ui/Modal";
 import { useToast } from "../ui/Toast";
 import { AssigneePicker, DatePicker, PriorityPicker, ProjectPicker, StatusPicker } from "./pickers";
 import { copyTaskLink } from "./TaskCard";
 import { SprintField, TaskGoalsField } from "../planning/TaskPlanningFields";
+import { CustomFieldsSection, DependenciesSection, RecurrenceField } from "./advancedSections";
 import { CommentsPanel, LinksSection, Section, SubtasksSection, TagsField, TimeSection } from "./detailSections";
 
 function FieldRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -99,7 +100,8 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
 
   const titleDirty = normalizeTaskTitle(title) !== task.title;
   const descDirty = editingDesc && description !== (task.description ?? "");
-  const dirty = titleDirty || descDirty;
+  const [fieldsDirty, setFieldsDirty] = useState(false);
+  const dirty = titleDirty || descDirty || fieldsDirty;
   useEffect(() => { registerDirty(dirty); }, [dirty, registerDirty]);
 
   const status = effectiveStatus(task);
@@ -164,7 +166,7 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
           <FieldRow icon={<UserRound size={14} />} label="Criador">
             <span className="text-[12px]">{detail ? memberName(detail.task.created_by) ?? "Membro do workspace" : "—"}</span>
           </FieldRow>
-          <FieldRow icon={<Repeat size={14} />} label="Recorrência"><PendingApiBadge /></FieldRow>
+          <FieldRow icon={<Repeat size={14} />} label="Recorrência"><RecurrenceField task={task} canEdit={editable} /></FieldRow>
           <FieldRow icon={<Rocket size={14} />} label="Sprint"><SprintField task={task} editable={editable} /></FieldRow>
           <FieldRow icon={<Target size={14} />} label="Metas"><TaskGoalsField task={task} /></FieldRow>
         </div>
@@ -198,22 +200,12 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
           </div>}
           {detail ? <SubtasksSection taskId={task.id} detail={detail} canEdit={editable} /> : detailState === "loading" && <SectionSkeleton />}
 
-          <Section icon={<ListChecks size={15} />} title="Dependências">
-            {extras ? <div className="grid gap-3 sm:grid-cols-2">
-              {([["Depende de", extras.blockedBy], ["Bloqueia", extras.blocking]] as const).map(([label, list]) => <div key={label} className="rounded-xl border border-line p-3">
-                <p className="section-title mb-2">{label}</p>
-                {list.length ? list.map(d => <button key={d.id} onClick={() => openTask(d.id)} className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-[13px] hover:bg-canvas">
-                  <StatusBadge status={d.status} compact /><span className="truncate">{d.title}</span>
-                </button>) : <p className="text-[12px] text-muted">Nenhuma.</p>}
-              </div>)}
-              {extras.blockedBy.some(d => d.status !== "Done") && <p className="flex items-center gap-1.5 text-[12px] text-amber-700 sm:col-span-2"><AlertTriangle size={13} /> Há dependências em aberto. Isso sinaliza bloqueio, mas não impede alterações.</p>}
-            </div> : <PendingApiNotice feature="Dependências" />}
-          </Section>
+          <DependenciesSection task={task} canEdit={editable} />
 
           {detail ? <LinksSection taskId={task.id} detail={detail} canEdit={editable} /> : detailState === "loading" && <SectionSkeleton />}
           {detail ? <TimeSection taskId={task.id} detail={detail} canEdit={editable} estimateMinutes={extras ? extras.estimateMinutes : undefined} /> : detailState === "loading" && <SectionSkeleton />}
 
-          <Section icon={<SlidersHorizontal size={15} />} title="Campos personalizados"><PendingApiNotice feature="Campos personalizados" /></Section>
+          <CustomFieldsSection task={task} canEdit={editable} onDirtyChange={setFieldsDirty} />
 
           <p className="pt-2 text-[11px] text-muted">Criada em {formatDateTime(task.created_at)} · Atualizada {formatRelativeTime(task.updated_at)}{mode === "demo" && " · dados demonstrativos"}</p>
         </div>

@@ -10,6 +10,7 @@ import { TaskDetailHost } from "./components/tasks/TaskDetail";
 import { BrandLogo } from "./components/ui/BrandLogo";
 import { Spinner } from "./components/ui/atoms";
 import { ToastProvider } from "./components/ui/Toast";
+import { CustomFieldsPage } from "./pages/CustomFieldsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { GoalsPage } from "./pages/GoalsPage";
 import { SprintsPage } from "./pages/SprintsPage";
@@ -19,7 +20,7 @@ import { ProjectDetailPage, ProjectsPage } from "./pages/ProjectsPage";
 import { AllTasksPage, MyTasksPage } from "./pages/TasksPage";
 
 const TITLES: Record<string, string> = {
-  dashboard: "Dashboard", "my-tasks": "My Tasks", tasks: "All Tasks", projects: "Projects", sprints: "Sprints", goals: "Metas", team: "Team", trash: "Lixeira", settings: "Configurações"
+  dashboard: "Dashboard", "my-tasks": "My Tasks", tasks: "All Tasks", projects: "Projects", sprints: "Sprints", goals: "Metas", team: "Team", trash: "Lixeira", "custom-fields": "Campos personalizados", settings: "Configurações"
 };
 
 function Routes() {
@@ -35,6 +36,7 @@ function Routes() {
     case "projects": return second ? <ProjectDetailPage key={second} projectId={second} /> : <ProjectsPage />;
     case "team": return <TeamPage />;
     case "trash": return <TrashPage />;
+    case "custom-fields": return <CustomFieldsPage />;
     case "settings": return <SettingsPage />;
     default: return <NotFoundPage />;
   }

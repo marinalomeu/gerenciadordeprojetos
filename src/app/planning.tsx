@@ -21,7 +21,10 @@ interface PlanningContextValue {
   sprints: Sprint[];
   goals: Goal[];
   activeSprint: Sprint | null;
+  /** Sprint aberto (planejado ou ativo) da tarefa; null = backlog. */
   sprintOf(taskId: string): Sprint | null;
+  /** Todos os sprints por que a tarefa passou, do mais antigo ao atual. */
+  sprintsOf(taskId: string): Sprint[];
   tasksIn(sprintId: string): TaskSummary[];
   canManage: boolean;
   canCheckIn(goal: Goal): boolean;
@@ -40,7 +43,16 @@ interface PlanningContextValue {
 const PlanningContext = createContext<PlanningContextValue | null>(null);
 const uid = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
-function seed(tasks: TaskSummary[]): { sprints: Sprint[]; goals: Goal[]; membership: Record<string, string> } {
+/*
+ * Vínculo tarefa ↔ sprint (taskId → ids de sprint em ordem). Regras:
+ * - a tarefa pode não ter sprint nenhum (backlog);
+ * - pertence a no máximo UM sprint aberto (planejado ou ativo);
+ * - ao encerrar um sprint, a tarefa continua registrada nele e, se levada adiante,
+ *   passa a ser compartilhada com o próximo — o histórico dos dois sprints a inclui.
+ */
+type Membership = Record<string, string[]>;
+
+function seed(tasks: TaskSummary[]): { sprints: Sprint[]; goals: Goal[]; membership: Membership } {
   const today = todayISO();
   const activeStart = addDays(startOfWeek(today), -7);
   const sprints: Sprint[] = [
@@ -48,12 +60,14 @@ function seed(tasks: TaskSummary[]): { sprints: Sprint[]; goals: Goal[]; members
     { id: "sp-14", name: "Sprint 14", goal: "Entregar o relatório anual e preparar o evento de fim de ano", startDate: activeStart, endDate: addDays(activeStart, SPRINT_LENGTH_DAYS - 1), state: "active", closedSummary: null },
     { id: "sp-15", name: "Sprint 15", goal: null, startDate: addDays(activeStart, SPRINT_LENGTH_DAYS), endDate: addDays(activeStart, 2 * SPRINT_LENGTH_DAYS - 1), state: "planned", closedSummary: null }
   ];
-  const membership: Record<string, string> = {};
+  const membership: Membership = {};
   const open = tasks.filter(t => effectiveStatus(t) !== "Done");
   const done = tasks.filter(t => effectiveStatus(t) === "Done");
-  open.slice(0, 7).forEach(t => { membership[t.id] = "sp-14"; });
-  done.forEach(t => { membership[t.id] = "sp-14"; });
-  open.slice(7, 9).forEach(t => { membership[t.id] = "sp-15"; });
+  open.slice(0, 7).forEach(t => { membership[t.id] = ["sp-14"]; });
+  done.forEach(t => { membership[t.id] = ["sp-14"]; });
+  open.slice(7, 9).forEach(t => { membership[t.id] = ["sp-15"]; });
+  // Duas pendências do Sprint 13 foram levadas adiante: aparecem nos dois sprints.
+  open.slice(0, 2).forEach(t => { membership[t.id] = ["sp-13", "sp-14"]; });
 
   const { year, quarter } = quarterOf(today);
   const q = { kind: "quarter" as const, year, quarter };
@@ -97,7 +111,7 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
   const available = mode === "demo";
   const [sprints, setSprints] = useState<Sprint[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
-  const [membership, setMembership] = useState<Record<string, string>>({});
+  const [membership, setMembership] = useState<Membership>({});
   const seeded = useRef(false);
 
   useEffect(() => {
@@ -111,12 +125,14 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
   const canCheckIn = useCallback((goal: Goal) => canManage || (available && user.role !== "Viewer" && goal.owner?.kind === "person" && goal.owner.memberId === user.id), [canManage, available, user]);
 
   const sprintById = useMemo(() => new Map(sprints.map(s => [s.id, s])), [sprints]);
-  const sprintOf = useCallback((taskId: string) => { const id = membership[taskId]; return id ? sprintById.get(id) ?? null : null; }, [membership, sprintById]);
-  const tasksIn = useCallback((sprintId: string) => tasks.filter(t => membership[t.id] === sprintId), [tasks, membership]);
+  const sprintsOf = useCallback((taskId: string) => (membership[taskId] ?? []).map(id => sprintById.get(id)).filter((s): s is Sprint => !!s).sort((a, b) => a.startDate.localeCompare(b.startDate)), [membership, sprintById]);
+  const sprintOf = useCallback((taskId: string) => sprintsOf(taskId).find(s => s.state !== "closed") ?? null, [sprintsOf]);
+  const tasksIn = useCallback((sprintId: string) => tasks.filter(t => membership[t.id]?.includes(sprintId)), [tasks, membership]);
+  const isOpen = useCallback((id: string) => sprintById.get(id)?.state !== "closed", [sprintById]);
   const activeSprint = sprints.find(s => s.state === "active") ?? null;
 
   const value = useMemo<PlanningContextValue>(() => ({
-    available, sprints, goals, activeSprint, sprintOf, tasksIn, canManage, canCheckIn,
+    available, sprints, goals, activeSprint, sprintOf, sprintsOf, tasksIn, canManage, canCheckIn,
     createSprint(input) {
       if (!available) return null;
       const id = uid("sp");
@@ -131,7 +147,7 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
       notify("success", "Sprint iniciado.");
     },
     closeSprint(id, carryTo) {
-      const inSprint = tasks.filter(t => membership[t.id] === id);
+      const inSprint = tasks.filter(t => membership[t.id]?.includes(id));
       const pending = inSprint.filter(t => effectiveStatus(t) !== "Done");
       let next = [...sprints].filter(s => s.state === "planned").sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
       // Sem sprint planejado: cria automaticamente o próximo ciclo de 2 semanas para receber as pendências.
@@ -140,13 +156,22 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
       setSprints(list => [...list.map(s => s.id === id ? { ...s, state: "closed" as const, closedSummary: { total: inSprint.length, done: inSprint.length - pending.length, carriedOver: carryTo === "next" ? pending.length : 0, closedAt: new Date().toISOString() } } : s), ...(created ? [created] : [])]);
       setMembership(map => {
         const copy = { ...map };
-        pending.forEach(t => { if (carryTo === "next" && next) copy[t.id] = next.id; else delete copy[t.id]; });
+        // A tarefa permanece no sprint encerrado (histórico) e, se levada adiante, também entra no próximo.
+        if (carryTo === "next" && next) pending.forEach(t => { const list = copy[t.id] ?? []; if (!list.includes(next.id)) copy[t.id] = [...list, next.id]; });
         return copy;
       });
-      notify("success", carryTo === "next" && next ? `Sprint encerrado. ${pending.length} pendente(s) movida(s) para ${next.name}.` : `Sprint encerrado. ${pending.length} pendente(s) voltaram ao backlog.`);
+      notify("success", carryTo === "next" && next ? `Sprint encerrado. ${pending.length} pendente(s) também em ${next.name}.` : `Sprint encerrado. ${pending.length} pendente(s) voltaram ao backlog.`);
     },
     setTaskSprint(taskIds, sprintId) {
-      setMembership(map => { const copy = { ...map }; taskIds.forEach(id => { if (sprintId) copy[id] = sprintId; else delete copy[id]; }); return copy; });
+      // Só troca o sprint aberto; sprints encerrados por que a tarefa passou ficam no histórico.
+      setMembership(map => {
+        const copy = { ...map };
+        taskIds.forEach(id => {
+          const list = [...(copy[id] ?? []).filter(s => !isOpen(s)), ...(sprintId ? [sprintId] : [])];
+          if (list.length) copy[id] = list; else delete copy[id];
+        });
+        return copy;
+      });
     },
     createGoal(input) {
       if (!available) return null;
@@ -168,7 +193,7 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
     linkTasks(goalId, keyResultId, taskIds) {
       setGoals(list => list.map(g => g.id !== goalId ? g : { ...g, keyResults: g.keyResults.map(kr => kr.id === keyResultId ? { ...kr, taskIds } : kr) }));
     }
-  }), [available, sprints, goals, activeSprint, sprintOf, tasksIn, canManage, canCheckIn, tasks, membership, notify, user.id]);
+  }), [available, sprints, goals, activeSprint, sprintOf, tasksIn, canManage, canCheckIn, tasks, membership, notify, user.id, sprintsOf, isOpen]);
 
   return <PlanningContext.Provider value={value}>{children}</PlanningContext.Provider>;
 }

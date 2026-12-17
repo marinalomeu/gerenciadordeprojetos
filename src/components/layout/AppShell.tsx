@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Activity, CalendarDays, ChevronDown, CircleUser, FlaskConical, FolderKanban, LayoutDashboard, ListChecks, Lock, LogOut,
-  Menu, Plus, Rocket, Settings2, Target, Trash2, Users, X, type LucideIcon
+  Menu, Plus, Rocket, Settings2, SlidersHorizontal, Target, Trash2, Users, X, type LucideIcon
 } from "lucide-react";
 import { hrefTo, useRoute } from "../../app/router";
 import { useAuth } from "../../app/session";
@@ -25,6 +25,7 @@ const WORKSPACE_LINKS: NavLink[] = [
 const MANAGE_LINKS: NavLink[] = [
   { label: "Projects", icon: FolderKanban, href: hrefTo("/projects"), match: p => p === "/projects" },
   { label: "Team", icon: Users, href: hrefTo("/team"), match: p => p === "/team" },
+  { label: "Campos", icon: SlidersHorizontal, href: hrefTo("/custom-fields"), match: p => p === "/custom-fields" },
   { label: "Lixeira", icon: Trash2, href: hrefTo("/trash"), match: p => p === "/trash" }
 ];
 

@@ -59,12 +59,13 @@ function ActiveSprint({ sprint, onEdit, onClose }: { sprint: Sprint; onEdit(): v
   </section>;
 }
 
-function TaskLine({ task, onRemove, draggable, onDragStart }: { task: TaskSummary; onRemove?(): void; draggable?: boolean; onDragStart?(id: string): void }) {
+function TaskLine({ task, onRemove, draggable, onDragStart, note }: { task: TaskSummary; onRemove?(): void; draggable?: boolean; onDragStart?(id: string): void; note?: string | null }) {
   const due = normalizeDate(task.due_date);
   return <div draggable={draggable} onDragStart={e => { e.dataTransfer.setData("text/task-id", task.id); e.dataTransfer.effectAllowed = "move"; onDragStart?.(task.id); }}
     className={`group flex items-center gap-2.5 px-3 py-2 ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}>
     <StatusDot status={effectiveStatus(task)} size={8} />
     <button className="min-w-0 flex-1 truncate text-left text-[13px] hover:underline" onClick={() => openTask(task.id)}>{task.title}</button>
+    {note && <span className="hidden flex-none rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 sm:inline">{note}</span>}
     {task.priority !== "None" && <span title={task.priority} className="hidden sm:inline-flex"><PriorityFlag priority={task.priority} showLabel={false} /></span>}
     {due && <span className="hidden sm:inline"><DueLabel date={due} state={deadlineState(task)} compact /></span>}
     <AvatarStack people={task.assignees} size={20} />
@@ -74,7 +75,8 @@ function TaskLine({ task, onRemove, draggable, onDragStart }: { task: TaskSummar
 
 function Planning({ onCreate }: { onCreate(): void }) {
   const { tasks } = useWorkspace();
-  const { sprints, sprintOf, tasksIn, setTaskSprint, startSprint, canManage, activeSprint } = usePlanning();
+  const { sprints, sprintOf, sprintsOf, tasksIn, setTaskSprint, startSprint, canManage, activeSprint } = usePlanning();
+  const carriedFrom = (taskId: string) => { const past = sprintsOf(taskId).filter(x => x.state === "closed"); return past.length ? `veio do ${past[past.length - 1].name}` : null; };
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -121,7 +123,7 @@ function Planning({ onCreate }: { onCreate(): void }) {
           </header>
           <div className="divide-y divide-line/70">
             {list.length === 0 ? <p className="px-4 py-6 text-center text-[13px] text-muted">Arraste tarefas do backlog para cá.</p>
-              : list.map(t => <TaskLine key={t.id} task={t} onRemove={canManage ? () => setTaskSprint([t.id], null) : undefined} />)}
+              : list.map(t => <TaskLine key={t.id} task={t} note={carriedFrom(t.id)} onRemove={canManage ? () => setTaskSprint([t.id], null) : undefined} />)}
           </div>
         </section>;
       })}
@@ -130,18 +132,25 @@ function Planning({ onCreate }: { onCreate(): void }) {
 }
 
 function HistoryList() {
-  const { sprints } = usePlanning();
+  const { sprints, tasksIn, sprintsOf } = usePlanning();
   const closed = sprints.filter(s => s.state === "closed").sort((a, b) => b.endDate.localeCompare(a.endDate));
   if (!closed.length) return <div className="card"><EmptyState compact icon={<History size={20} />} title="Nenhum sprint encerrado" description="Os resumos aparecem aqui ao encerrar cada sprint." /></div>;
   return <div className="card divide-y divide-line">
     {closed.map(s => {
       const sum = s.closedSummary;
       const pct = sum && sum.total ? (sum.done / sum.total) * 100 : 0;
-      return <div key={s.id} className="grid items-center gap-3 px-5 py-3.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto]">
-        <div className="min-w-0"><p className="text-[13px] font-medium">{s.name} <span className="font-normal text-muted">· {range(s)}</span></p>{s.goal && <p className="truncate text-[12px] text-muted">{s.goal}</p>}</div>
-        <ProgressBar value={pct} color="#16a34a" label="Concluído" />
-        <p className="text-[12px] tabular-nums text-muted">{sum ? <><strong className="font-semibold text-ink">{sum.done}</strong> de {sum.total} concluídas{sum.carriedOver ? ` · ${sum.carriedOver} levadas adiante` : ""}</> : "—"}</p>
-      </div>;
+      const list = tasksIn(s.id);
+      const sharedWith = (taskId: string) => { const later = sprintsOf(taskId).filter(x => x.startDate > s.startDate); return later.length ? `também em ${later.map(x => x.name).join(", ")}` : null; };
+      return <details key={s.id} className="group/h">
+        <summary className="grid cursor-pointer list-none items-center gap-3 px-5 py-3.5 hover:bg-canvas/60 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto]">
+          <div className="min-w-0"><p className="text-[13px] font-medium">{s.name} <span className="font-normal text-muted">· {range(s)}</span></p>{s.goal && <p className="truncate text-[12px] text-muted">{s.goal}</p>}</div>
+          <ProgressBar value={pct} color="#16a34a" label="Concluído" />
+          <p className="text-[12px] tabular-nums text-muted">{sum ? <><strong className="font-semibold text-ink">{sum.done}</strong> de {sum.total} concluídas{sum.carriedOver ? ` · ${sum.carriedOver} levadas adiante` : ""}</> : "—"}</p>
+        </summary>
+        <div className="divide-y divide-line/70 border-t border-line/70 bg-canvas/40">
+          {list.length ? list.map(t => <TaskLine key={t.id} task={t} note={sharedWith(t.id)} />) : <p className="px-5 py-3 text-[12px] text-muted">As tarefas deste sprint não estão mais disponíveis.</p>}
+        </div>
+      </details>;
     })}
   </div>;
 }

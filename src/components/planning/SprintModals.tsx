@@ -65,11 +65,11 @@ export function CloseSprintModal({ sprint, onClose }: { sprint: Sprint; onClose(
         <legend className="field-label mb-1">O que fazer com as {pending.length} tarefas pendentes?</legend>
         <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 has-[:checked]:border-navy-700 has-[:checked]:bg-navy-50">
           <input type="radio" name="carry" className="mt-0.5" checked={carry === "next"} onChange={() => setCarry("next")} />
-          <span className="text-[13px]"><strong className="font-medium">Mover para {nextName}</strong><span className="block text-muted">{next ? "Continuam no próximo ciclo." : "O próximo sprint de 2 semanas será criado automaticamente."}</span></span>
+          <span className="text-[13px]"><strong className="font-medium">Levar para {nextName}</strong><span className="block text-muted">Ficam compartilhadas: continuam registradas em {sprint.name} e entram também em {nextName}.{next ? "" : " O próximo sprint de 2 semanas será criado automaticamente."}</span></span>
         </label>
         <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 has-[:checked]:border-navy-700 has-[:checked]:bg-navy-50">
           <input type="radio" name="carry" className="mt-0.5" checked={carry === "backlog"} onChange={() => setCarry("backlog")} />
-          <span className="text-[13px]"><strong className="font-medium">Devolver ao backlog</strong><span className="block text-muted">Ficam sem sprint até o próximo planejamento.</span></span>
+          <span className="text-[13px]"><strong className="font-medium">Devolver ao backlog</strong><span className="block text-muted">Continuam registradas em {sprint.name}, mas sem sprint aberto até o próximo planejamento.</span></span>
         </label>
       </fieldset> : <p className="text-[13px] text-ink">Todas as tarefas do sprint foram concluídas.</p>}
       <p className="text-[12px] text-muted">O status das tarefas não muda; o resumo do sprint fica guardado no histórico.</p>

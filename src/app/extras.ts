@@ -1,4 +1,3 @@
-import type { TaskStatus } from "../lib/api/contracts";
 
 /**
  * Recursos visuais cujo backend AINDA NÃO existe: histórico de atividades,
@@ -7,12 +6,9 @@ import type { TaskStatus } from "../lib/api/contracts";
  */
 export interface PersonRef { id: string; displayName: string }
 export interface ActivityEntry { id: string; actor: PersonRef; text: string; at: string }
-export interface DependencyRef { id: string; title: string; status: TaskStatus }
 
 export interface DemoTaskExtras {
   activity: ActivityEntry[];
-  blockedBy: DependencyRef[];
-  blocking: DependencyRef[];
   estimateMinutes: number | null;
 }
 
