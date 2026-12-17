@@ -12,7 +12,9 @@ describe("nextOccurrenceDate", () => {
     expect(nextOccurrenceDate("2026-12-18", "weekly", 2, [1])).toBe("2026-12-28");
   });
   it("clamps monthly dates to the last day of shorter months", () => {
-    expect(nextOccurrenceDate("2026-01-31", "monthly", 1)).toBe("2026-02-28");
+    expect(nextOccurrenceDate("2026-01-31", "monthly", 1, null, 31, true)).toBe("2026-02-28");
+    expect(nextOccurrenceDate("2026-02-28", "monthly", 1, null, 31, true)).toBe("2026-03-31");
+    expect(nextOccurrenceDate("2026-02-28", "monthly", 1, null, 30, false)).toBe("2026-03-30");
   });
   it("shifts date ranges without changing their duration", () => {
     expect(daysBetween("2026-12-17", "2026-12-20")).toBe(3);
