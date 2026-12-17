@@ -79,7 +79,7 @@ Classificações de prazo previstas:
 - **Done late:** tarefa concluída depois da data limite.
 - **No deadline:** tarefa sem data de entrega.
 
-A classificação deve ser calculada pelo sistema a partir do due date, status/data real de conclusão e data corrente. Tarefas sem prazo não devem ser tratadas como atrasadas. O fuso horário padrão e o tratamento de usuários em fusos diferentes ainda precisam ser definidos.
+A classificação deve ser calculada pelo sistema a partir do due date, status/data real de conclusão e data corrente. Tarefas sem prazo não devem ser tratadas como atrasadas. O workspace terá um fuso horário padrão, e cada usuário visualizará datas e horários no próprio fuso. Regras de configuração e armazenamento/conversão ainda serão detalhadas.
 
 ## 7. Prioridades oficiais
 
@@ -146,7 +146,7 @@ Confirmados ou previstos:
 - Responsáveis: de zero a três usuários por tarefa (máximo de três).
 - Criador.
 - Comentários.
-- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis, com percentual de progresso calculado a partir dos itens concluídos; o checklist não altera o status da tarefa. Tarefas podem ser recorrentes (diárias, semanais, mensais e personalizadas); ao concluir uma ocorrência, o sistema cria uma nova tarefa para a próxima ocorrência e preserva o histórico da anterior. Uma tarefa pode depender de várias tarefas simultaneamente. Dependências sinalizam bloqueio, mas não impedem alterações ou início manual. Etiquetas podem ser criadas e editadas por todos os colaboradores. Estimativa de duração e registro de tempo efetivamente gasto são individuais por tarefa e subtarefa; o tempo pode ser registrado por cronômetro (iniciar/pausar/finalizar) e por lançamento manual. O status da tarefa principal é manual e independente dos status das subtarefas; o sistema pode exibir o progresso agregado (por exemplo, 3 de 5 concluídas), mas não altera automaticamente o status da tarefa principal.
+- Subtarefas completas: cada subtarefa possui título e descrição, até três responsáveis, status, prioridade, Start date e Due date próprios, além de comentários e histórico próprios. A hierarquia é limitada a um nível: subtarefas não podem conter outras subtarefas. A descrição de qualquer tarefa ou subtarefa pode incluir um checklist de itens marcáveis, com percentual de progresso calculado a partir dos itens concluídos; o checklist não altera o status da tarefa. Tarefas podem ser recorrentes (diárias, semanais, mensais e personalizadas); ao concluir uma ocorrência, o sistema cria uma nova tarefa para a próxima ocorrência e preserva o histórico da anterior. Uma tarefa pode depender de várias tarefas simultaneamente. Dependências sinalizam bloqueio, mas não impedem alterações ou início manual. No detalhe da tarefa, devem existir listas de tarefas das quais ela depende e de tarefas que dependem dela. Etiquetas podem ser criadas e editadas por todos os colaboradores. Estimativa de duração e registro de tempo efetivamente gasto são individuais por tarefa e subtarefa; o tempo pode ser registrado por cronômetro (iniciar/pausar/finalizar) e por lançamento manual. Cada registro de tempo contém responsável, data, duração e descrição do trabalho realizado. Devem existir relatórios de tempo por pessoa, projeto e período. A visibilidade dos registros é controlada por permissões configuráveis. O status da tarefa principal é manual e independente dos status das subtarefas; o sistema pode exibir o progresso agregado (por exemplo, 3 de 5 concluídas), mas não altera automaticamente o status da tarefa principal.
 - Links externos relacionados à tarefa. Upload de arquivos não faz parte do MVP.
 - Histórico de alterações.
 
@@ -171,7 +171,7 @@ Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal 
 - O desenho técnico deve prever registro de autoria e auditoria das ações executadas por IA, escopos de permissão configuráveis e possibilidade de revogar o acesso.
 - Ainda precisam ser definidos o fluxo de conexão/autenticação, o escopo por projeto, se as permissões de IA podem ser mais restritas que as do usuário autorizador e como serão confirmadas ações destrutivas.
 
-A matriz detalhada de permissões, inclusive para comentários, links relacionados, configurações e exclusão definitiva/restauração, permanece em aberto.
+A matriz detalhada de permissões, inclusive para comentários, links relacionados, campos personalizados, registros de tempo, configurações e exclusão definitiva/restauração, permanece em aberto.
 
 ## 12. Interface e plataforma
 
@@ -185,7 +185,10 @@ A identidade visual, navegação definitiva e design system ainda serão definid
 
 ### Campos personalizados
 - O sistema permitirá campos personalizados globais (disponíveis transversalmente) e campos específicos de cada projeto.
-- Tipos de campo, validações, edição, filtros e permissões ainda serão detalhados.
+- Tipos confirmados para o MVP: texto curto, texto longo, número, data, seleção de opções, checkbox, URL e moeda.
+- A arquitetura deverá permitir a inclusão de novos tipos de campo no futuro.
+- A criação, edição e exclusão de campos seguirá permissões configuráveis por projeto.
+- Validações, opções de seleção, obrigatoriedade, valores padrão, filtros e comportamento de edição ainda serão detalhados.
 
 ## 13. Dashboard, indicadores e notificações
 
@@ -242,7 +245,7 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 
 1. Quais áreas/departamentos usarão o sistema e como a equipe poderá crescer além das cinco pessoas iniciais?
 2. (Resolvida) Uma tarefa pode ter até três responsáveis simultaneamente.
-3. (Parcialmente resolvida) Campos personalizados serão globais ou específicos por projeto; falta detalhar tipos, validações e permissões de criação.
+3. (Parcialmente resolvida) Campos personalizados globais e por projeto, tipos iniciais e gestão por permissões configuráveis definidos; faltam validações, obrigatoriedade, valores padrão e regras de filtro.
 4. O checklist da descrição terá algum comportamento automático ou permanecerá independente do status da tarefa?
 5. (Resolvida) Recorrência diária, semanal, mensal e personalizada; permite selecionar dias específicos da semana/mês e intervalos como a cada 10 dias.
 6. (Resolvida) Dashboard reúne resumo operacional, visão por projeto/responsável e produtividade.
@@ -253,8 +256,10 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 11. (Resolvida) Upload de arquivos fora do MVP; serão aceitos links externos.
 12. (Resolvida) Datas e horários são opcionais; o workspace terá um fuso padrão e cada usuário visualizará os horários no próprio fuso.
 13. (Resolvida) Ao marcar Done, registrar data/hora de conclusão com possibilidade de edição manual; tarefas podem ser reabertas mantendo histórico.
-14. (Resolvida) Haverá dependências múltiplas entre tarefas, com sinalização de bloqueio sem impedir ações manuais.
-17. (Parcialmente resolvida) Campos personalizados globais e por projeto estão confirmados; falta especificar tipos e regras.
+14. (Resolvida) Haverá dependências múltiplas entre tarefas, com sinalização de bloqueio sem impedir ações manuais; o detalhe exibirá listas de predecessoras e sucessoras.
+17. (Parcialmente resolvida) Campos personalizados globais e por projeto; tipos iniciais confirmados, com expansão futura. Faltam validações e regras detalhadas.
+18. (Parcialmente resolvida) Registros de tempo individuais e relatórios por pessoa/projeto/período definidos; visibilidade configurável, matriz específica pendente.
+19. (Resolvida) Momento de criação da próxima ocorrência recorrente configurável por série.
 15. Quais são os nomes e contextos dos dois projetos iniciais?
 16. Qual stack, identidade visual e ambiente de deploy serão adotados?
 
