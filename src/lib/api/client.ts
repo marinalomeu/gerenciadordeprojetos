@@ -208,6 +208,16 @@ export const api = {
     });
   },
 
+  listTaskDependencies(taskId: string) {
+    return request<{ dependencies: import("./contracts").TaskDependency[] }>(`/api/tasks/${encodeURIComponent(taskId)}/dependencies`);
+  },
+
+  setTaskDependencies(taskId: string, dependsOnTaskIds: string[]) {
+    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/dependencies`, {
+      method: "PUT", body: JSON.stringify({ dependsOnTaskIds })
+    });
+  },
+
   updateTask(id: string, input: UpdateTaskInput) {
     return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(id)}`, {
       method: "PATCH",
