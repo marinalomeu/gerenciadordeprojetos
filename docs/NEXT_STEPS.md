@@ -99,3 +99,21 @@ Depois, informe em uma frase a fase atual e prossiga pelo próximo item ainda n�
 
 ## Critério para considerar o MVP funcional
 Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem projeto; associar uma tarefa a múltiplos projetos sem duplicação; atribuir status, prioridade e datas opcionais; consultar todas as tarefas numa central; filtrar e buscar tarefas; e acompanhar tarefas em List, Board, Calendar e Workload views.
+
+## Diretrizes recém-aprovadas
+
+- [x] Custo recorrente obrigatório de R$ 0, com serviços e planos exclusivamente gratuitos e sem ativação paga sem autorização.
+- [x] Equipe inicial de três pessoas.
+- [x] Identidade visual off-white + azul escuro empoeirado, preservando cores semânticas funcionais.
+- [x] UX inspirada em ClickUp e Notion; logo oficial pendente de envio.
+- [x] Baseline funcional para Calendar, Workload, detalhe da tarefa, formulários, campos personalizados, tempo, Dashboard, notificações, permissões, IA, organização e configurações registrado no Product Brief.
+
+## Próximos passos revisados
+
+1. Receber a logo oficial e incorporá-la à identidade visual.
+2. Fechar os nomes/contextos dos dois projetos iniciais, caso devam aparecer no conteúdo de demonstração.
+3. Validar provedores e limites dos planos gratuitos, escolhendo stack sem custo recorrente e documentando limites/risco de cobrança.
+4. Consolidar matriz de permissões e critérios de aceite técnicos.
+5. Fechar autenticação e abordagem de integração IA compatíveis com custo zero.
+6. Produzir especificação funcional/técnica e protótipos dos fluxos principais.
+7. Implementar somente após aprovação explícita, em lotes testáveis.
