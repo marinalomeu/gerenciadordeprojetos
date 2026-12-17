@@ -74,8 +74,9 @@ export const api = {
     return request<OkResponse>("/api/auth/logout", { method: "POST" });
   },
 
-  listProjects() {
-    return request<ProjectListResponse>("/api/projects");
+  listProjects(includeArchived = false) {
+    const query = includeArchived ? "?includeArchived=true" : "";
+    return request<ProjectListResponse>(`/api/projects${query}`);
   },
 
   createProject(input: CreateProjectInput) {
