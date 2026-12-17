@@ -121,7 +121,10 @@ Criar uma área **All Tasks / Todas as tarefas** que reúna todas as tarefas da 
 
 ### Visualizações previstas
 - **List View:** tabela/listagem de tarefas.
-- **Board View:** Kanban organizado pelos sete status.
+- **Board View:** Kanban organizado sempre pelos sete status padrão, sem agrupamento alternativo. Cada cartão exibe título, prioridade, responsáveis, due date e projetos associados. Tarefas sem status definido são tratadas como Backlog.
+  - A movimentação entre colunas pode ser feita por drag-and-drop ou pela alteração de status no menu do cartão.
+  - Ações rápidas no cartão permitem alterar status, prioridade e responsáveis.
+
 - **Calendar View:** tarefas distribuídas por datas.
 - **Workload View:** distribuição das atividades por responsável.
 
