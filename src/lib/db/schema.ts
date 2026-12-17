@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, timestamp, date, boolean, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, text, timestamp, date, boolean, uniqueIndex, index, integer, jsonb, smallint, primaryKey } from "drizzle-orm/pg-core";
 
 export const workspaces = pgTable("workspaces", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -72,3 +72,121 @@ export const taskStatusHistory = pgTable("task_status_history", {
   toStatus: varchar("to_status", { length: 24 }).notNull(),
   changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow()
 });
+
+export const projectMembers = pgTable("project_members", {
+  projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  memberId: uuid("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
+  addedBy: uuid("added_by").notNull().references(() => members.id),
+  addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [primaryKey({ columns: [table.projectId, table.memberId] }), index("project_members_member_idx").on(table.memberId, table.projectId)]);
+
+export const taskSubtasks = pgTable("task_subtasks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 240 }).notNull(),
+  isCompleted: boolean("is_completed").notNull().default(false),
+  position: integer("position").notNull().default(0),
+  createdBy: uuid("created_by").notNull().references(() => members.id),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [index("task_subtasks_task_idx").on(table.taskId, table.position)]);
+
+export const taskComments = pgTable("task_comments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  authorId: uuid("author_id").notNull().references(() => members.id),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  editedAt: timestamp("edited_at", { withTimezone: true })
+}, table => [index("task_comments_task_idx").on(table.taskId, table.createdAt)]);
+
+export const tags = pgTable("tags", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id),
+  name: varchar("name", { length: 60 }).notNull(),
+  color: varchar("color", { length: 24 }).notNull().default("slate"),
+  createdBy: uuid("created_by").notNull().references(() => members.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [uniqueIndex("tags_workspace_name_uq").on(table.workspaceId, table.name)]);
+
+export const taskTags = pgTable("task_tags", {
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  tagId: uuid("tag_id").notNull().references(() => tags.id, { onDelete: "cascade" })
+}, table => [primaryKey({ columns: [table.taskId, table.tagId] })]);
+
+export const taskDependencies = pgTable("task_dependencies", {
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  dependsOnTaskId: uuid("depends_on_task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  createdBy: uuid("created_by").notNull().references(() => members.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [primaryKey({ columns: [table.taskId, table.dependsOnTaskId] })]);
+
+export const timeEntries = pgTable("time_entries", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  memberId: uuid("member_id").notNull().references(() => members.id),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+  durationSeconds: integer("duration_seconds"),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [index("time_entries_task_idx").on(table.taskId, table.startedAt), index("time_entries_member_idx").on(table.memberId, table.startedAt)]);
+
+export const customFieldDefinitions = pgTable("custom_field_definitions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id),
+  projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 100 }).notNull(),
+  fieldType: varchar("field_type", { length: 24 }).notNull(),
+  isRequired: boolean("is_required").notNull().default(false),
+  options: jsonb("options"),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  createdBy: uuid("created_by").notNull().references(() => members.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [index("custom_fields_scope_idx").on(table.workspaceId, table.projectId)]);
+
+export const taskCustomValues = pgTable("task_custom_values", {
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  fieldId: uuid("field_id").notNull().references(() => customFieldDefinitions.id, { onDelete: "cascade" }),
+  value: jsonb("value"),
+  updatedBy: uuid("updated_by").notNull().references(() => members.id),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [primaryKey({ columns: [table.taskId, table.fieldId] })]);
+
+export const taskRecurrenceRules = pgTable("task_recurrence_rules", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  frequency: varchar("frequency", { length: 16 }).notNull(),
+  intervalCount: integer("interval_count").notNull().default(1),
+  weekdays: smallint("weekdays").array(),
+  endsAt: date("ends_at"),
+  nextOccurrence: date("next_occurrence"),
+  createdBy: uuid("created_by").notNull().references(() => members.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+});
+
+export const taskExternalLinks = pgTable("task_external_links", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  url: text("url").notNull(),
+  label: varchar("label", { length: 160 }),
+  createdBy: uuid("created_by").notNull().references(() => members.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+});
+
+export const auditLogs = pgTable("audit_logs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id),
+  actorId: uuid("actor_id").references(() => members.id),
+  action: varchar("action", { length: 100 }).notNull(),
+  entityType: varchar("entity_type", { length: 40 }).notNull(),
+  entityId: uuid("entity_id"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [index("audit_logs_workspace_created_idx").on(table.workspaceId, table.createdAt)]);
+
+export const loginAttempts = pgTable("login_attempts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  emailHash: varchar("email_hash", { length: 64 }).notNull(),
+  attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull().defaultNow()
+}, table => [index("login_attempts_email_time_idx").on(table.emailHash, table.attemptedAt)]);
