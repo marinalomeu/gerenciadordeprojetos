@@ -51,7 +51,7 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
   const sql = neon(env.DATABASE_URL);
   const task = await getTrashTask(env.DATABASE_URL, params.id, member.workspace_id, member.id);
   if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
-  const authorized = member.role === "Admin" || member.role === "Manager" || task.createdBy === member.id;
+  const authorized = member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || task.createdBy === member.id);
   if (!authorized) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
 
   await sql.transaction([
