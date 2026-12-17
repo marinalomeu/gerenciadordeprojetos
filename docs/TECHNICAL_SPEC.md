@@ -498,18 +498,18 @@ O canal de entrega do link (e-mail transacional ou disponibilização controlada
 - Testar que usuários sem papel Admin não conseguem criar convites para a plataforma.
 
 
-## 23. Integrações de IA — decisão aprovada e detalhamento pendente
+## 23. Integração de IA — somente Claude
 
-A decisão D-143 a D-145, registrada em `docs/DECISIONS.md`, prevalece sobre propostas anteriores.
+A decisão D-148 em `docs/DECISIONS.md` restringe o MVP exclusivamente ao Claude. ChatGPT não faz parte do escopo atual.
 
-- Cada usuário poderá conectar sua própria conta do Claude e/ou ChatGPT. A conexão é individual por usuário; não será uma conta compartilhada da equipe nem uma credencial central custeada pela plataforma.
-- Cada conexão deve ter identidade própria, autorização explícita, escopos concedidos, estado de conexão e mecanismo de desconexão/revogação pelo próprio usuário.
-- Uma integração só poderá acessar projetos e tarefas que o usuário conectado pode acessar e executar operações que estejam simultaneamente permitidas pelas permissões do usuário e pelos escopos concedidos à integração.
+- Cada usuário conecta sua própria conta Claude; não haverá conta compartilhada da equipe nem credencial central custeada pela plataforma.
+- A conexão terá identidade própria, autorização explícita, escopos concedidos, estado de conexão e mecanismo de desconexão/revogação pelo próprio usuário.
+- A integração só poderá acessar projetos e tarefas que o usuário conectado pode acessar e executar operações permitidas simultaneamente pelas permissões do usuário e pelos escopos concedidos.
 - Operações previstas, condicionadas aos escopos: consultar projetos/tarefas; criar e editar tarefas e subtarefas; alterar status/prioridade; comentar; e excluir quando autorizado.
 - Registrar ator humano, integração utilizada, ação, entidade, instante e resultado em auditoria. Não registrar tokens, credenciais ou conteúdo sensível desnecessário.
 - A confirmação humana para ações destrutivas será configurável por conexão; execução sem confirmação exige habilitação explícita.
-- A plataforma não contratará nem pagará consumo de API da Anthropic ou OpenAI. O desenho deve utilizar mecanismos de conexão e limites da conta/serviço do próprio usuário, quando suportados. Não presumir que uma assinatura Claude/ChatGPT inclui acesso programático ou MCP remoto.
-- A POC deverá validar separadamente os mecanismos oficiais de conexão disponíveis para Claude e ChatGPT, autenticação/autorização, ciclo de vida de credenciais, revogação, limites, compatibilidade com MCP remoto e custo zero. Se uma das plataformas não oferecer um fluxo compatível, apresentar a limitação e alternativas antes de implementar.
+- A plataforma não contratará nem pagará consumo de API da Anthropic. O desenho utilizará mecanismos e limites da conta/serviço Claude do próprio usuário, quando suportados. Não presumir que uma assinatura Claude inclui acesso programático ou MCP remoto.
+- A POC validará o mecanismo oficial de conexão Claude, autenticação/autorização, ciclo de vida de credenciais, revogação, limites, compatibilidade com MCP remoto e custo zero.
 - Credenciais ficam exclusivamente no servidor/armazenamento seguro compatível; nunca no bundle frontend, localStorage, logs ou repositório. A API valida autorização e escopo em cada chamada.
 
 ## 24. Notificações adiadas
@@ -517,26 +517,20 @@ A decisão D-143 a D-145, registrada em `docs/DECISIONS.md`, prevalece sobre pro
 Notificações, central interna, push, lembretes, resumos, preferências de notificação e respectivos agendadores ficam fora do escopo ativo. Não implementar nem reservar recursos de infraestrutura para esses itens até retomada explícita do discovery. Referências anteriores a notificações nesta especificação e no modelo de dados ficam suspensas e não autorizam implementação.
 
 
-## 25.1. Resultado de validação de compatibilidade MCP (17/12/2026)
-
-### Claude
+## 25.1. Resultado de validação de compatibilidade MCP — Claude (17/12/2026)
 
 A documentação oficial da Anthropic confirma conectores personalizados por MCP remoto nos planos Free, Pro, Max, Ultra, Team e Enterprise. No Free, o usuário pode manter um conector personalizado. Cada usuário conecta e autentica sua própria conta; em Team/Enterprise, a organização pode precisar habilitar o conector antes da autenticação individual. O endpoint precisa ser público, HTTPS na porta 443, e acessível a partir da infraestrutura Anthropic.
-
-### ChatGPT
-
-A documentação oficial da OpenAI consultada confirma conexões a servidores MCP personalizados no ChatGPT Business e Enterprise/Edu. No Business, administradores/proprietários criam e publicam o app para o workspace; no Enterprise/Edu, administradores também controlam permissões por RBAC. O usuário final utiliza o app publicado, sujeito à autenticação configurada. A documentação não confirma suporte equivalente a servidores MCP personalizados em contas individuais Free, Plus ou Pro. Não prometer essa compatibilidade sem teste e sem revalidação dos requisitos de plano.
 
 ### Arquitetura candidata
 
 - Hospedar um endpoint MCP remoto em Cloudflare Workers, separado do frontend estático Pages, usando transporte Streamable HTTP.
 - Implementar autenticação OAuth por usuário e autorização server-side em cada chamada.
 - Reutilizar as regras de domínio e autorização do backend Neon; não duplicar regras de permissão dentro de cada ferramenta.
-- Cada token deve identificar o usuário humano e a conexão de IA; revogação da conexão deve invalidar o acesso subsequente.
+- Cada token deve identificar o usuário humano e a conexão Claude; revogação da conexão deve invalidar o acesso subsequente.
 - Não confiar em identidade informada pelo cliente MCP em parâmetros ou argumentos de ferramentas.
 - Não usar credencial compartilhada entre usuários nem expor segredos no navegador.
 - Cloudflare documenta servidor MCP remoto com OAuth via Workers. O plano Workers Free documenta 100.000 requisições/dia e 10 ms de CPU por requisição; a POC deve medir autenticação, validação de tokens, chamadas ao Neon e latência dentro desses limites.
-- Compatibilidade final com Claude e ChatGPT, inclusive OAuth/DCR, renovação de tokens, descoberta de ferramentas, operações de escrita e revogação, depende de teste real da POC.
+- Compatibilidade final com Claude, inclusive OAuth/DCR, renovação de tokens, descoberta de ferramentas, operações de escrita e revogação, depende de teste real da POC.
 
 ### Critérios de aceite da POC MCP
 
@@ -545,8 +539,7 @@ A documentação oficial da OpenAI consultada confirma conexões a servidores MC
 3. Revogar uma conexão e comprovar que chamadas subsequentes são recusadas.
 4. Testar permissões de leitura, criação, edição, comentários e exclusão, incluindo confirmação humana conforme configuração.
 5. Verificar que logs/auditoria não armazenam tokens nem conteúdo sensível desnecessário.
-6. Testar transporte Streamable HTTP e OAuth a partir do ambiente remoto dos clientes.
-7. Validar ChatGPT em workspace Business ou Enterprise/Edu, se houver acesso de teste disponível, confirmando fluxo por usuário e requisitos administrativos. Não contratar plano para a POC sem aprovação.
-8. Medir consumo de Workers Free e confirmar que nenhuma chamada a API de modelo da Anthropic/OpenAI é realizada pela plataforma.
+6. Testar transporte Streamable HTTP e OAuth a partir do ambiente remoto Claude.
+7. Medir consumo de Workers Free e confirmar que nenhuma chamada à API de modelo da Anthropic é realizada pela plataforma.
 
-A compatibilidade de ChatGPT em contas individuais Free/Plus/Pro permanece não confirmada e é uma limitação externa, não um defeito a ser contornado com API paga.
+ChatGPT não será incluído na POC nem no MVP. Sua eventual inclusão exigirá nova decisão explícita.
