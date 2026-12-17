@@ -150,7 +150,7 @@ Confirmados ou previstos:
 - Anexos e links relacionados.
 - Histórico de alterações.
 
-Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal e personalizada, incluindo seleção de dias específicos da semana/mês e intervalos personalizados (por exemplo, a cada 10 dias); dependências entre tarefas; múltiplas etiquetas por tarefa, com cores e filtros; estimativa de duração e registro de tempo efetivamente gasto. Ainda precisam ser detalhadas as regras de configuração de recorrências, representação visual das dependências e consolidação dos registros de tempo. O limite de responsáveis está definido: até três por tarefa.
+Campos e recursos adicionais confirmados: recorrência diária, semanal, mensal e personalizada, incluindo seleção de dias específicos da semana/mês e intervalos personalizados (por exemplo, a cada 10 dias); dependências entre tarefas; múltiplas etiquetas por tarefa, com cores e filtros; estimativa de duração e registro de tempo efetivamente gasto. Ao editar uma série recorrente, o usuário poderá escolher entre alterar somente a próxima ocorrência ou todas as ocorrências futuras. Excluir uma ocorrência remove somente aquela ocorrência e não cancela as próximas. O limite de responsáveis está definido: até três por tarefa.
 
 ## 11. Usuários, visibilidade e permissões
 
@@ -193,9 +193,15 @@ O Dashboard deve reunir as três dimensões de informação:
 
 ### Notificações
 - Canal confirmado para o MVP: notificações dentro da própria plataforma. WhatsApp está fora do escopo por enquanto.
-- Os eventos notificáveis devem ser configuráveis, com possibilidade de ativar/desativar cada tipo de evento.
+- Os eventos notificáveis devem ser configuráveis individualmente, com possibilidade de ativar/desativar cada tipo.
 - Eventos contemplados: atribuição de tarefa ao usuário; alteração de prazo ou responsável; comentário ou menção; prazo próximo; tarefa atrasada.
-- Preferências devem permitir que cada usuário controle quais eventos deseja receber.
+- Cada usuário poderá configurar também quais projetos deseja acompanhar.
+- Cada usuário poderá definir horários/períodos de recebimento, incluindo a possibilidade de concentrar avisos em resumos programados (por exemplo, resumo diário), em vez de receber tudo imediatamente.
+- As preferências de notificação combinam, portanto, tipos de evento, projetos acompanhados e programação/horários de entrega.
+
+### Lixeira e restauração
+- Tarefas excluídas permanecem na lixeira por 60 dias; após esse período, são removidas definitivamente.
+- Qualquer usuário que tenha permissão para visualizar a tarefa poderá restaurá-la.
 
 ## 14. Documentação contextual
 
@@ -233,14 +239,14 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 4. O checklist da descrição terá algum comportamento automático ou permanecerá independente do status da tarefa?
 5. (Resolvida) Recorrência diária, semanal, mensal e personalizada; permite selecionar dias específicos da semana/mês e intervalos como a cada 10 dias.
 6. (Resolvida) Dashboard reúne resumo operacional, visão por projeto/responsável e produtividade.
-7. (Resolvida) Notificações dentro da plataforma e via WhatsApp; eventos configuráveis. Definir provedor, custos, opt-in, templates e limites.
-8. Detalhar a matriz de permissões personalizáveis por perfil, usuário e projeto; definir acesso a comentários, anexos, configurações, exclusão definitiva e restauração.
+7. (Resolvida) Notificações exclusivamente internas no MVP, configuráveis por evento, projeto acompanhado e programação/horário de recebimento.
+8. Detalhar a matriz de permissões personalizáveis por perfil, usuário e projeto; definir acesso a comentários, anexos, configurações e exclusão definitiva. Retenção da lixeira (60 dias) e restauração por qualquer usuário com permissão de visualização estão definidas.
 9. Definir conexão e autenticação de Claude/ChatGPT, escopo por projeto, limites de autorização, auditoria e confirmação de exclusões.
 10. (Resolvida) Quatro visualizações no MVP: List, Board, Calendar e Workload. Cada usuário pode salvar filtros/visualizações pessoais; compartilhamento fica fora do MVP.
 11. Como serão tratados anexos: quais formatos, limites e armazenamento?
-12. (Resolvida) Datas e horários são opcionais; definir fuso horário padrão e tratamento de usuários em fusos diferentes.
+12. (Parcialmente resolvida) Datas e horários são opcionais; falta definir fuso horário padrão e tratamento de usuários em fusos diferentes.
 13. (Resolvida) Ao marcar Done, registrar data/hora de conclusão com possibilidade de edição manual; tarefas podem ser reabertas mantendo histórico.
-14. Há necessidade de dependências entre tarefas?
+14. (Resolvida) Haverá dependências múltiplas entre tarefas, com sinalização de bloqueio sem impedir ações manuais.
 15. Quais são os nomes e contextos dos dois projetos iniciais?
 16. Qual stack, identidade visual e ambiente de deploy serão adotados?
 
@@ -258,7 +264,7 @@ Priorizar:
 9. Dashboard com resumo operacional, visão por projeto/responsável e produtividade.
 10. Notificações exclusivamente internas, com eventos configuráveis.
 
-As quatro visualizações e as notificações internas definidas fazem parte do escopo do MVP. Integração com WhatsApp fica explicitamente fora do escopo por enquanto.
+As quatro visualizações e as notificações internas definidas fazem parte do escopo do MVP. Integração com canais externos fica fora do escopo por enquanto.
 
 ## 18. Regras para continuidade por qualquer agente ou conversa
 
