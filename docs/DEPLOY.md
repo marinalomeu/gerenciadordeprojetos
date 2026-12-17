@@ -25,17 +25,14 @@ O workflow **Database migrations** (`.github/workflows/database-migrate.yml`) ap
 
 ## 3. Cloudflare Pages (site + API)
 
-O deploy é feito pelo workflow **Deploy Cloudflare Pages** (`.github/workflows/deploy-pages.yml`), sem conectar o repositório pelo painel do Cloudflare.
+O repositório está conectado ao Cloudflare Pages pela integração com o GitHub (painel: Workers & Pages → Pages → Connect to Git).
 
-1. Em `https://dash.cloudflare.com/profile/api-tokens` → **Create Token** → **Custom token**: permissão **Account › Cloudflare Pages › Edit**, recurso da sua conta. Copie o token.
-2. Copie o **Account ID** (aparece na URL do painel, `dash.cloudflare.com/<account id>/…`, ou em *Account home*).
-3. Adicione no GitHub (Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `BOOTSTRAP_SECRET` (frase longa e aleatória; guarde-a).
-
-O workflow cria o projeto `gerenciador-projetos` se não existir, copia `DATABASE_URL`/`DATABASE_URL_PREVIEW`/`BOOTSTRAP_SECRET` para as variáveis secretas do Pages (produção e preview) e publica:
-- push na `main` → `https://gerenciador-projetos.pages.dev` (banco de produção);
-- pull request → `https://<branch>.gerenciador-projetos.pages.dev` (banco `preview`).
-
-A pasta `functions/` vira a API em `/api/*`.
+- Production branch `main` · Build command `npm run build` · Output `dist` · variável `NODE_VERSION=22`.
+- **Settings → Variables and Secrets** (tipo *Secret*):
+  - Production: `DATABASE_URL` (branch `main` do Neon) e `BOOTSTRAP_SECRET`;
+  - Preview: `DATABASE_URL` (branch `preview` do Neon) e `BOOTSTRAP_SECRET`.
+- A `main` publica em `https://<projeto>.pages.dev`; cada branch/PR ganha `https://<branch>.<projeto>.pages.dev`, ligado ao banco `preview`.
+- A pasta `functions/` vira a API em `/api/*`. O `.npmrc` (legacy-peer-deps) é necessário para o `npm install` do build.
 
 ## 4. Primeiro acesso
 
