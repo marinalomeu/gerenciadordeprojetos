@@ -1,6 +1,6 @@
 # Sprints e metas — proposta de produto e contrato
 
-Status: **proposta**. A interface está implementada em `src/` (modo demonstração em memória). Nenhum endpoint existe ainda; no modo API as telas mostram "aguardando API" e nada é salvo. Este documento orienta o desenho do backend e precisa ser aprovado antes de virar decisão em `DECISIONS.md`.
+Status: **implementado** (D-153). Banco em `drizzle/migrations/0004_sprints_goals.sql`; API em `functions/api/planning.ts`, `sprints*`, `sprint-tasks.ts` e `goals*`. No modo demonstração o estado continua só em memória.
 
 ## Definições acordadas com a responsável pelo produto (17/12/2026)
 
@@ -10,6 +10,25 @@ Status: **proposta**. A interface está implementada em `src/` (modo demonstraç
 - **Metas** medidas por **número-alvo**, **tarefas vinculadas** e **resultados-chave (OKR)**.
 - **Período das metas**: **trimestre** (Q1–Q4) ou **datas livres**.
 - Tipos de meta: **da área** (gerais, não dependem de um projeto), **de projeto** e **de pessoa ou cargo**.
+
+
+## API implementada
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| GET | `/api/planning` | Retrato completo: `sprints`, `taskSprints` (`taskId, sprintId, carriedFrom`) e `goals` (com `keyResults` e `checkIns`). Respeita projetos restritos. |
+| POST | `/api/sprints` | Cria sprint planejado `{ name, goal?, startDate, endDate }`. |
+| PATCH | `/api/sprints/:id` | Edita `{ name?, goal?, startDate?, endDate? }`; `{ action: "start" }` inicia (409 se já houver ativo). Sprint encerrado não muda. |
+| POST | `/api/sprints/:id/close` | `{ carryTo: "next" \| "backlog" }`; grava o resumo e, com `next`, compartilha as pendências com o próximo planejado (cria "Sprint N+1" de 14 dias se não houver). |
+| PUT | `/api/sprint-tasks` | `{ taskIds, sprintId \| null }`: coloca as tarefas no sprint aberto (saindo do aberto anterior) ou no backlog. |
+| POST | `/api/goals` | Cria meta (formato `Goal` sem `id`, `checkIns`, `createdBy`, `createdAt`). |
+| PATCH | `/api/goals/:id` | Substitui os dados; resultados-chave com o mesmo `id` mantêm o histórico. |
+| DELETE | `/api/goals/:id` | Exclui a meta e o histórico. |
+| POST | `/api/goals/:id/check-ins` | `{ keyResultId, value, note? }` (só resultados numéricos). |
+| PUT | `/api/goals/:id/key-result-tasks` | `{ keyResultId, taskIds }`. |
+
+Permissões: Admin e Manager planejam; check-in também pela pessoa responsável (exceto Viewer); todos leem.
+
 
 ## Sprints
 

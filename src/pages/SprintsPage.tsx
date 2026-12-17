@@ -8,7 +8,7 @@ import { PageHeader } from "../components/layout/AppShell";
 import { Burndown } from "../components/planning/Burndown";
 import { CloseSprintModal, SprintFormModal } from "../components/planning/SprintModals";
 import { TaskViews } from "../components/tasks/TaskViews";
-import { AvatarStack, DueLabel, EmptyState, PendingApiNotice, PriorityFlag, ProgressBar, Skeleton, StatusDot } from "../components/ui/atoms";
+import { AvatarStack, DueLabel, EmptyState, PriorityFlag, ProgressBar, Skeleton, StatusDot } from "../components/ui/atoms";
 import { formatShort, normalizeDate } from "../utils/dates";
 import { burndown, sprintDaysLeft, sprintStats, type Sprint } from "../utils/planning";
 import { deadlineState, effectiveStatus, matchesSearch } from "../utils/tasks";
@@ -175,10 +175,7 @@ export function SprintsPage() {
           className={`flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1 text-[13px] font-medium ${tab === t.id ? "border-navy-900 text-navy-950" : "border-transparent text-muted hover:text-ink"}`}><t.icon size={15} />{t.label}</button>)}
       </nav>
     </PageHeader>
-    {!available ? <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8"><div className="card p-6">
-      <PendingApiNotice feature="Sprints">Ainda não há endpoints para sprints. A proposta de contrato está em docs/SPRINTS_E_METAS.md; nada é salvo enquanto isso.</PendingApiNotice>
-    </div></div>
-    : status === "loading" ? <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8"><Skeleton className="h-64" /></div>
+    {!available || status === "loading" ? <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8"><Skeleton className="h-64" /></div>
     : <>
       {tab !== "history" && <div className="mx-auto max-w-[1500px] px-4 pt-6 md:px-8">
         {activeSprint ? <ActiveSprint sprint={activeSprint} onEdit={() => setForm({ sprint: activeSprint })} onClose={() => setClosing(activeSprint)} />

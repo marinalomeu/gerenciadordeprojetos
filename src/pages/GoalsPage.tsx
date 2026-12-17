@@ -7,7 +7,7 @@ import { useWorkspace } from "../app/workspace";
 import { PageHeader } from "../components/layout/AppShell";
 import { GoalFormModal } from "../components/planning/GoalFormModal";
 import { GoalRow } from "../components/planning/goalParts";
-import { EmptyState, PendingApiNotice, ProjectChip, Skeleton } from "../components/ui/atoms";
+import { EmptyState, ProjectChip, Skeleton } from "../components/ui/atoms";
 import { todayISO } from "../utils/dates";
 import { expectedProgress, goalHealth, goalProgress, HEALTH_META, overlaps, quarterOf, quarterRange, type Goal, type GoalHealth, type GoalKind } from "../utils/planning";
 
@@ -92,7 +92,7 @@ export function GoalsPage() {
     </PageHeader>
 
     <div className="mx-auto max-w-[1300px] space-y-4 px-4 py-6 md:px-8">
-      {!available ? <div className="card p-6"><PendingApiNotice feature="Metas">Ainda não há endpoints para metas e resultados-chave. A proposta de contrato está em docs/SPRINTS_E_METAS.md; nada é salvo enquanto isso.</PendingApiNotice></div>
+      {!available ? <Skeleton className="h-64" />
         : status === "loading" ? <Skeleton className="h-64" />
         : <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">

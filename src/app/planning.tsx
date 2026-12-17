@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { TaskSummary } from "../lib/api/contracts";
+import { api } from "../lib/api/client";
 import { useToast } from "../components/ui/Toast";
 import { addDays, startOfWeek, todayISO } from "../utils/dates";
 import { expectedProgress, nextSprintDates, nextSprintName, quarterOf, SPRINT_LENGTH_DAYS, type CheckIn, type Goal, type KeyResult, type Sprint } from "../utils/planning";
@@ -8,9 +9,8 @@ import { useAuth } from "./session";
 import { useWorkspace } from "./workspace";
 
 /*
- * Sprints e metas ainda não têm endpoints. No modo demonstração o estado vive só em memória;
- * no modo API as telas mostram a experiência com o aviso "aguardando API" e nada é salvo.
- * Contrato sugerido: docs/SPRINTS_E_METAS.md.
+ * Sprints e metas. No modo API tudo é salvo pelo servidor (GET /api/planning + rotas de
+ * sprints e metas, docs/SPRINTS_E_METAS.md); no modo demonstração o estado vive só em memória.
  */
 
 export type GoalInput = Omit<Goal, "id" | "checkIns" | "createdBy" | "createdAt">;
@@ -105,21 +105,51 @@ function seed(tasks: TaskSummary[]): { sprints: Sprint[]; goals: Goal[]; members
 }
 
 export function PlanningProvider({ children }: { children: ReactNode }) {
-  const { mode, tasks, status } = useWorkspace();
+  const { mode, tasks, status, handleError } = useWorkspace();
   const { user } = useAuth();
   const { notify } = useToast();
-  const available = mode === "demo";
+  const isApi = mode === "api";
+  const [available, setAvailable] = useState(!isApi);
   const [sprints, setSprints] = useState<Sprint[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [membership, setMembership] = useState<Membership>({});
   const seeded = useRef(false);
 
+  /** Modo API: o retrato completo vem de GET /api/planning e é recarregado após cada alteração. */
+  const reload = useCallback(async () => {
+    if (!isApi) return;
+    try {
+      const snapshot = await api.getPlanning();
+      const map: Membership = {};
+      snapshot.taskSprints.forEach(link => { (map[link.taskId] ??= []).push(link.sprintId); });
+      setSprints(snapshot.sprints);
+      setGoals(snapshot.goals);
+      setMembership(map);
+      setAvailable(true);
+    } catch (err) {
+      handleError(err, "Não foi possível carregar sprints e metas.");
+    }
+  }, [isApi, handleError]);
+
   useEffect(() => {
-    if (!available || seeded.current || status !== "ready" || !tasks.length) return;
+    if (isApi) { if (status === "ready" && !seeded.current) { seeded.current = true; void reload(); } return; }
+    if (seeded.current || status !== "ready" || !tasks.length) return;
     seeded.current = true;
     const data = seed(tasks);
     setSprints(data.sprints); setGoals(data.goals); setMembership(data.membership);
-  }, [available, status, tasks]);
+  }, [isApi, status, tasks, reload]);
+
+  /** Executa a alteração no servidor e recarrega; em caso de erro avisa e recarrega o estado real. */
+  const run = useCallback(async (action: () => Promise<unknown>, success?: string | ((result: unknown) => string)) => {
+    try {
+      const result = await action();
+      await reload();
+      if (success) notify("success", typeof success === "function" ? success(result) : success);
+    } catch (err) {
+      handleError(err);
+      void reload();
+    }
+  }, [reload, notify, handleError]);
 
   const canManage = available && (user.role === "Admin" || user.role === "Manager");
   const canCheckIn = useCallback((goal: Goal) => canManage || (available && user.role !== "Viewer" && goal.owner?.kind === "person" && goal.owner.memberId === user.id), [canManage, available, user]);
@@ -131,22 +161,38 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
   const isOpen = useCallback((id: string) => sprintById.get(id)?.state !== "closed", [sprintById]);
   const activeSprint = sprints.find(s => s.state === "active") ?? null;
 
+  /** Formato enviado à API (sem campos calculados pelo servidor). */
+  const goalPayload = (input: GoalInput) => ({ ...input, keyResults: input.keyResults.map(kr => ({ ...kr, taskIds: kr.type === "tasks" ? kr.taskIds : [] })) });
+
   const value = useMemo<PlanningContextValue>(() => ({
     available, sprints, goals, activeSprint, sprintOf, sprintsOf, tasksIn, canManage, canCheckIn,
     createSprint(input) {
       if (!available) return null;
+      if (isApi) { void run(() => api.createSprint(input), `${input.name} criado.`); return null; }
       const id = uid("sp");
       setSprints(list => [...list, { ...input, id, state: "planned", closedSummary: null }]);
       notify("success", `${input.name} criado.`);
       return id;
     },
-    updateSprint(id, input) { setSprints(list => list.map(s => s.id === id ? { ...s, ...input } : s)); notify("success", "Sprint atualizado."); },
+    updateSprint(id, input) {
+      if (isApi) { void run(() => api.updateSprint(id, input), "Sprint atualizado."); return; }
+      setSprints(list => list.map(s => s.id === id ? { ...s, ...input } : s)); notify("success", "Sprint atualizado.");
+    },
     startSprint(id) {
       if (sprints.some(s => s.state === "active")) { notify("error", "Encerre o sprint ativo antes de iniciar outro."); return; }
+      if (isApi) { void run(() => api.updateSprint(id, { action: "start" }), "Sprint iniciado."); return; }
       setSprints(list => list.map(s => s.id === id ? { ...s, state: "active" } : s));
       notify("success", "Sprint iniciado.");
     },
     closeSprint(id, carryTo) {
+      if (isApi) {
+        void run(() => api.closeSprint(id, carryTo), result => {
+          const r = result as Awaited<ReturnType<typeof api.closeSprint>>;
+          const pending = r.summary.total - r.summary.done;
+          return r.nextSprint ? `Sprint encerrado. ${pending} pendente(s) também em ${r.nextSprint.name}.` : `Sprint encerrado. ${pending} pendente(s) voltaram ao backlog.`;
+        });
+        return;
+      }
       const inSprint = tasks.filter(t => membership[t.id]?.includes(id));
       const pending = inSprint.filter(t => effectiveStatus(t) !== "Done");
       let next = [...sprints].filter(s => s.state === "planned").sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
@@ -163,26 +209,43 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
       notify("success", carryTo === "next" && next ? `Sprint encerrado. ${pending.length} pendente(s) também em ${next.name}.` : `Sprint encerrado. ${pending.length} pendente(s) voltaram ao backlog.`);
     },
     setTaskSprint(taskIds, sprintId) {
+      if (!taskIds.length) return;
       // Só troca o sprint aberto; sprints encerrados por que a tarefa passou ficam no histórico.
-      setMembership(map => {
+      const apply = (map: Membership) => {
         const copy = { ...map };
         taskIds.forEach(id => {
           const list = [...(copy[id] ?? []).filter(s => !isOpen(s)), ...(sprintId ? [sprintId] : [])];
           if (list.length) copy[id] = list; else delete copy[id];
         });
         return copy;
-      });
+      };
+      setMembership(apply);
+      if (isApi) void run(() => api.setSprintTasks(taskIds, sprintId));
     },
     createGoal(input) {
       if (!available) return null;
+      if (isApi) { void run(() => api.createGoal(goalPayload(input)), "Meta criada."); return null; }
       const id = uid("g");
       setGoals(list => [...list, { ...input, id, checkIns: [], createdBy: user.id, createdAt: new Date().toISOString() }]);
       notify("success", "Meta criada.");
       return id;
     },
-    updateGoal(id, input) { setGoals(list => list.map(g => g.id === id ? { ...g, ...input } : g)); notify("success", "Meta atualizada."); },
-    deleteGoal(id) { setGoals(list => list.filter(g => g.id !== id)); notify("success", "Meta excluída."); },
+    updateGoal(id, input) {
+      if (isApi) {
+        const current = goals.find(g => g.id === id);
+        if (!current) return;
+        const { id: _id, checkIns: _c, createdBy: _b, createdAt: _a, ...rest } = current;
+        void run(() => api.updateGoal(id, goalPayload({ ...rest, ...input })), "Meta atualizada.");
+        return;
+      }
+      setGoals(list => list.map(g => g.id === id ? { ...g, ...input } : g)); notify("success", "Meta atualizada.");
+    },
+    deleteGoal(id) {
+      if (isApi) { void run(() => api.deleteGoal(id), "Meta excluída."); return; }
+      setGoals(list => list.filter(g => g.id !== id)); notify("success", "Meta excluída.");
+    },
     checkIn(goalId, keyResultId, value, note) {
+      if (isApi) { void run(() => api.goalCheckIn(goalId, { keyResultId, value, note }), "Progresso atualizado."); return; }
       setGoals(list => list.map(g => g.id !== goalId ? g : {
         ...g,
         keyResults: g.keyResults.map(kr => kr.id === keyResultId ? { ...kr, current: value } : kr),
@@ -192,8 +255,9 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
     },
     linkTasks(goalId, keyResultId, taskIds) {
       setGoals(list => list.map(g => g.id !== goalId ? g : { ...g, keyResults: g.keyResults.map(kr => kr.id === keyResultId ? { ...kr, taskIds } : kr) }));
+      if (isApi) void run(() => api.setKeyResultTasks(goalId, keyResultId, taskIds));
     }
-  }), [available, sprints, goals, activeSprint, sprintOf, tasksIn, canManage, canCheckIn, tasks, membership, notify, user.id, sprintsOf, isOpen]);
+  }), [available, sprints, goals, activeSprint, sprintOf, tasksIn, canManage, canCheckIn, tasks, membership, notify, user.id, sprintsOf, isOpen, isApi, run]);
 
   return <PlanningContext.Provider value={value}>{children}</PlanningContext.Provider>;
 }

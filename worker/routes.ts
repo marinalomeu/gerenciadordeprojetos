@@ -29,10 +29,28 @@ import * as r24 from "../functions/api/tasks/[id]/time-entries/[entryId]";
 import * as rMembers from "../functions/api/members";
 import * as rMember from "../functions/api/members/[id]";
 import * as rPassword from "../functions/api/auth/password";
+import * as rPlanning from "../functions/api/planning";
+import * as rSprints from "../functions/api/sprints";
+import * as rSprint from "../functions/api/sprints/[id]";
+import * as rSprintClose from "../functions/api/sprints/[id]/close";
+import * as rSprintTasks from "../functions/api/sprint-tasks";
+import * as rGoals from "../functions/api/goals";
+import * as rGoal from "../functions/api/goals/[id]";
+import * as rGoalCheckIns from "../functions/api/goals/[id]/check-ins";
+import * as rGoalKrTasks from "../functions/api/goals/[id]/key-result-tasks";
 import * as r25 from "../functions/api/trash";
 import * as r26 from "../functions/api/trash/[id]";
 
 export const ROUTES: Route[] = [
+  route("/api/sprints/:id/close", rSprintClose),
+  route("/api/goals/:id/check-ins", rGoalCheckIns),
+  route("/api/goals/:id/key-result-tasks", rGoalKrTasks),
+  route("/api/sprints/:id", rSprint),
+  route("/api/goals/:id", rGoal),
+  route("/api/sprints", rSprints),
+  route("/api/sprint-tasks", rSprintTasks),
+  route("/api/goals", rGoals),
+  route("/api/planning", rPlanning),
   route("/api/tasks/:id/comments/:commentId", r14),
   route("/api/tasks/:id/links/:linkId", r18),
   route("/api/tasks/:id/subtasks/:subtaskId", r21),
