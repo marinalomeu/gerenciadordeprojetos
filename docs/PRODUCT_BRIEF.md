@@ -133,6 +133,13 @@ As visualizações devem operar sobre os mesmos registros de tarefas; não criar
 
 A lista é uma direção inicial. Dashboard, My Tasks, All Tasks, Projects, Calendar, Indicators e Team compõem a estrutura funcional prevista, com priorização de All Tasks, Projects e gestão de usuários.
 
+### Criação, duplicação e modelos de tarefas
+- A criação terá dois fluxos: formulário rápido e formulário completo.
+- Título, status e prioridade são obrigatórios; demais campos permanecem sujeitos às regras já definidas.
+- Ao criar uma tarefa dentro de um projeto, ele será associado automaticamente. O usuário poderá adicionar outros projetos no mesmo fluxo.
+- A duplicação permitirá selecionar quais elementos da tarefa original serão copiados.
+- Haverá modelos de tarefas globais, disponíveis para toda a equipe.
+
 ## 10. Campos e recursos de tarefa já identificados
 
 Confirmados ou previstos:
