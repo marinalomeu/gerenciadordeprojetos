@@ -17,7 +17,7 @@ async function getTrashTask(databaseUrl: string, id: string, workspaceId: string
     WHERE t.id = ${id}::uuid AND t.workspace_id = ${workspaceId} AND t.deleted_at IS NOT NULL
     LIMIT 1
   `;
-  return (rows as Array<{ id: string; createdBy: string; can_view: boolean }>)[0];
+  return (rows as unknown as Array<{ id: string; createdBy: string; can_view: boolean }>)[0];
 }
 
 export const onRequestPatch = async ({ request, env, params }: Context): Promise<Response> => {
