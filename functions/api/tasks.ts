@@ -79,9 +79,11 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   const queries = [
     sql`INSERT INTO tasks (id, workspace_id, title, description, status, priority, start_date, due_date, created_by)
       VALUES (${taskId}::uuid, ${member.workspace_id}::uuid, ${input.title}, ${input.description ?? null},
-      ${input.status}, ${input.priority}, ${input.startDate ?? null}, ${input.dueDate ?? null}, ${member.id}::uuid)`,
+      ${input.status}, ${input.priority}, ${input.startDate ?? null}, ${input.dueDate ?? null}, ${member.id}::uuid)
+      RETURNING id`,
     ...input.projectIds.map(projectId => sql`INSERT INTO task_projects (task_id, project_id) VALUES (${taskId}::uuid, ${projectId}::uuid)`),
     ...input.assigneeIds.map(memberId => sql`INSERT INTO task_assignees (task_id, member_id) VALUES (${taskId}::uuid, ${memberId}::uuid)`),
+    sql`UPDATE tasks SET completed_at = now() WHERE id = ${taskId}::uuid AND ${input.status === "Done"}`,
     sql`INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
       VALUES (${taskId}::uuid, ${member.id}::uuid, NULL, ${input.status})`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
