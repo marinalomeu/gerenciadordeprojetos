@@ -39,7 +39,7 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-033 | Os perfis e permissões devem ser personalizáveis; os quatro papéis-base não formam uma matriz rígida. | Confirmada |
 | D-034 | Deve ser possível autorizar Claude e/ou ChatGPT a criar, editar e excluir tarefas. A integração deve ter identidade própria, auditoria, escopos configuráveis e revogação; detalhes de conexão e limites ainda serão especificados. | Requisito confirmado; desenho de segurança pendente |
 | D-035 | O Dashboard deve reunir resumo operacional, visão por projeto/responsável e indicadores de produtividade, incluindo entregas no prazo e tempo estimado versus realizado. | Confirmada |
-| D-036 | Notificações serão disponibilizadas dentro da plataforma e via WhatsApp. | Confirmada; integração técnica pendente |
+| D-036 | Notificações serão disponibilizadas dentro da plataforma e via WhatsApp. | Superada pela D-040; WhatsApp fora do escopo do MVP |
 | D-037 | Os eventos notificáveis (atribuição, alteração de prazo/responsável, comentário/menção, prazo próximo e atraso) serão configuráveis pelo usuário. | Confirmada |
 | D-038 | List, Board, Calendar e Workload Views fazem parte do MVP. | Confirmada |
 | D-039 | Cada usuário poderá salvar filtros e visualizações personalizadas privadas; compartilhamento com a equipe não entra no MVP. | Confirmada |
@@ -48,6 +48,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-042 | Ao marcar uma tarefa como Done, registrar data/hora de conclusão com possibilidade de edição manual. Reabertura é permitida e deve preservar o histórico. | Confirmada |
 | D-043 | Exclusão de tarefas deve enviar o item para uma lixeira, permitindo restauração; regras de exclusão definitiva ainda serão definidas. | Confirmada |
 | D-044 | Recorrência personalizada deve permitir selecionar dias específicos da semana e do mês e configurar intervalos próprios (ex.: a cada 10 dias). | Confirmada |
+| D-045 | Tarefas permanecem na lixeira por 60 dias; após esse prazo, são removidas definitivamente. | Confirmada |
+| D-046 | Qualquer usuário com permissão para visualizar uma tarefa pode restaurá-la da lixeira. | Confirmada |
+| D-047 | Ao editar uma tarefa recorrente, o usuário escolhe entre alterar somente a próxima ocorrência ou todas as ocorrências futuras. | Confirmada |
+| D-048 | Excluir uma ocorrência recorrente remove somente aquela ocorrência; as próximas ocorrências permanecem ativas. | Confirmada |
+| D-049 | Preferências de notificações internas permitem configurar tipos de evento, projetos acompanhados e horários/programação de recebimento, incluindo resumos periódicos. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -69,7 +74,12 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Start date e Due date são opcionais e independentes; cada um pode incluir data e horário opcionais.
 - Ao concluir uma tarefa, registrar data/hora com edição manual permitida; reabertura mantém histórico.
 - Exclusão de tarefas envia para lixeira restaurável; política de exclusão definitiva ainda será detalhada.
-- Notificações do MVP são exclusivamente internas; WhatsApp está fora do escopo por enquanto.
+- Notificações do MVP são exclusivamente internas; canais externos estão fora do escopo por enquanto.
+- Preferências de notificação abrangem tipos de evento, projetos acompanhados e programação/horários de recebimento.
+- Tarefas permanecem na lixeira por 60 dias; após esse prazo, são removidas definitivamente.
+- Qualquer usuário com permissão para visualizar a tarefa pode restaurá-la.
+- Ao editar uma série recorrente, é possível alterar somente a próxima ocorrência ou todas as futuras.
+- Excluir uma ocorrência recorrente não cancela as próximas ocorrências.
 - Recorrência personalizada aceita dias específicos da semana/mês e intervalos definidos pelo usuário.
 - Nenhuma data de entrega significa No deadline, não atraso.
 - Os sete status e cinco prioridades listados acima são os valores padrão aprovados.
