@@ -258,7 +258,7 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 
 - **D-130 — Neon como backend PostgreSQL:** Neon substitui Supabase como provedor de banco de dados do MVP. Usar Neon Free, sem ativar plano pago ou serviço com cobrança sem autorização explícita. Esta decisão substitui a escolha anterior de Supabase registrada em D-126 e a justificativa D-129.
 - **D-131 — Camada server-side:** a aplicação React/Vite não acessará Neon diretamente do navegador. Cloudflare Pages Functions será a camada intermediária proposta para API, autenticação de requisições, autorização por usuário/projeto e acesso ao banco. A viabilidade e limites gratuitos devem ser validados em protótipo antes da implementação completa.
-- **D-132 — Neon Auth:** Neon Managed Better Auth é a opção preferencial para autenticação, sujeita à validação do fluxo completo e da integração com Pages Functions. A autenticação não concede automaticamente autorização sobre tarefas/projetos; a API deverá validar permissões em cada operação.
+- **D-132 — Neon Auth (SUPersedida por D-149):** a preferência anterior por Neon Managed Better Auth foi cancelada. O MVP usará três contas manuais com e-mail/senha e sessão server-side. A API continuará validando permissões em cada operação.
 - **D-133 — Cotas e proteção contra cobrança:** operar somente dentro do Neon Free. Referência consultada em dezembro de 2026: 100 CU-hours/projeto/mês, 1 GB Postgres/projeto, 5 GB de transferência pública/projeto/mês, 10 branches/projeto, até 60.000 MAU em Managed Better Auth, scale-to-zero após 5 minutos, 6 horas de histórico de restauração e uma snapshot manual. Monitorar cotas; ao esgotá-las, aceitar indisponibilidade temporária até renovação ou solicitar aprovação antes de qualquer upgrade. Manter backup/exportação externa testada.
 
 - **D-126 e D-128 — Supersedidas:** a arquitetura Supabase e suas limitações específicas deixam de ser vigentes. Permanecem válidas as decisões gerais de Cloudflare Pages, React/Vite/TypeScript, subdomínio gratuito, custo zero e monitoramento.
@@ -275,10 +275,7 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 
 ## Bootstrap inicial e convites — D-139 a D-142
 
-- **D-139 — Cadastro inicial protegido:** não haverá cadastro público. O primeiro Admin será criado por procedimento de bootstrap protegido, executável uma única vez, com segredo temporário mantido exclusivamente no ambiente server-side. Após a criação do primeiro Admin, o bootstrap será desabilitado.
-- **D-140 — Convites para a plataforma:** somente Admin pode convidar/cadastrar novos usuários. O convite é individual, vinculado ao e-mail informado, usa token seguro de uso único e expira após sete dias. A pessoa acessa o link, confirma sua identidade e configura a conta; o convite é então consumido. Admin pode revogar convites pendentes.
-- **D-141 — Convites para projetos:** criador do projeto, gestores e Admin podem adicionar ao projeto usuários que já pertencem à plataforma. Esse fluxo não cria contas nem substitui o convite de plataforma.
-- **D-142 — Segurança e auditoria de convites:** registrar quem convidou, destinatário, data, validade, consumo ou revogação. Tokens não devem ser armazenados em texto puro; invalidar convites consumidos, expirados ou revogados. O mecanismo de entrega do link deve respeitar custo zero e será validado na POC; não contratar serviço de e-mail sem aprovação.
+- **D-139 a D-142 — Bootstrap e convites (SUPersedidos por D-149):** os fluxos de primeiro Admin, convites de plataforma e convites de projeto não serão implementados no MVP. Haverá três contas criadas manualmente. A associação dos três usuários aos projetos será feita na configuração inicial; mudanças posteriores serão administrativas.
 
 
 ## Integrações de IA e adiamento de notificações — D-143 a D-145
