@@ -14,7 +14,7 @@ Construir uma aplicação web responsiva para três pessoas inicialmente, com mo
 - Hospedagem: Cloudflare Pages, inicialmente em subdomínio gratuito `*.pages.dev`.
 - API server-side: Cloudflare Pages Functions (runtime Workers), sujeita a prova de conceito e validação das cotas gratuitas.
 - Banco: Neon PostgreSQL, plano Free.
-- Autenticação preferencial: Neon Managed Better Auth, sujeita à validação de cadastro/convite, login, sessão, recuperação, logout e verificação de token na API.
+- Autenticação: login fechado para exatamente três contas cadastradas manualmente (e-mail autorizado + senha), sem provedor externo, cadastro público, convites ou recuperação automatizada. Sessão validada exclusivamente no servidor.
 - Acesso a dados: Drizzle ORM e driver serverless do Neon na camada server-side; migrations SQL/Drizzle versionadas no GitHub.
 - Validação de entrada: Zod ou alternativa equivalente.
 - Estilização: Tailwind CSS e componentes acessíveis.
@@ -63,8 +63,7 @@ Os limites e políticas dos fornecedores mudam; revalidar antes do deploy e peri
 ```text
 Browser
   └── React + Vite + TypeScript (Cloudflare Pages)
-        ├── Neon Managed Better Auth client (sessão/login; se aprovado após POC)
-        └── Cloudflare Pages Functions (API server-side)
+        └── Cloudflare Pages Functions (login fechado, sessão, autorização e API server-side)
               ├── valida JWT/sessão e origem da requisição
               ├── aplica autorização por usuário, workspace e projeto
               ├── valida payloads e regras de domínio
@@ -147,11 +146,11 @@ A definição exata de colunas, índices, constraints, chaves estrangeiras e pol
 ## 8. Segurança e autorização
 
 ### Autenticação
-- Neon Managed Better Auth é a opção preferencial, condicionada à prova de conceito.
-- Cadastro/convites devem ser controlados por administradores; desativação de usuário deve bloquear novos acessos e invalidar/revogar sessões conforme as capacidades suportadas.
-- Pages Functions valida JWT emitido pelo Neon Auth (JWKS/issuer) em toda requisição protegida.
-- Perfis e permissões do produto ficam em tabelas próprias controladas, não em metadata editável pelo usuário.
-- O token de autenticação não substitui a autorização de acesso a projetos e tarefas.
+- Exatamente três contas serão cadastradas manualmente pela administração. O e-mail deve existir na lista de contas ativas e a senha deve corresponder ao hash armazenado; não existe rota pública de cadastro.
+- Armazenar somente hash de senha com Argon2id (ou scrypt se houver limitação comprovada do runtime). Nunca armazenar senha em texto puro.
+- Criar sessão opaca, aleatória e validada no servidor; cookie Secure, HttpOnly e SameSite adequado. Não guardar credencial de sessão em localStorage.
+- Aplicar limitação de tentativas e mensagem de erro genérica. Desativação/troca manual de senha revoga sessões existentes.
+- Perfis e permissões ficam em tabelas próprias; a sessão identifica o usuário, mas não concede acesso automático a qualquer tarefa/projeto.
 
 ### Autorização e RLS
 - Toda rota da API deve autenticar a sessão e aplicar autorização granular por operação.
@@ -467,87 +466,55 @@ Nenhuma infraestrutura foi provisionada e nenhuma migration foi aplicada. A pró
 
 ## 22. Bootstrap inicial e gestão de convites
 
-### Primeiro administrador
+### Gestão manual das três contas
 
-- Não haverá cadastro público nem endpoint aberto de criação de workspace/usuário.
-- O primeiro Admin será criado por procedimento de bootstrap protegido, executável uma única vez.
-- O segredo temporário de bootstrap fica exclusivamente em variável/secret server-side; nunca no bundle do frontend, repositório ou logs.
-- O bootstrap verifica que ainda não existe Admin/instalação inicializada, cria o primeiro Admin e marca o procedimento como consumido de forma transacional e irreversível pelo fluxo normal da aplicação.
-- Após a criação, desabilitar o bootstrap. Não permitir que o workspace fique sem Admin ativo: a última conta Admin não pode ser removida ou rebaixada antes da promoção de outra.
-
-### Convite para a plataforma
-
-1. Admin informa o e-mail e seleciona o perfil-base.
-2. Backend gera token criptograficamente seguro, de uso único, armazena somente hash e associa ao e-mail, perfil, emissor e validade de sete dias.
-3. O destinatário abre o link, confirma controle do e-mail por mecanismo de autenticação compatível e configura a conta.
-4. Consumo do convite e criação/associação do membro devem ocorrer de forma transacional; convite expirado, revogado ou já consumido é rejeitado.
-5. Admin pode revogar convites pendentes e consultar seu estado.
-
-O canal de entrega do link (e-mail transacional ou disponibilização controlada para compartilhamento pelo Admin) será escolhido na POC, priorizando custo zero. Não contratar provedor nem ativar serviço pago sem aprovação expressa.
-
-### Convite para projeto
-
-- Criador do projeto, gestores e Admin podem adicionar usuários já cadastrados na plataforma, respeitando permissões e visibilidade do projeto.
-- Adicionar membro a projeto não cria conta nem concede perfil global diferente.
-- Remoção de membro deve revogar imediatamente o acesso ao projeto.
-
-### Auditoria e testes obrigatórios
-
-- Registrar emissor, destinatário, data de criação, expiração, consumo e revogação, sem registrar token em texto puro.
-- Testar bootstrap concorrente (somente uma execução pode vencer), reuso de segredo, tentativa após inicialização, token inválido/expirado/revogado/consumido, e-mail diferente do destinatário, revogação e inclusão em projeto sem membership na plataforma.
-- Testar que usuários sem papel Admin não conseguem criar convites para a plataforma.
-
+- A implantação inicial terá exatamente três contas criadas manualmente por procedimento administrativo controlado.
+- Cada conta terá e-mail autorizado, senha definida manualmente e perfil global atribuído.
+- Não haverá signup, convites, bootstrap público, verificação de e-mail, recuperação automática ou login social.
+- Mudanças de e-mail, senha, perfil ou estado ativo serão administrativas e registradas em auditoria.
+- O backend deve negar sessão a e-mails inexistentes ou contas inativas; respostas de login serão genéricas para não enumerar contas.
+- As três contas não eliminam autorização funcional: papéis, permissões globais e acesso a projetos continuam sendo verificados em toda operação.
 
 ## 23. Integração de IA — somente Claude
 
-A decisão D-148 em `docs/DECISIONS.md` restringe o MVP exclusivamente ao Claude. ChatGPT não faz parte do escopo atual.
+A decisão D-148 restringe o MVP exclusivamente ao Claude. ChatGPT não faz parte do escopo atual.
 
-- Cada usuário conecta sua própria conta Claude; não haverá conta compartilhada da equipe nem credencial central custeada pela plataforma.
-- A conexão terá identidade própria, autorização explícita, escopos concedidos, estado de conexão e mecanismo de desconexão/revogação pelo próprio usuário.
-- A integração só poderá acessar projetos e tarefas que o usuário conectado pode acessar e executar operações permitidas simultaneamente pelas permissões do usuário e pelos escopos concedidos.
-- Operações previstas, condicionadas aos escopos: consultar projetos/tarefas; criar e editar tarefas e subtarefas; alterar status/prioridade; comentar; e excluir quando autorizado.
-- Registrar ator humano, integração utilizada, ação, entidade, instante e resultado em auditoria. Não registrar tokens, credenciais ou conteúdo sensível desnecessário.
-- A confirmação humana para ações destrutivas será configurável por conexão; execução sem confirmação exige habilitação explícita.
-- A plataforma não contratará nem pagará consumo de API da Anthropic. O desenho utilizará mecanismos e limites da conta/serviço Claude do próprio usuário, quando suportados. Não presumir que uma assinatura Claude inclui acesso programático ou MCP remoto.
-- A POC validará o mecanismo oficial de conexão Claude, autenticação/autorização, ciclo de vida de credenciais, revogação, limites, compatibilidade com MCP remoto e custo zero.
-- Credenciais ficam exclusivamente no servidor/armazenamento seguro compatível; nunca no bundle frontend, localStorage, logs ou repositório. A API valida autorização e escopo em cada chamada.
+- A POC atual valida localmente um servidor MCP com ferramentas de leitura e escrita sobre dados sintéticos.
+- A identidade de demonstração é configurada no servidor local; não é enviada como argumento de ferramenta nem aceita por header arbitrário do cliente.
+- Na integração real, a identidade será derivada da sessão já validada pelo backend e as ferramentas reutilizarão as mesmas regras de autorização do produto.
+- Claude só poderá acessar tarefas e projetos visíveis ao usuário conectado e executar ações que esse usuário já tenha permissão para realizar.
+- A auditoria identificará o ator humano, a ferramenta, a entidade, o instante e o resultado, sem registrar senhas, tokens ou segredos.
+- A POC local não usa banco real, não publica endpoint e não conclui conexão com claude.ai.
+- A conexão remota de Claude poderá exigir OAuth do protocolo MCP, que é distinto do login humano simplificado do produto. Não implementar essa camada nem provisionar recursos remotos até a POC local ser aprovada e haver decisão específica.
+- Não contratar nem custear API da Anthropic; não presumir que uma assinatura Claude inclui acesso programático ou MCP remoto.
 
 ## 24. Notificações adiadas
 
 Notificações, central interna, push, lembretes, resumos, preferências de notificação e respectivos agendadores ficam fora do escopo ativo. Não implementar nem reservar recursos de infraestrutura para esses itens até retomada explícita do discovery. Referências anteriores a notificações nesta especificação e no modelo de dados ficam suspensas e não autorizam implementação.
 
 
-## 25.1. Resultado de validação de compatibilidade MCP — Claude (17/12/2026)
+## 25.1. POC local do servidor MCP — Claude (17/12/2026)
 
-A documentação oficial da Anthropic confirma conectores personalizados por MCP remoto nos planos Free, Pro, Max, Ultra, Team e Enterprise. No Free, o usuário pode manter um conector personalizado. Cada usuário conecta e autentica sua própria conta; em Team/Enterprise, a organização pode precisar habilitar o conector antes da autenticação individual. O endpoint precisa ser público, HTTPS na porta 443, e acessível a partir da infraestrutura Anthropic.
+Foi criada uma POC isolada em `experiments/claude-mcp-poc/`, baseada no SDK TypeScript oficial MCP v2 e no helper `createMcpHandler` do Cloudflare Agents SDK.
 
-### Arquitetura candidata
+### Escopo implementado no repositório
 
-- Hospedar um endpoint MCP remoto em Cloudflare Workers, separado do frontend estático Pages, usando transporte Streamable HTTP.
-- Usar Workers OAuth Provider v1 como base para OAuth 2.1; Claude oferece identidade OAuth publicada (CIMD) e registro dinâmico. O provider Cloudflare suporta CIMD e DCR, mas CIMD exige habilitação e a flag `global_fetch_strictly_public`.
-- Preferir papéis separados de Authorization Server e Resource Server, ligados por Service Binding; o Authorization Server requer KV para persistência.
-- A rota `/authorize` é código da aplicação: o provider OAuth não autentica a pessoa. Deve validar a sessão humana e apresentar consentimento. A integração da sessão Neon Managed Better Auth nesse fluxo é um gate técnico obrigatório.
-- No desenvolvimento local, o provider aceita URLs HTTP em loopback; isso permite testar OAuth/MCP localmente com MCP Inspector, mas não substitui teste remoto. Claude conecta ao endpoint a partir da infraestrutura Anthropic, exigindo HTTPS público na porta 443, salvo túnel corporativo.
-- Implementar autenticação OAuth por usuário e autorização server-side em cada chamada.
-- Reutilizar as regras de domínio e autorização do backend Neon; não duplicar regras de permissão dentro de cada ferramenta.
-- Cada token deve identificar o usuário humano e a conexão Claude; revogação da conexão deve invalidar o acesso subsequente.
-- Não confiar em identidade informada pelo cliente MCP em parâmetros ou argumentos de ferramentas.
-- Não usar credencial compartilhada entre usuários nem expor segredos no navegador.
-- Cloudflare documenta servidor MCP remoto com OAuth via Workers. O plano Workers Free documenta 100.000 requisições/dia e 10 ms de CPU por requisição; a POC deve medir autenticação, validação de tokens, chamadas ao Neon e latência dentro desses limites.
-- Compatibilidade final com Claude, inclusive OAuth/DCR, renovação de tokens, descoberta de ferramentas, operações de escrita e revogação, depende de teste real da POC.
+- Worker local com transporte MCP Streamable HTTP.
+- Ferramentas `list_my_tasks`, `create_task` e `update_task_status`.
+- Dois workspaces sintéticos para validar isolamento.
+- Identidade de demonstração configurada no ambiente do Worker, sem aceitar identidade nos argumentos das ferramentas.
+- Auditoria em memória de operações de escrita e tentativas negadas.
+- Testes unitários para listagem isolada, bloqueio de acesso cruzado e auditoria.
 
-### Critérios de aceite da POC MCP
+### Limites atuais
 
-1. Conectar uma conta individual Claude Free e executar leitura e escrita permitidas.
-2. Confirmar que um segundo usuário não acessa tarefas/projetos do primeiro.
-3. Revogar uma conexão e comprovar que chamadas subsequentes são recusadas.
-4. Testar permissões de leitura, criação, edição, comentários e exclusão, incluindo confirmação humana conforme configuração.
-5. Verificar que logs/auditoria não armazenam tokens nem conteúdo sensível desnecessário.
-6. Testar transporte Streamable HTTP e OAuth a partir do ambiente remoto Claude.
-7. Medir consumo de Workers Free e confirmar que nenhuma chamada à API de modelo da Anthropic é realizada pela plataforma.
+- Não usa Neon, não usa dados reais e não persiste dados.
+- Não há login de usuário integrado; o ator é fixado no ambiente local apenas para a POC.
+- Não há OAuth MCP, endpoint público, deploy ou conexão concluída com Claude.
+- A instalação de dependências, testes e typecheck ainda precisam ser executados em ambiente com acesso ao npm. Não considerar a POC validada até os resultados serem registrados.
+- A conexão remota do Claude poderá exigir OAuth do protocolo MCP. Essa questão fica separada da autenticação humana do produto e será tratada somente após a validação local.
 
-O plano completo da POC, incluindo gates e etapas local/remota, está em [docs/CLAUDE_MCP_POC.md](CLAUDE_MCP_POC.md). ChatGPT não será incluído na POC nem no MVP. Sua eventual inclusão exigirá nova decisão explícita.
-
+O guia de execução está em [experiments/claude-mcp-poc/README.md](../experiments/claude-mcp-poc/README.md). O plano de etapas e gates está em [docs/CLAUDE_MCP_POC.md](CLAUDE_MCP_POC.md).
 
 ## Autenticação simplificada do MVP — D-149 (2026-12-17)
 
