@@ -65,7 +65,7 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
           ${input.fieldType}, ${input.isRequired}, ${JSON.stringify(input.fieldType === "select" ? input.options : null)}::jsonb, ${member.id}::uuid)`,
       sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
         VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'custom_field.created', 'custom_field', ${id}::uuid,
-          jsonb_build_object('name', ${input.name}, 'fieldType', ${input.fieldType}, 'projectId', ${input.projectId ?? null}))`
+          jsonb_build_object('name', ${input.name}::text, 'fieldType', ${input.fieldType}::text, 'projectId', ${input.projectId ?? null}::text))`
     ]);
   } catch {
     return Response.json({ error: "Não foi possível criar o campo. Verifique se já existe uma definição equivalente." }, { status: 409 });

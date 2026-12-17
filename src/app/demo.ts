@@ -1,4 +1,5 @@
 import type {
+  WorkspaceMember,
   CustomFieldDefinition, ProjectDetailResponse, ProjectMember, ProjectSummary, SessionUser, TaskDetailResponse, TaskPriority, TaskRecurrence, TaskStatus, TaskSummary, WorkspaceTag
 } from "../lib/api/contracts";
 import { ApiError } from "../lib/api/client";
@@ -452,6 +453,17 @@ export function createDemoSource(): WorkspaceSource {
       return delay({ deleted: true as const });
     },
     // ---------- Dependências ----------
+    async listMembers() {
+      const roles: Record<string, WorkspaceMember["role"]> = { "demo-ana": "Admin", "demo-bruno": "Manager", "demo-carla": "Collaborator" };
+      return { maxMembers: 3, members: people.map(p => ({ id: p.id, displayName: p.displayName, email: p.email, role: roles[p.id] ?? "Collaborator", createdAt: "2026-11-01T12:00:00.000Z" })) };
+    },
+    async createMember(input) {
+      if (people.length >= 3) throw new ApiError("O workspace já tem 3 pessoas, o limite atual.", 409);
+      if (people.some(p => p.email === input.email.toLowerCase())) throw new ApiError("Já existe uma pessoa com este e-mail.", 409);
+      const id = `demo-m-${Date.now().toString(36)}`;
+      people.push({ id, displayName: input.displayName, email: input.email.toLowerCase() });
+      return { id, created: true };
+    },
     async listTaskDependencies(taskId) {
       return delay({ dependencies: (dependencies.get(taskId) ?? []).flatMap(id => {
         const t = tasks.find(x => x.id === id);

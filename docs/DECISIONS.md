@@ -301,6 +301,7 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 
 | ID | Decisão | Estado |
 |---|---|---|
+| D-151 | O bootstrap aceita de uma a três contas (ao menos um Admin). Contas restantes são criadas depois pelo Admin em Equipe (`POST /api/members`), respeitando o limite de três contas ativas por workspace; não há convite nem cadastro público. Refina D-149. | Confirmada |
 | D-149 | O acesso ao MVP será fechado para exatamente três contas cadastradas manualmente por um administrador. Login por e-mail e senha; sem cadastro público, convites, OAuth ou provedor externo de identidade. E-mails não cadastrados não podem iniciar sessão. Senhas serão armazenadas somente como hashes seguros; sessões serão validadas no servidor. | Confirmada |
 
 D-149 substitui, para o MVP, os fluxos anteriores de bootstrap, convites e Neon Managed Better Auth. A autorização funcional por papel e projeto continua válida; esta decisão simplifica somente a autenticação e o provisionamento das três contas.

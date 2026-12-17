@@ -10,12 +10,14 @@ const memberInput = z.object({
   password: z.string().min(12).max(128),
   role: z.enum(["Admin", "Manager", "Collaborator", "Viewer"])
 });
+// D-149: até três contas. A configuração inicial aceita 1 a 3; as demais podem ser criadas
+// depois por um Admin em POST /api/members.
 const inputSchema = z.object({
   workspaceName: z.string().trim().min(1).max(120),
-  users: z.array(memberInput).length(3)
+  users: z.array(memberInput).min(1).max(3)
 }).superRefine((value, context) => {
   const emails = value.users.map(user => user.email.toLowerCase());
-  if (new Set(emails).size !== 3) context.addIssue({ code: "custom", message: "Os três e-mails devem ser diferentes.", path: ["users"] });
+  if (new Set(emails).size !== emails.length) context.addIssue({ code: "custom", message: "Os e-mails devem ser diferentes.", path: ["users"] });
   if (value.users.filter(user => user.role === "Admin").length < 1) {
     context.addIssue({ code: "custom", message: "É necessário definir ao menos um Admin.", path: ["users"] });
   }
@@ -36,14 +38,13 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   let body: unknown;
   try { body = await request.json(); } catch { return Response.json({ error: "Dados inválidos." }, { status: 400 }); }
   const parsed = inputSchema.safeParse(body);
-  if (!parsed.success) return Response.json({ error: "Informe um workspace e exatamente três contas válidas, com ao menos um Admin." }, { status: 400 });
+  if (!parsed.success) return Response.json({ error: "Informe um workspace e de uma a três contas válidas, com ao menos um Admin." }, { status: 400 });
 
-  const users = parsed.data.users.map(user => ({ ...user, email: user.email.toLowerCase() }));
-  const [first, second, third] = await Promise.all(users.map(async user => ({
-    ...user, passwordHash: await hashPassword(user.password), id: crypto.randomUUID()
+  const users = await Promise.all(parsed.data.users.map(async user => ({
+    ...user, email: user.email.toLowerCase(), passwordHash: await hashPassword(user.password), id: crypto.randomUUID()
   })));
   const workspaceId = crypto.randomUUID();
-  const admin = [first, second, third].find(user => user.role === "Admin")!;
+  const admin = users.find(user => user.role === "Admin")!;
   const sql = neon(env.DATABASE_URL);
   const result = await sql`
     WITH lock_gate AS (
@@ -62,25 +63,22 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
       SELECT ${workspaceId}::uuid, ${parsed.data.workspaceName} FROM claimed
       RETURNING id
     ),
-    member_one AS (
+    created_members AS (
       INSERT INTO members (id, workspace_id, email, display_name, password_hash, role, is_active)
-      SELECT ${first.id}::uuid, id, ${first.email}, ${first.displayName}, ${first.passwordHash}, ${first.role}, true FROM workspace
-      RETURNING id
-    ),
-    member_two AS (
-      INSERT INTO members (id, workspace_id, email, display_name, password_hash, role, is_active)
-      SELECT ${second.id}::uuid, id, ${second.email}, ${second.displayName}, ${second.passwordHash}, ${second.role}, true FROM workspace
-      RETURNING id
-    ),
-    member_three AS (
-      INSERT INTO members (id, workspace_id, email, display_name, password_hash, role, is_active)
-      SELECT ${third.id}::uuid, id, ${third.email}, ${third.displayName}, ${third.passwordHash}, ${third.role}, true FROM workspace
+      SELECT u.id, w.id, u.email, u.display_name, u.password_hash, u.role, true
+      FROM workspace w
+      CROSS JOIN unnest(
+        ${users.map(u => u.id)}::uuid[], ${users.map(u => u.email)}::text[], ${users.map(u => u.displayName)}::text[],
+        ${users.map(u => u.passwordHash)}::text[], ${users.map(u => u.role)}::text[]
+      ) AS u(id, email, display_name, password_hash, role)
       RETURNING id
     )
-    INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type)
-    SELECT id, ${admin.id}::uuid, 'workspace.bootstrapped', 'workspace' FROM workspace
+    INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, metadata)
+    SELECT id, ${admin.id}::uuid, 'workspace.bootstrapped', 'workspace',
+      jsonb_build_object('accounts', (SELECT count(*) FROM created_members))
+    FROM workspace
     RETURNING workspace_id
   `;
   if (!result.length) return Response.json({ error: "O bootstrap já foi concluído ou o workspace já existe." }, { status: 409 });
-  return Response.json({ created: true, accountsCreated: 3 }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  return Response.json({ created: true, accountsCreated: users.length }, { status: 201, headers: { "Cache-Control": "no-store" } });
 };

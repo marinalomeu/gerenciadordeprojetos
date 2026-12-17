@@ -1,5 +1,7 @@
 import type {
   ApiErrorBody,
+  CreateMemberInput,
+  WorkspaceMember,
   CreateCustomFieldInput,
   CustomFieldDefinition,
   TaskCustomFieldValue,
@@ -81,7 +83,15 @@ export const api = {
     return request<LoginResponse>("/api/auth/me");
   },
 
-  /** Configuração inicial (uso único): cria o workspace e as três contas. */
+  listMembers() {
+    return request<{ members: WorkspaceMember[]; maxMembers: number }>("/api/members");
+  },
+
+  createMember(input: CreateMemberInput) {
+    return request<{ id: string; created: boolean }>("/api/members", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  /** Configuração inicial (uso único): cria o workspace e de uma a três contas. */
   bootstrapWorkspace(secret: string, input: BootstrapInput) {
     return request<{ created: boolean; accountsCreated: number }>("/api/admin/bootstrap", {
       method: "POST",

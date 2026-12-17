@@ -111,7 +111,7 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
           FROM task_recurrence_occurrences o WHERE r.id = ${rule.id}::uuid AND o.task_id = ${params.id}::uuid`];
     queries.push(sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_updated', 'task', ${params.id}::uuid,
-        jsonb_build_object('scope', ${input.scope}, 'nextOccurrence', ${input.nextOccurrence}))`);
+        jsonb_build_object('scope', ${input.scope}::text, 'nextOccurrence', ${input.nextOccurrence}::text))`);
     await sql.transaction(queries);
     return Response.json({ updated: true }, { headers: { "Cache-Control": "no-store" } });
   }
@@ -138,7 +138,7 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
       VALUES (${ruleId}::uuid, ${params.id}::uuid, ${anchor}::date, 1)`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_created', 'task', ${params.id}::uuid,
-        jsonb_build_object('frequency', ${input.frequency}, 'intervalCount', ${input.intervalCount}, 'nextOccurrence', ${input.nextOccurrence}))`
+        jsonb_build_object('frequency', ${input.frequency}::text, 'intervalCount', ${input.intervalCount}::int, 'nextOccurrence', ${input.nextOccurrence}::text))`
   ]);
   return Response.json({ id: ruleId, created: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
 };

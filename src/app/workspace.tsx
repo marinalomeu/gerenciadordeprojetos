@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../lib/api/client";
 import type {
-  CreateProjectInput, CreateTaskInput, ProjectDetailResponse, ProjectSummary, TaskDetailResponse, TaskSummary, UpdateProjectInput, UpdateTaskInput
+  CreateProjectInput, CreateTaskInput, ProjectDetailResponse, ProjectSummary, TaskDetailResponse, TaskSummary, UpdateProjectInput, UpdateTaskInput,
+  WorkspaceMember
 } from "../lib/api/contracts";
 import { useToast } from "../components/ui/Toast";
 import type { DemoTaskExtras, PersonRef } from "./extras";
@@ -17,6 +18,9 @@ interface WorkspaceContextValue {
   projects: ProjectSummary[];
   projectDetails: Record<string, ProjectDetailResponse>;
   members: PersonRef[];
+  /** Pessoas ativas do workspace (GET /api/members), com perfil; null enquanto não carregou. */
+  directory: { members: WorkspaceMember[]; maxMembers: number } | null;
+  reloadDirectory(): Promise<void>;
   status: LoadState;
   error: string | null;
   refresh(): Promise<void>;
@@ -82,6 +86,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [projectDetails, setProjectDetails] = useState<Record<string, ProjectDetailResponse>>({});
   const [details, setDetails] = useState<Record<string, TaskDetailResponse>>({});
+  const [directory, setDirectory] = useState<{ members: WorkspaceMember[]; maxMembers: number } | null>(null);
   const [status, setStatus] = useState<LoadState>("loading");
   const [error, setError] = useState<string | null>(null);
   const tasksRef = useRef(tasks);
@@ -113,7 +118,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     await Promise.all(Array.from({ length: Math.min(4, queue.length) }, worker));
   }, [loadDetail]);
 
+  const reloadDirectory = useCallback(async () => {
+    try {
+      const result = await source.listMembers();
+      if (result?.members) setDirectory({ members: result.members, maxMembers: result.maxMembers ?? 3 });
+    } catch { /* lista derivada continua disponível */ }
+  }, [source]);
+
   const refresh = useCallback(async () => {
+    void reloadDirectory();
     try {
       const [nextTasks, nextProjects] = await Promise.all([source.listTasks(), source.listProjects()]);
       setTasks(nextTasks);
@@ -135,21 +148,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setStatus(current => current === "ready" ? current : "error");
       setError(errorMessage(err, "Não foi possível carregar o workspace."));
     }
-  }, [source, expire]);
+  }, [source, expire, reloadDirectory]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
   /**
-   * Ainda não há endpoint de listagem de membros: a lista é derivada do usuário
-   * atual, dos responsáveis das tarefas e dos membros de projetos visíveis.
+   * Pessoas do workspace: a lista oficial (GET /api/members) somada às conhecidas por projetos,
+   * tarefas e comentários (por exemplo, quem foi desativado mas ainda aparece no histórico).
    */
   const members = useMemo(() => {
     const map = new Map<string, PersonRef>([[user.id, { id: user.id, displayName: user.displayName }]]);
+    directory?.members.forEach(m => map.set(m.id, { id: m.id, displayName: m.displayName }));
     Object.values(projectDetails).forEach(d => d.members?.forEach(m => map.set(m.id, { id: m.id, displayName: m.displayName })));
     tasks.forEach(t => t.assignees.forEach(a => map.set(a.id, a)));
     Object.values(details).forEach(d => d.comments.forEach(c => { if (!map.has(c.authorId)) map.set(c.authorId, { id: c.authorId, displayName: c.authorName }); }));
     return [...map.values()].sort((a, b) => a.displayName.localeCompare(b.displayName, "pt-BR"));
-  }, [user, projectDetails, tasks, details]);
+  }, [user, projectDetails, tasks, details, directory]);
 
   const memberName = useCallback((id: string | null | undefined) => id ? members.find(m => m.id === id)?.displayName ?? null : null, [members]);
 
@@ -236,7 +250,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const demoExtrasFor = useCallback((taskId: string) => source.demoExtras ? source.demoExtras.get(taskId) : null, [source]);
 
   const value = useMemo<WorkspaceContextValue>(() => ({
-    mode: source.mode, source, tasks, projects, projectDetails, members, status, error, refresh,
+    mode: source.mode, source, tasks, projects, projectDetails, members, directory, reloadDirectory, status, error, refresh,
     createTask, updateTask, trashTask, createProject, updateProject, deleteProject,
     details, loadDetail, ensureDetails, mutateDetail, demoExtrasFor, handleError,
     canCreateTask: user.role !== "Viewer",
@@ -244,7 +258,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     // Regra final é do servidor; a UI usa a permissão contextual do detalhe quando disponível.
     canEditTask: task => user.role !== "Viewer" && (details[task.id]?.permissions.canEdit ?? true),
     memberName
-  }), [source, tasks, projects, projectDetails, members, status, error, refresh, createTask, updateTask, trashTask,
+  }), [source, tasks, projects, projectDetails, members, directory, reloadDirectory, status, error, refresh, createTask, updateTask, trashTask,
     createProject, updateProject, deleteProject, details, loadDetail, ensureDetails, mutateDetail, demoExtrasFor, handleError, user.role, memberName]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

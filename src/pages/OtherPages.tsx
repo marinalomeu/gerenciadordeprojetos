@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type { TrashListResponse } from "../lib/api/contracts";
-import { Bot, Building2, Compass, Globe, KeyRound, Mail, RotateCcw, Shield, Trash2, UserPlus, Users } from "lucide-react";
+import type { MemberRole, TrashListResponse } from "../lib/api/contracts";
+import { Bot, Building2, Compass, Globe, KeyRound, RotateCcw, Shield, Trash2, UserPlus, Users } from "lucide-react";
 import { hrefTo } from "../app/router";
 import { useAuth } from "../app/session";
 import { errorMessage, useWorkspace } from "../app/workspace";
-import { ConfirmDialog } from "../components/ui/Modal";
+import { ConfirmDialog, Modal } from "../components/ui/Modal";
 import { useToast } from "../components/ui/Toast";
 import { PageHeader } from "../components/layout/AppShell";
 import { Avatar, EmptyState, ErrorState, PendingApiBadge, PendingApiNotice, ProjectChip, Skeleton, StatusBadge } from "../components/ui/atoms";
@@ -84,28 +84,73 @@ const ROLE_INFO: Record<string, string> = {
   Viewer: "Somente leitura."
 };
 
+const ROLE_OPTIONS: MemberRole[] = ["Admin", "Manager", "Collaborator", "Viewer"];
+
+function AddMemberModal({ onClose }: { onClose(): void }) {
+  const { source, reloadDirectory, handleError } = useWorkspace();
+  const { notify } = useToast();
+  const [form, setForm] = useState({ displayName: "", email: "", password: "", role: "Collaborator" as MemberRole });
+  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const errors = {
+    displayName: !form.displayName.trim() ? "Informe o nome." : null,
+    email: !/^\S+@\S+\.\S+$/.test(form.email.trim()) ? "E-mail inválido." : null,
+    password: form.password.length < 12 ? "Mínimo de 12 caracteres." : null
+  };
+  const submit = async () => {
+    setSubmitted(true);
+    if (errors.displayName || errors.email || errors.password) return;
+    setBusy(true);
+    try {
+      await source.createMember({ ...form, displayName: form.displayName.trim(), email: form.email.trim().toLowerCase() });
+      notify("success", "Pessoa adicionada. Envie a senha inicial a ela por um canal seguro.");
+      await reloadDirectory();
+      onClose();
+    } catch (err) { handleError(err, "Não foi possível adicionar a pessoa."); }
+    finally { setBusy(false); }
+  };
+  const field = (key: "displayName" | "email" | "password", label: string, type = "text") => <label className="block">
+    <span className="field-label">{label}</span>
+    <input className="field-input mt-1" type={type} autoComplete={type === "password" ? "new-password" : "off"} value={form[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />
+    {submitted && errors[key] && <span className="mt-1 block text-[12px] text-rose-700">{errors[key]}</span>}
+  </label>;
+  return <Modal open onClose={onClose} title="Adicionar pessoa" size="sm" description="Cria a conta com uma senha inicial. A pessoa entra com o e-mail e essa senha."
+    footer={<><button className="btn-ghost" onClick={onClose}>Cancelar</button><button className="btn-primary" disabled={busy} onClick={() => void submit()}>{busy ? "Adicionando…" : "Adicionar"}</button></>}>
+    <div className="space-y-4 px-5 py-5 sm:px-6">
+      {field("displayName", "Nome")}
+      {field("email", "E-mail", "email")}
+      {field("password", "Senha inicial", "password")}
+      <label className="block"><span className="field-label">Perfil</span>
+        <select className="field-input mt-1" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value as MemberRole }))}>{ROLE_OPTIONS.map(r => <option key={r}>{r}</option>)}</select></label>
+    </div>
+  </Modal>;
+}
+
 export function TeamPage() {
-  const { members, projectDetails } = useWorkspace();
+  const { members, directory } = useWorkspace();
   const { user } = useAuth();
+  const [adding, setAdding] = useState(false);
   const isAdmin = user.role === "Admin";
-  const emails = new Map<string, string>();
-  Object.values(projectDetails).forEach(d => d.members?.forEach(m => emails.set(m.id, m.email)));
+  const people = directory?.members ?? members.map(m => ({ id: m.id, displayName: m.displayName, role: m.id === user.id ? user.role : null, email: m.id === user.id ? user.email : null }));
+  const atLimit = !!directory && directory.members.length >= directory.maxMembers;
   return <>
-    <PageHeader breadcrumb={<span>Gestão</span>} title="Team" description="Pessoas do workspace, perfis e departamentos."
-      actions={isAdmin && <button className="btn-primary" disabled title="Convites aguardando API"><UserPlus size={16} /> Convidar pessoa</button>} />
+    <PageHeader breadcrumb={<span>Gestão</span>} title="Team" description="Pessoas do workspace e seus perfis."
+      actions={isAdmin && <button className="btn-primary" disabled={!directory || atLimit} title={atLimit ? `Limite de ${directory?.maxMembers} pessoas atingido` : undefined} onClick={() => setAdding(true)}><UserPlus size={16} /> Adicionar pessoa</button>} />
     <div className="mx-auto grid max-w-[1300px] gap-4 px-4 py-6 md:px-8 xl:grid-cols-3">
       <section className="card xl:col-span-2">
-        <header className="flex items-center justify-between border-b border-line px-5 py-3.5"><h2 className="flex items-center gap-2 text-[13px] font-semibold"><Users size={15} /> Pessoas</h2><span className="text-[12px] text-muted">{members.length}</span></header>
+        <header className="flex items-center justify-between border-b border-line px-5 py-3.5"><h2 className="flex items-center gap-2 text-[13px] font-semibold"><Users size={15} /> Pessoas</h2>
+          <span className="text-[12px] tabular-nums text-muted">{people.length}{directory ? ` de ${directory.maxMembers}` : ""}</span></header>
         <ul className="divide-y divide-line">
-          {members.map(m => <li key={m.id} className="flex items-center gap-3 px-5 py-3">
+          {people.map(m => <li key={m.id} className="flex items-center gap-3 px-5 py-3">
             <Avatar id={m.id} name={m.displayName} size={34} />
             <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-medium">{m.displayName}{m.id === user.id && <span className="ml-1.5 text-[11px] font-normal text-muted">(você)</span>}</p>
-              <p className="truncate text-[12px] text-muted">{m.id === user.id ? user.email : emails.get(m.id) ?? "—"}</p></div>
-            <span className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink/80">{m.id === user.id ? user.role : "Perfil —"}</span>
+              <p className="truncate text-[12px] text-muted">{m.email ?? "—"}</p></div>
+            <span className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink/80">{m.role ?? "Perfil —"}</span>
             <a href={hrefTo("/tasks", { view: "list", assignees: m.id })} className="hidden text-[12px] text-navy-800 hover:underline sm:inline">Tarefas</a>
           </li>)}
         </ul>
-        <p className="border-t border-line px-5 py-3 text-[11px] text-muted">A lista é composta pelas pessoas conhecidas nos projetos e tarefas visíveis. A listagem completa de membros, perfis e status depende do endpoint de usuários.</p>
+        {isAdmin && atLimit && <p className="border-t border-line px-5 py-3 text-[11px] text-muted">O workspace tem o limite de {directory?.maxMembers} contas (D-149).</p>}
+        {!directory && <p className="border-t border-line px-5 py-3 text-[11px] text-muted">Carregando a lista completa de pessoas…</p>}
       </section>
       <div className="space-y-4">
         <section className="card p-5">
@@ -114,15 +159,12 @@ export function TeamPage() {
           <p className="mt-3 text-[11px] text-muted">Permissões personalizáveis por perfil. <PendingApiBadge /></p>
         </section>
         <section className="card p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Mail size={15} /> Convites</h2>
-          <PendingApiNotice feature="Convites">Somente administradores convidam pessoas. O convite é individual, vinculado ao e-mail e válido por 7 dias.</PendingApiNotice>
-        </section>
-        <section className="card p-5">
           <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Building2 size={15} /> Departamentos</h2>
           <PendingApiNotice feature="Departamentos e subequipes" />
         </section>
       </div>
     </div>
+    {adding && <AddMemberModal onClose={() => setAdding(false)} />}
   </>;
 }
 

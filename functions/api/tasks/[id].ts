@@ -156,7 +156,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
           VALUES (${nextTaskId}::uuid, ${member.id}::uuid, NULL, 'To do')`,
         sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
           VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_occurrence_created', 'task', ${nextTaskId}::uuid,
-            jsonb_build_object('seriesId', ${recurrence.rule_id}, 'sourceTaskId', ${params.id}, 'occurrenceDate', ${nextDate}))`
+            jsonb_build_object('seriesId', ${recurrence.rule_id}::text, 'sourceTaskId', ${params.id}::text, 'occurrenceDate', ${nextDate}::text))`
       ];
     }
   }
@@ -261,7 +261,7 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
         VALUES (${nextTaskId}::uuid, ${member.id}::uuid, NULL, 'To do')`,
       sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
         VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_occurrence_created', 'task', ${nextTaskId}::uuid,
-          jsonb_build_object('seriesId', ${recurrence.rule_id}, 'sourceTaskId', ${params.id}, 'occurrenceDate', ${nextDate}, 'reason', 'source_occurrence_trashed'))`
+          jsonb_build_object('seriesId', ${recurrence.rule_id}::text, 'sourceTaskId', ${params.id}::text, 'occurrenceDate', ${nextDate}::text, 'reason', 'source_occurrence_trashed'))`
     );
   }
   await sql.transaction(deleteQueries);
