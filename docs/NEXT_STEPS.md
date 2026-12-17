@@ -71,12 +71,14 @@
 - [x] Definidas permissões para exclusão definitiva de tarefas e projetos.
 - [x] Definidos lembretes push 24h e 1h antes do prazo e notificação de alterações para todos os participantes.
 - [x] Definido calendário com Start date e Due date, modos diário/semanal/mensal e configuração individual de dias não úteis/feriados.
+- [x] Definida experiência do Dashboard: estrutura padrão com widgets personalizáveis, período selecionável, indicadores completos por responsável e navegação contextual para All Tasks.
+- [x] Definida Workload por quantidade de tarefas e horas estimadas, sem capacidade individual configurável no MVP.
 
 ## Próximos passos recomendados
 1. Detalhar validações, valores padrão, filtros e formulário de criação/edição de campos personalizados e tarefas; especificar a política de recuperação de campos arquivados e confirmação da exclusão definitiva.
 2. Detalhar experiência dos registros/relatórios de tempo e comportamento de cronômetros simultâneos; definir critérios de aceite.
 3. Definir fuso horário padrão do workspace, processo de configuração e comportamento de armazenamento/conversão.
-4. Detalhar métricas, filtros e composição visual do Dashboard.
+4. Detalhar composição visual e critérios de aceite dos widgets do Dashboard, preservando a estrutura padrão e a personalização definidas.
 5. Detalhar a experiência visual das notificações internas e dos resumos programados, incluindo preferências por evento/projeto e configuração de horários.
 6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, registros de tempo/relatórios, configurações e exclusão definitiva.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, implementação da autorização geral, identidade de agente, auditoria, revogação e configuração de ações destrutivas.
