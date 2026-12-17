@@ -190,3 +190,8 @@ export const loginAttempts = pgTable("login_attempts", {
   emailHash: varchar("email_hash", { length: 64 }).notNull(),
   attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull().defaultNow()
 }, table => [index("login_attempts_email_time_idx").on(table.emailHash, table.attemptedAt)]);
+
+export const bootstrapState = pgTable("bootstrap_state", {
+  id: boolean("id").primaryKey().default(true),
+  completedAt: timestamp("completed_at", { withTimezone: true })
+});
