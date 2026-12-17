@@ -26,8 +26,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
-      - name: Run unit tests
-        run: npm test
+      - name: Run domain unit tests
+        run: npm run test:unit
       - name: TypeScript typecheck
         run: npm run typecheck
       - name: Validate Wrangler configuration
