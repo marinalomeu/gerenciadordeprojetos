@@ -18,13 +18,15 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   const email = parsed.data.email.toLowerCase();
   const sql = neon(env.DATABASE_URL);
   const emailHash = await sha256(email);
+  const ipHash = await sha256(request.headers.get("CF-Connecting-IP") ?? "unknown-client");
   const attempts = await sql`
-    SELECT count(*)::int AS total
+    SELECT
+      count(*) FILTER (WHERE email_hash = ${emailHash})::int AS email_total,
+      count(*) FILTER (WHERE ip_hash = ${ipHash})::int AS ip_total
     FROM login_attempts
-    WHERE email_hash = ${emailHash}
-      AND attempted_at > now() - interval '15 minutes'
+    WHERE attempted_at > now() - interval '15 minutes'
   `;
-  if (Number(attempts[0]?.total ?? 0) >= 5) {
+  if (Number(attempts[0]?.email_total ?? 0) >= 5 || Number(attempts[0]?.ip_total ?? 0) >= 20) {
     return Response.json({ error: "E-mail ou senha inválidos." }, { status: 401 });
   }
 
@@ -38,7 +40,8 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   const member = rows[0] as { id: string; workspace_id: string; email: string; display_name: string; role: string; password_hash: string; timezone: string } | undefined;
   const passwordOk = member ? await verifyPassword(parsed.data.password, member.password_hash) : await verifyPassword(parsed.data.password, await hashPassword("not-a-real-account-password"));
   if (!member || !passwordOk) {
-    await sql`INSERT INTO login_attempts (email_hash) VALUES (${emailHash})`;
+    await sql`INSERT INTO login_attempts (email_hash, ip_hash) VALUES (${emailHash}, ${ipHash})`;
+    await sql`DELETE FROM login_attempts WHERE attempted_at < now() - interval '24 hours'`;
     return Response.json({ error: "E-mail ou senha inválidos." }, { status: 401 });
   }
 
