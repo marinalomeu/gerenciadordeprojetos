@@ -117,3 +117,4 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 5. Fechar autenticação e abordagem de integração IA compatíveis com custo zero.
 6. Produzir especificação funcional/técnica e protótipos dos fluxos principais.
 7. Implementar somente após aprovação explícita, em lotes testáveis.
+- [x] Recebida a logo oficial VALOR INTERNACIONAL; aplicação definida no canto superior esquerdo, preservando transparência e proporção. Como a marca é branca, usar sobre a área de navegação azul escuro.
