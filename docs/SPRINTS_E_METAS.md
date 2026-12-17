@@ -6,6 +6,7 @@ Status: **proposta**. A interface está implementada em `src/` (modo demonstraç
 
 - **Sprints da área**: um sprint por vez para a área inteira, reunindo tarefas de qualquer projeto ou sem projeto.
 - **Duração padrão de 2 semanas** (14 dias); datas editáveis.
+- **Permissões**: Admin e Manager criam e editam sprints e metas; a pessoa responsável também atualiza o progresso da própria meta; os demais perfis apenas visualizam.
 - **Metas** medidas por **número-alvo**, **tarefas vinculadas** e **resultados-chave (OKR)**.
 - **Período das metas**: **trimestre** (Q1–Q4) ou **datas livres**.
 - Tipos de meta: **da área** (gerais, não dependem de um projeto), **de projeto** e **de pessoa ou cargo**.
@@ -19,7 +20,7 @@ Status: **proposta**. A interface está implementada em `src/` (modo demonstraç
 3. Ao **encerrar**, as tarefas não concluídas vão para o próximo sprint planejado (criado automaticamente com 14 dias se não houver) ou voltam ao backlog. O status das tarefas não muda.
 4. O encerramento grava um resumo imutável: total, concluídas, levadas adiante e data.
 5. Burndown por número de tarefas restantes por dia, usando `completed_at` das tarefas.
-6. Criar, editar, iniciar, encerrar e planejar: **Admin e Manager**. Demais perfis apenas visualizam (sugestão; confirmar).
+6. Criar, editar, iniciar, encerrar e planejar: **Admin e Manager**. Demais perfis apenas visualizam (confirmado em 17/12/2026).
 
 ### Contrato sugerido
 
@@ -45,7 +46,7 @@ Tabelas sugeridas: `sprints (id, workspace_id, name, goal, start_date, end_date,
 4. **Saúde** comparando o progresso com o ritmo linear esperado para hoje: *no ritmo* até 10 p.p. abaixo; *em risco* até 25 p.p.; *atrasada* além disso; *concluída* em 100%; *não iniciada* antes do início do período.
 5. **Responsável**: uma pessoa (membro) **ou** um cargo (texto, ex.: "Coordenação de parcerias"). Obrigatório para metas de pessoa ou cargo; opcional nas demais.
 6. Atualizações (check-ins) guardam valor, comentário, autor e data, formando o histórico.
-7. Criar, editar e excluir: **Admin e Manager**. Atualizar progresso: Admin, Manager ou a pessoa responsável. Viewer apenas visualiza (sugestão; confirmar).
+7. Criar, editar e excluir: **Admin e Manager**. Atualizar progresso: Admin, Manager ou a pessoa responsável. Collaborator e Viewer apenas visualizam (confirmado em 17/12/2026).
 8. Metas de projeto restrito devem respeitar a mesma visibilidade do projeto.
 
 ### Contrato sugerido
