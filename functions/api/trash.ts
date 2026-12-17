@@ -30,6 +30,9 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
             WHERE pm.project_id = p.id AND pm.member_id = ${member.id}
           )
       )
+      -- D-154: tarefas de projeto restrito excluído só para quem participava dele.
+      AND (NOT EXISTS (SELECT 1 FROM task_private_access a WHERE a.task_id = t.id)
+        OR EXISTS (SELECT 1 FROM task_private_access a WHERE a.task_id = t.id AND a.member_id = ${member.id}::uuid))
     ORDER BY t.deleted_at DESC
     LIMIT 500
   `;

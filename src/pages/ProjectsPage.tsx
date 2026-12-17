@@ -220,7 +220,9 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
       message={<><p>O projeto <strong className="font-semibold">{summary.name}</strong> sairá da lista de projetos ativos.</p><p className="mt-2 text-muted">As tarefas continuam existindo. Admins e Managers podem restaurá-lo em Projects › Projetos arquivados.</p></>}
       onCancel={() => setConfirmArchive(false)} onConfirm={async () => { setConfirmArchive(false); if (await updateProject(projectId, { archived: true }, `Projeto “${summary.name}” arquivado.`)) navigate("/projects"); }} />
     <ConfirmDialog open={confirmDelete} danger title="Excluir projeto?" confirmLabel="Excluir definitivamente"
-      message={<><p>O projeto <strong className="font-semibold">{summary.name}</strong> será excluído definitivamente.</p><p className="mt-2 text-muted">As tarefas não são apagadas: elas apenas deixam de estar vinculadas a este projeto. Esta ação não pode ser desfeita.</p></>}
+      message={<><p>O projeto <strong className="font-semibold">{summary.name}</strong> será excluído definitivamente.</p><p className="mt-2 text-muted">{summary.isRestricted
+        ? "Como o projeto é restrito, as tarefas que só pertencem a ele vão para a lixeira (restauráveis por 60 dias) e continuam visíveis apenas para quem participava do projeto. Tarefas que também estão em outros projetos seguem neles."
+        : "As tarefas não são apagadas: elas apenas deixam de estar vinculadas a este projeto."} A exclusão do projeto não pode ser desfeita.</p></>}
       onCancel={() => setConfirmDelete(false)} onConfirm={async () => { setConfirmDelete(false); if (await deleteProject(projectId)) navigate("/projects"); }} />
   </>;
 }
