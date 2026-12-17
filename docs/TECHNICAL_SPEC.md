@@ -401,7 +401,6 @@ A POC não deve conter dados reais da equipe nem habilitar serviços opcionais (
 ## 20. Pendências e decisões que exigem validação
 
 - Confirmar documentação e compatibilidade do Neon Managed Better Auth com o modelo de SPA + Cloudflare Pages Functions; se houver incompatibilidade, apresentar alternativa antes de implementar.
-- Definir matriz granular de permissões como tabela de capabilities e testes de autorização.
 - Definir fluxo de convite e bootstrap do primeiro Admin.
 - Definir agendamento de lembretes/resumos sem custo adicional; não prometer push agendado antes da POC.
 - Definir protocolo de conexão de Claude/ChatGPT, escopos e armazenamento seguro de credenciais.
@@ -411,3 +410,56 @@ A POC não deve conter dados reais da equipe nem habilitar serviços opcionais (
 - Revalidar cotas/termos e estimativa de uso dos planos gratuitos antes do deploy.
 
 Nenhuma infraestrutura foi provisionada e nenhuma migration foi aplicada. A próxima ação técnica é a POC isolada, após aprovação explícita.
+
+## 21. Autorização e matriz de permissões
+
+### Princípios
+
+- Os quatro perfis-base são Admin, Manager/Leader, Collaborator e Viewer.
+- As permissões são configuráveis por perfil/papel, mas o MVP não terá exceções individuais por usuário.
+- Permissões são globais por usuário e não variam entre projetos. O acesso a projetos restritos é uma regra contextual independente e deve ser verificado em toda operação.
+- O backend é a autoridade final: ocultar controles na interface não substitui autorização server-side.
+- Nenhum usuário pode conceder a si mesmo permissões ou conceder permissões que excedam sua própria autoridade.
+- Remoção de membro revoga imediatamente o acesso ao recurso; desativação invalida sessões.
+- O último administrador ativo não pode ser removido ou rebaixado sem que outro administrador seja definido.
+
+### Capacidades padrão dos perfis
+
+| Capacidade | Admin | Manager/Leader | Collaborator | Viewer |
+|---|---|---|---|---|
+| Visualizar projetos aos quais tem acesso | Sim | Sim | Sim | Sim |
+| Criar projetos | Sim | Sim | Não | Não |
+| Configurar projeto | Sim | Sim, conforme regra contextual | Não | Não |
+| Gerenciar membros do projeto | Sim | Sim, conforme regra contextual | Não | Não |
+| Convidar/cadastrar usuários na plataforma | Sim | Não | Não | Não |
+| Criar tarefas | Sim | Sim | Sim | Não |
+| Editar tarefas | Sim | Sim | Quando responsável ou criador | Não |
+| Excluir/restaurar tarefas | Conforme regras contextuais | Conforme regras contextuais | Conforme autoria e permissões | Restaurar se puder visualizar |
+| Excluir projeto | Sim | Não | Não | Não |
+| Administrar departamentos/subequipes | Sim | Somente se autorizado por Admin | Não | Não |
+| Exportar relatórios/dados | Conforme permissões | Conforme permissões | Conforme permissões | Não |
+| Gerenciar permissões | Sim | Não | Não | Não |
+| Configurar integrações de IA | Sim | Não | Não | Não |
+
+### Regras contextuais e de domínio
+
+- Criador do projeto, gestores e administradores podem configurar o projeto e gerenciar/convidar membros, respeitando o controle de acesso.
+- Apenas administradores podem excluir projetos.
+- Responsáveis, criadores da tarefa, gestores e administradores podem editar tarefas.
+- Comentários podem ser editados/excluídos por seus autores, gestores e administradores.
+- Quem pode editar uma tarefa também pode gerenciar seus links externos.
+- Administradores, gestores e criador do projeto podem gerenciar campos personalizados, respeitadas as configurações aplicáveis.
+- Criador do apontamento, gestores e administradores podem editar registros de tempo; gestores e administradores podem lançar tempo em nome de terceiros.
+- Cada pessoa visualiza seus próprios dados de produtividade; gestores e administradores visualizam dados da equipe.
+- Qualquer usuário com permissão para visualizar a tarefa pode restaurá-la da lixeira.
+- A exclusão definitiva de tarefas cabe a administradores, gestores e criadores das respectivas tarefas.
+- Todos os colaboradores podem criar e editar etiquetas, conforme decisão já registrada.
+
+### Requisitos de implementação e testes
+
+- Centralizar a avaliação de capabilities em serviço de autorização server-side, com testes unitários e de integração.
+- Testar separadamente papel global, autoria/responsabilidade, autorização explícita para administrar departamentos e acesso ao projeto restrito.
+- Garantir que endpoints de listagem, busca, exportação, comentários, apontamentos, administração e integrações filtrem os dados antes de retorná-los.
+- Registrar ator, ação, entidade, instante e resultado das operações administrativas e alterações de permissão, minimizando dados sensíveis nos logs.
+- Viewer não recebe endpoints de exportação nem ações de escrita; acesso de leitura continua limitado aos projetos/tarefas autorizados.
+- Não implementar exceções individuais no MVP. Alterações futuras nessa política exigem nova decisão explícita.
