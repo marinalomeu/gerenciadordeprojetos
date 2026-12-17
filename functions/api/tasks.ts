@@ -4,6 +4,8 @@ import { getAuthenticatedMember } from "./_shared/auth";
 import type { AppEnv } from "./_shared/types";
 
 interface Context { request: Request; env: AppEnv }
+/** Tamanho máximo de cada página de GET /api/tasks. */
+const PAGE_SIZE = 500;
 const taskInput = z.object({
   title: z.string().trim().min(1).max(240),
   description: z.string().max(20_000).optional().nullable(),
@@ -19,9 +21,23 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
   if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
   const member = await getAuthenticatedMember(request, env);
   if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
+  // Paginação por cursor (created_at exato + id), do mais novo para o mais antigo.
+  const url = new URL(request.url);
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || PAGE_SIZE, 1), PAGE_SIZE);
+  const cursor = url.searchParams.get("cursor");
+  let cursorTs: string | null = null;
+  let cursorId: string | null = null;
+  if (cursor) {
+    const sep = cursor.lastIndexOf("|");
+    cursorTs = cursor.slice(0, sep);
+    cursorId = cursor.slice(sep + 1);
+    if (sep < 1 || !/^[0-9a-f-]{36}$/i.test(cursorId) || !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}(:?\d{2})?|Z)?$/.test(cursorTs)) {
+      return Response.json({ error: "Cursor inválido." }, { status: 400 });
+    }
+  }
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
-    SELECT t.id, t.title, t.description, t.status, t.priority, t.start_date, t.due_date,
+    SELECT t.created_at::text AS _cursor_ts, t.id, t.title, t.description, t.status, t.priority, t.start_date, t.due_date,
       t.completed_at, t.created_at, t.updated_at,
       COALESCE((SELECT json_agg(json_build_object('id', p.id, 'name', p.name))
         FROM task_projects tp JOIN projects p ON p.id = tp.project_id
@@ -41,10 +57,15 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
             WHERE pm.project_id = p.id AND pm.member_id = ${member.id}
           )
       )
-    ORDER BY t.created_at DESC
-    LIMIT 500
+      AND (${cursorTs}::timestamptz IS NULL OR (t.created_at, t.id) < (${cursorTs}::timestamptz, ${cursorId}::uuid))
+    ORDER BY t.created_at DESC, t.id DESC
+    LIMIT ${limit + 1}::int
   `;
-  return Response.json({ tasks: rows }, { headers: { "Cache-Control": "no-store" } });
+  const page = rows.slice(0, limit);
+  const last = page[page.length - 1];
+  const nextCursor = rows.length > limit && last ? `${last._cursor_ts}|${last.id}` : null;
+  const tasks = page.map(({ _cursor_ts: _omit, ...task }) => task);
+  return Response.json({ tasks, nextCursor }, { headers: { "Cache-Control": "no-store" } });
 };
 
 export const onRequestPost = async ({ request, env }: Context): Promise<Response> => {

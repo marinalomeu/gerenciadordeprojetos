@@ -39,6 +39,17 @@ function ensure<T>(value: T | null | undefined, what: string): T {
 export const apiSource: WorkspaceSource = {
   ...api,
   mode: "api",
-  listTasks: async () => ensure((await api.listTasks())?.tasks, "tarefas"),
+  /** Percorre todas as páginas de GET /api/tasks (500 por página). */
+  listTasks: async () => {
+    const all: TaskSummary[] = [];
+    let cursor: string | null = null;
+    for (let page = 0; page < 40; page++) {
+      const response = await api.listTasks(cursor);
+      all.push(...ensure(response?.tasks, "tarefas"));
+      cursor = response.nextCursor ?? null;
+      if (!cursor) break;
+    }
+    return all;
+  },
   listProjects: async (includeArchived = false) => ensure((await api.listProjects(includeArchived))?.projects, "projetos")
 };

@@ -248,7 +248,7 @@ export function DashboardPage() {
         {canCreateTask && <button className="btn-primary" onClick={() => openCreate()}><Plus size={16} /> Nova tarefa</button>}
       </>} />
     <div className="mx-auto max-w-[1500px] space-y-5 px-4 py-6 md:px-8">
-      {status === "error" ? <div className="card"><ErrorState message={error ?? ""} onRetry={refresh} /></div> : status === "loading" ? <>
+      {status === "error" ? <div className="card"><ErrorState message={error ?? ""} onRetry={() => void refresh()} /></div> : status === "loading" ? <>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[104px]" />)}</div>
         <div className="grid gap-4 xl:grid-cols-3"><Skeleton className="h-72 xl:col-span-2" /><Skeleton className="h-72" /></div>
       </> : <>
