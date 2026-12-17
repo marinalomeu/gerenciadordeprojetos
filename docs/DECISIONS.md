@@ -69,6 +69,13 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-063 | Gestores e administradores podem lançar registros de tempo em nome de outros usuários. | Confirmada |
 | D-064 | Cada usuário pode manter um cronômetro ativo por tarefa e ter cronômetros simultâneos em tarefas diferentes. | Confirmada |
 | D-065 | A visibilidade dos relatórios de tempo é configurável por usuário e projeto. | Confirmada |
+| D-066 | Administradores e gestores podem criar novos projetos. | Confirmada |
+| D-067 | Configurações de um projeto podem ser alteradas pelo criador do projeto, gestores e administradores. | Confirmada |
+| D-068 | Em projetos restritos, usuários sem acesso podem ver que o projeto existe, mas não podem abri-lo nem visualizar suas tarefas. | Confirmada |
+| D-069 | Claude e ChatGPT terão uma autorização geral individual por integração, com acesso limitado às tarefas e projetos que o usuário autorizador pode visualizar. | Confirmada |
+| D-070 | Uma integração de IA nunca pode exceder as permissões do usuário que a autorizou. | Confirmada |
+| D-071 | A exigência de confirmação humana para ações destrutivas executadas por IA será configurável por integração; execução automática só será permitida quando explicitamente autorizada. | Confirmada |
+| D-072 | A consulta ao histórico de ações das IAs será controlada por permissões configuráveis. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -121,3 +128,10 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 ## Como registrar novas decisões
 
 Adicionar uma linha com identificador sequencial, descrição objetiva e estado (Confirmada, Proposta ou Rejeitada). Para decisões que alterem o comportamento do produto, atualizar também `docs/PRODUCT_BRIEF.md`.
+
+
+- Criação de projetos é permitida a administradores e gestores; configurações do projeto podem ser alteradas por seu criador, gestores e administradores.
+- Em projetos restritos, usuários sem acesso podem identificar a existência do projeto, mas não abrir o projeto nem visualizar suas tarefas.
+- Integrações de IA atuam com autorização geral por integração, limitada à visibilidade e às permissões do usuário autorizador; nunca podem excedê-las.
+- A confirmação humana para ações destrutivas por IA é configurável por integração, e a execução automática exige autorização explícita.
+- A consulta à auditoria das ações de IA segue permissões configuráveis.
