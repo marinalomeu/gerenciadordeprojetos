@@ -89,13 +89,13 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
   if (access.response) return access.response;
 
   const existing = await sql`
-    SELECT r.id, o.occurrence_date, o.sequence
+    SELECT r.id, r.ends_at, o.occurrence_date, o.sequence
     FROM task_recurrence_occurrences o JOIN task_recurrence_rules r ON r.id = o.rule_id
     WHERE o.task_id = ${params.id}::uuid LIMIT 1
   `;
   if (existing.length) {
-    const rule = existing[0] as { id: string; occurrence_date: string; sequence: number };
-    if (input.nextOccurrence <= rule.occurrence_date) {
+    const rule = existing[0] as { id: string; ends_at: string | null; occurrence_date: string; sequence: number };
+    if (input.nextOccurrence <= rule.occurrence_date || (rule.ends_at && input.nextOccurrence > rule.ends_at)) {
       return Response.json({ error: "A próxima ocorrência deve ser posterior à ocorrência atual." }, { status: 400 });
     }
     const queries = input.scope === "next"
@@ -114,24 +114,28 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
   if (input.scope !== "all_future" || !input.frequency || !input.intervalCount) {
     return Response.json({ error: "Uma nova série exige a configuração completa." }, { status: 400 });
   }
-  const taskRows = await sql`SELECT start_date, due_date FROM tasks WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id} LIMIT 1`;
-  const task = taskRows[0] as { start_date: string | null; due_date: string | null } | undefined;
+  const taskRows = await sql`SELECT start_date, due_date, CURRENT_DATE::text AS today FROM tasks WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id} LIMIT 1`;
+  const task = taskRows[0] as { start_date: string | null; due_date: string | null; today: string } | undefined;
   if (!task) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
-  const anchor = task.due_date ?? task.start_date ?? new Date().toISOString().slice(0, 10);
+  const anchor = task.due_date ?? task.start_date ?? task.today;
+  const anchorDate = new Date(anchor + "T00:00:00.000Z");
+  const anchorDay = anchorDate.getUTCDate();
+  const anchorIsMonthEnd = new Date(Date.UTC(anchorDate.getUTCFullYear(), anchorDate.getUTCMonth() + 1, 0)).getUTCDate() === anchorDay;
   if (input.nextOccurrence <= anchor) return Response.json({ error: "A próxima ocorrência deve ser posterior à data atual da tarefa." }, { status: 400 });
 
   const ruleId = crypto.randomUUID();
   await sql.transaction([
-    sql`INSERT INTO task_recurrence_rules (id, task_id, frequency, interval_count, weekdays, ends_at, next_occurrence, created_by)
+    sql`INSERT INTO task_recurrence_rules (id, task_id, frequency, interval_count, weekdays, ends_at, next_occurrence, anchor_day, anchor_is_month_end, created_by)
       VALUES (${ruleId}::uuid, ${params.id}::uuid, ${input.frequency}, ${input.intervalCount},
-        ${input.weekdays ?? null}::smallint[], ${input.endsAt ?? null}::date, ${input.nextOccurrence}::date, ${member.id}::uuid)`,
+        ${input.weekdays ?? null}::smallint[], ${input.endsAt ?? null}::date, ${input.nextOccurrence}::date,
+        ${anchorDay}, ${anchorIsMonthEnd}, ${member.id}::uuid)`,
     sql`INSERT INTO task_recurrence_occurrences (rule_id, task_id, occurrence_date, sequence)
       VALUES (${ruleId}::uuid, ${params.id}::uuid, ${anchor}::date, 1)`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.recurrence_created', 'task', ${params.id}::uuid,
         jsonb_build_object('frequency', ${input.frequency}, 'intervalCount', ${input.intervalCount}, 'nextOccurrence', ${input.nextOccurrence}))`
   ]);
-  return Response.json({ created: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  return Response.json({ id: ruleId, created: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
 };
 
 export const onRequestDelete = async ({ request, env, params }: Context): Promise<Response> => {
