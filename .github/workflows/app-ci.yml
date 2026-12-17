@@ -1,5 +1,9 @@
 name: Application CI
 
+concurrency:
+  group: application-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
