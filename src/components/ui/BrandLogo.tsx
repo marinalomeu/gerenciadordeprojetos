@@ -2,9 +2,8 @@ import { useState } from "react";
 
 /**
  * Logo oficial VALOR INTERNACIONAL (wordmark branco, WebP com transparência).
- * O arquivo deve ser colocado em public/brand/valor-internacional.webp.
- * Enquanto o arquivo não estiver no repositório, exibimos o nome em texto,
- * sem criar um logotipo substituto. Sempre sobre fundo azul escuro para contraste.
+ * Arquivo: public/brand/valor-internacional.webp. Se não carregar, exibimos o nome em texto.
+ * Sempre sobre fundo azul escuro para contraste.
  */
 export const LOGO_SRC = "/brand/valor-internacional.webp";
 
@@ -17,5 +16,5 @@ export function BrandLogo({ className = "" }: { className?: string }) {
     </span>;
   }
   return <img src={LOGO_SRC} alt="Valor Internacional" onError={() => setFailed(true)}
-    className={`h-8 w-auto max-w-[170px] object-contain ${className}`} />;
+    className={`w-auto max-w-[180px] object-contain ${className || "h-9"}`} />;
 }

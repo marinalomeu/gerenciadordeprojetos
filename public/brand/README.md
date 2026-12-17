@@ -1,4 +1,4 @@
 # Logo oficial
 
-Coloque aqui o arquivo oficial `valor-internacional.webp` (logo VALOR INTERNACIONAL).
-O componente `src/components/ui/BrandLogo.tsx` carrega `/brand/valor-internacional.webp` e, enquanto o arquivo não existir, exibe o nome em texto.
+`valor-internacional.webp`: logo VALOR INTERNACIONAL (branca, fundo transparente), usada sempre sobre o azul escuro.
+Carregada por `src/components/ui/BrandLogo.tsx`.

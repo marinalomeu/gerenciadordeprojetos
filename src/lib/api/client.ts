@@ -29,6 +29,11 @@ import type {
   UpdatedResponse
 } from "./contracts";
 
+export interface BootstrapInput {
+  workspaceName: string;
+  users: { email: string; displayName: string; password: string; role: "Admin" | "Manager" | "Collaborator" | "Viewer" }[];
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -74,6 +79,15 @@ export const api = {
 
   me() {
     return request<LoginResponse>("/api/auth/me");
+  },
+
+  /** Configuração inicial (uso único): cria o workspace e as três contas. */
+  bootstrapWorkspace(secret: string, input: BootstrapInput) {
+    return request<{ created: boolean; accountsCreated: number }>("/api/admin/bootstrap", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${secret}` },
+      body: JSON.stringify(input)
+    });
   },
 
   logout() {

@@ -76,8 +76,8 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - [ ] Completar operações de projeto, lixeira/restauração e regras de autorização configuráveis.
 - [ ] Conectar frontend à API e substituir dados demonstrativos.
 - [ ] Executar testes de integração com banco de teste.
-- [ ] Provisionar Neon e configurar secrets somente após autorização explícita.
-- [ ] Publicar Cloudflare Pages somente após aprovação explícita.
+- [ ] Provisionar Neon e configurar secrets (autorizado; passo a passo em [docs/DEPLOY.md](docs/DEPLOY.md)).
+- [ ] Publicar Cloudflare Pages (autorizado; produção a partir da `main`, prévias por PR — ver [docs/DEPLOY.md](docs/DEPLOY.md)).
 
 
 ## API inicial (ainda sem banco conectado)

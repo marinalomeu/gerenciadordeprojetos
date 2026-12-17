@@ -15,6 +15,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { GoalsPage } from "./pages/GoalsPage";
 import { SprintsPage } from "./pages/SprintsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { SetupPage } from "./pages/SetupPage";
 import { NotFoundPage, SettingsPage, TeamPage, TrashPage } from "./pages/OtherPages";
 import { ProjectDetailPage, ProjectsPage } from "./pages/ProjectsPage";
 import { AllTasksPage, MyTasksPage } from "./pages/TasksPage";
@@ -53,6 +54,8 @@ function Workspace() {
 
 function Root() {
   const { state } = useSession();
+  const { segments } = useRoute();
+  if (segments[0] === "setup" && state.status !== "authenticated") return <SetupPage />;
   if (state.status === "loading") {
     return <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-navy-950">
       <BrandLogo className="h-10" /><span className="text-slate-300 [&_*]:text-slate-300"><Spinner label="Carregando workspace…" /></span>

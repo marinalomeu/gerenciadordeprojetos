@@ -1,0 +1,85 @@
+name: Database migrations
+
+# Aplica as migrations SQL de drizzle/migrations no Neon, em ordem, uma vez cada.
+# Cada arquivo roda numa transação junto com o registro em schema_migrations.
+# Secrets necessários no repositório: DATABASE_URL (produção) e, opcionalmente,
+# DATABASE_URL_PREVIEW (branch "preview" do Neon, usado pelos deploys de pré-visualização).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "drizzle/migrations/**"
+      - ".github/workflows/database-migrate.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Banco de destino"
+        type: choice
+        options: [production, preview]
+        default: production
+      dry_run:
+        description: "Só listar as migrations pendentes"
+        type: boolean
+        default: false
+
+concurrency:
+  group: database-migrate-${{ github.event.inputs.target || 'production' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      TARGET: ${{ github.event.inputs.target || 'production' }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+      PRODUCTION_URL: ${{ secrets.DATABASE_URL }}
+      PREVIEW_URL: ${{ secrets.DATABASE_URL_PREVIEW }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar configuração
+        run: |
+          # Nunca cai no banco de produção quando o destino é preview.
+          if [ "$TARGET" = "preview" ]; then url="$PREVIEW_URL"; else url="$PRODUCTION_URL"; fi
+          echo "::add-mask::$url"
+          echo "DATABASE_URL=$url" >> "$GITHUB_ENV"
+          if [ -z "$url" ]; then
+            echo "::error::Secret do banco ($TARGET) não configurado. Adicione DATABASE_URL (produção) ou DATABASE_URL_PREVIEW (preview) em Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          psql --version
+
+      - name: Aplicar migrations
+        run: |
+          set -euo pipefail
+          export PGCONNECT_TIMEOUT=30
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());"
+          applied=$(psql "$DATABASE_URL" -At -c "SELECT name FROM schema_migrations ORDER BY name;")
+          pending=0
+          for file in $(ls drizzle/migrations/*.sql | sort); do
+            name=$(basename "$file")
+            if grep -qxF "$name" <<< "$applied"; then
+              echo "✓ $name (já aplicada)"
+              continue
+            fi
+            pending=$((pending + 1))
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "• $name (pendente)"
+              continue
+            fi
+            echo "→ aplicando $name"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q --single-transaction \
+              -f "$file" \
+              -c "INSERT INTO schema_migrations (name) VALUES ('$name');"
+          done
+          echo "Destino: $TARGET · pendentes encontradas: $pending · dry run: $DRY_RUN" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verificar esquema
+        if: env.DRY_RUN != 'true'
+        run: |
+          psql "$DATABASE_URL" -At -c "SELECT 'tabelas: ' || count(*) FROM information_schema.tables WHERE table_schema = 'public';"
+          psql "$DATABASE_URL" -At -c "SELECT 'bootstrap concluído: ' || (completed_at IS NOT NULL) FROM bootstrap_state;"
