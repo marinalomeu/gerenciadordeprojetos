@@ -82,7 +82,7 @@ function createServer(actorId: string) {
 const handler = createMcpHandler(() => createServer(DEMO_ACTOR_ID));
 
 export default {
-  fetch(request: Request, env: unknown, ctx: ExecutionContext) {
+  fetch(request: Request, env: Record<string, unknown>, ctx: ExecutionContext) {
     return handler(request, env, ctx);
   }
 };
