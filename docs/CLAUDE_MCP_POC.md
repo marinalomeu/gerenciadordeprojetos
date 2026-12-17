@@ -1,94 +1,67 @@
 # POC — integração MCP com Claude
 
-**Status:** planejamento técnico concluído; implementação e testes ainda não iniciados.  
+**Status:** primeira implementação local criada no repositório; testes ainda não executados.  
 **Decisão de escopo:** somente Claude no MVP (D-148).  
+**Autenticação humana:** três contas manuais, conforme D-149.  
 **Restrição:** custo recorrente R$ 0; nenhuma infraestrutura remota será provisionada ou publicada sem aprovação explícita.
 
-## 1. O que a documentação confirmou
+## 1. Objetivo
 
-- Claude aceita conectores MCP remotos personalizados nos planos Free, Pro, Max, Ultra, Team e Enterprise. O plano Free permite um conector personalizado por conta.
-- A conexão remota parte da infraestrutura da Anthropic, não do computador do usuário. Sem túnel corporativo, o endpoint precisa estar acessível pela internet pública em HTTPS/443.
-- No fluxo OAuth, Claude permite usar sua identidade OAuth publicada (CIMD), registro automático (DCR) ou credenciais OAuth próprias.
-- Cloudflare Workers OAuth Provider v1 suporta CIMD e mantém compatibilidade com DCR. O suporte CIMD requer habilitação explícita e a flag de compatibilidade `global_fetch_strictly_public`.
-- A arquitetura recomendada pelo Cloudflare separa Authorization Server e Resource Server. O servidor de recursos valida tokens com o Authorization Server por Service Binding. O Authorization Server usa KV para persistência.
-- O Cloudflare OAuth Provider não é um provedor de identidade: a rota `/authorize` é responsabilidade da aplicação e deve autenticar o usuário e obter consentimento.
+Validar o contrato MCP e a camada de ferramentas antes de conectar a integração à API real do produto. A POC não deve atrasar a construção da plataforma nem introduzir um projeto paralelo de autenticação.
 
-## 2. Arquitetura candidata da POC
+## 2. Implementação local criada
 
-1. **MCP Resource Server:** Cloudflare Worker com Streamable HTTP, expondo apenas ferramentas de gestão de tarefas/projetos.
-2. **OAuth Authorization Server:** Cloudflare Worker com Workers OAuth Provider v1, CIMD habilitado, PKCE e emissão/revogação de tokens.
-3. **Persistência OAuth:** Cloudflare KV, vinculada ao Authorization Server.
-4. **Identidade humana:** integração com a sessão/autenticação do produto (preferencialmente Neon Managed Better Auth), a validar. Não aceitar identidade enviada em parâmetros, headers arbitrários ou argumentos das ferramentas.
-5. **Dados e regras:** camada server-side do produto/Neon, reutilizando o mesmo serviço de autorização da aplicação web. O MCP não terá regras paralelas.
-6. **Vínculo de identidade:** token identifica o membro humano e a conexão Claude. Em cada chamada, backend valida membro ativo, workspace, acesso ao projeto/tarefa e escopos concedidos.
+Diretório: `experiments/claude-mcp-poc/`.
 
-A separação em dois Workers é a referência da POC; só será consolidada depois de medir complexidade, limites gratuitos e integração com a autenticação.
+- Cloudflare Worker local com Streamable HTTP.
+- SDK TypeScript oficial MCP v2 (`@modelcontextprotocol/server`).
+- Cloudflare Agents SDK (`createMcpHandler`).
+- Ferramentas: `list_my_tasks`, `create_task`, `update_task_status`.
+- Dados sintéticos de dois workspaces.
+- Identidade de demonstração definida por configuração do Worker, nunca pelo payload da ferramenta.
+- Auditoria em memória e testes unitários de isolamento.
 
-## 3. Principal risco técnico a resolver
+## 3. Executar e validar
 
-O OAuth Provider do Cloudflare cuida do protocolo OAuth, tokens e consentimento do cliente MCP, mas não autentica por si só a pessoa da equipe. A rota de autorização precisa validar uma sessão humana existente.
+No diretório da POC, com Node.js 22+:
 
-A POC deve demonstrar como o fluxo `/authorize` reconhece uma sessão Neon Managed Better Auth com segurança, inclusive quando o usuário chega a partir de uma janela OAuth aberta pelo Claude. Se a sessão não existir, deve encaminhar ao login do produto e retornar ao fluxo OAuth sem perder state/PKCE. Não assumir que um cookie de sessão pode ser validado por simples decodificação ou que o navegador compartilha automaticamente a sessão entre domínios.
+```bash
+npm install
+npm test
+npm run typecheck
+npm run dev
+```
 
-**Gate:** não publicar endpoint nem começar integração real com dados até comprovar a validação server-side da identidade e o vínculo seguro entre usuário, workspace e grant OAuth.
+Conectar MCP Inspector ao endpoint local indicado pelo Wrangler, normalmente `http://localhost:8787/mcp`.
 
-## 4. Etapas e critérios de aceite
+Para alternar o ator da demonstração, alterar `DEMO_ACTOR_ID` em `wrangler.toml` entre `user-a` e `user-b`, reiniciando o Worker. Essa configuração é exclusivamente de teste; não é autenticação de produção.
 
-### Etapa A — contrato MCP local, sem banco real
+## 4. Critérios de aceite locais
 
-- Criar servidor MCP local com transporte Streamable HTTP e ferramentas de teste.
-- Usar dados sintéticos e dois usuários/workspaces isolados.
-- Testar descoberta/listagem de ferramentas e schemas.
-- Testar leitura de tarefas/projetos, criação, edição, mudança de status/prioridade, comentários e exclusão lógica.
-- Testar scopes separados de leitura e escrita; chamada sem escopo deve falhar.
-- Testar isolamento: usuário A não lê, altera ou descobre IDs de recursos do usuário B.
-- Testar validação de argumentos, limites de responsáveis e regras de domínio.
-- Testar auditoria com ator humano, conexão, ação, entidade e resultado, sem tokens ou dados sensíveis desnecessários.
+1. Dependências instaladas sem conflito.
+2. Testes verdes para isolamento de workspaces e auditoria.
+3. Typecheck sem erros.
+4. MCP Inspector descobre as ferramentas e executa leitura/escrita.
+5. Tentativa de alterar ID de outro workspace é recusada sem revelar o recurso.
+6. Dados permanecem sintéticos e isolados do produto.
 
-### Etapa B — OAuth local
+## 5. Próxima etapa após validação
 
-- Integrar Workers OAuth Provider v1 em ambiente local.
-- Validar descoberta OAuth/MCP, CIMD, PKCE S256, consentimento, emissão, refresh/rotação e revogação.
-- Usar MCP Inspector para executar o fluxo OAuth e chamar as ferramentas.
-- Testar token com audience incorreta, expirado, revogado, scope insuficiente e resource server incorreto.
-- Confirmar que a revogação impede novas chamadas imediatamente ou dentro do comportamento de revogação efetivamente implementado.
+- Integrar as ferramentas à camada de domínio/API do produto, não diretamente às tabelas.
+- Derivar o ator da sessão humana validada pelo backend. O MCP nunca poderá aceitar identidade declarada pelo cliente como prova de identidade.
+- Aplicar as mesmas permissões de papel, projeto e tarefa da interface web.
+- Registrar auditoria no armazenamento do produto.
+- Só então avaliar o mecanismo de conexão remota com Claude. OAuth, se necessário para o protocolo MCP remoto, é independente do login humano com três contas e requer decisão técnica específica.
+- Não publicar endpoint, criar Worker remoto, KV, banco ou secrets sem aprovação expressa.
 
-### Etapa C — integração de identidade
+## 6. Referências técnicas
 
-- Validar sessão Neon Managed Better Auth server-side no Authorization Server.
-- Confirmar login, logout, sessão expirada, membro desativado e remoção de workspace.
-- Garantir que cada grant seja vinculado ao usuário autenticado, não ao nome/e-mail fornecido pelo cliente.
-- Confirmar que a revogação da conexão Claude invalida o grant correspondente sem afetar outras sessões do produto.
-- Não criar projeto Neon nem aplicar migrations sem aprovação específica.
-
-### Etapa D — teste remoto controlado
-
-Somente após aprovação explícita para publicar:
-- Criar endpoint HTTPS público em Cloudflare Workers e recursos gratuitos estritamente necessários.
-- Configurar secrets/bindings sem inserir credenciais no GitHub, frontend ou logs.
-- Conectar uma conta Claude de teste e executar o conjunto de aceitação.
-- Medir requests, CPU, KV reads/writes, latência e consumo do Neon.
-- Desligar/remover recursos da POC caso o custo zero não possa ser garantido.
-
-## 5. Ferramentas e fontes técnicas
-
-- Claude — conectores remotos: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
-- Cloudflare — servidor MCP remoto: https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/
-- Cloudflare — autorização MCP: https://developers.cloudflare.com/agents/model-context-protocol/protocol/authorization/
-- Cloudflare — Workers OAuth Provider v1 e CIMD: https://developers.cloudflare.com/changelog/post/2026-10-01-workers-oauth-provider-1x/
-- Workers OAuth Provider — Authorization Server, CIMD, PKCE e tokens: https://github.com/cloudflare/workers-oauth-provider/blob/main/docs/authorization-server.md
-- Workers OAuth Provider — autenticação upstream: https://github.com/cloudflare/workers-oauth-provider/blob/main/docs/upstream-sign-in.md
+- SDK MCP TypeScript v2: https://github.com/modelcontextprotocol/typescript-sdk
+- Exemplo oficial Cloudflare Agents MCP Worker: https://github.com/cloudflare/agents/tree/main/examples/mcp-worker
+- Cloudflare Workers local development: https://developers.cloudflare.com/workers/local-development/
 - MCP Inspector: https://github.com/modelcontextprotocol/inspector
+- Claude custom connectors: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
 
-## 6. Estado e limites desta etapa
+## 7. Estado do ambiente
 
-- A documentação oficial indica compatibilidade de protocolo entre Claude e Cloudflare Workers OAuth Provider, inclusive CIMD.
-- A validação de sessão Neon Managed Better Auth no fluxo OAuth ainda é uma incógnita técnica.
-- O repositório principal contém documentação de produto e especificação, mas ainda não contém a aplicação/infraestrutura para executar essa POC.
-- Nenhum servidor foi criado, nenhum endpoint publicado, nenhum banco ou KV provisionado e nenhum teste de integração foi executado.
-- O próximo passo de implementação é construir a POC local isolada, sem credenciais reais e sem dados de produção. O teste remoto depende de aprovação específica.
-
-
-## Revisão de autenticação do produto — D-149 (2026-12-17)
-
-O produto não utilizará Neon Managed Better Auth nem OAuth para o login humano do MVP. O acesso à plataforma será feito por três contas fixas cadastradas manualmente, com e-mail autorizado e senha armazenada como hash. A POC MCP deve consumir a sessão já validada pelo backend e continuar limitando as operações às permissões do usuário autenticado. Não implementar fluxo de convites, registro público ou identidade externa. Qualquer OAuth exigido pelo protocolo MCP remoto é uma camada distinta e só deverá ser reavaliada se for indispensável para conectar Claude; não confundir OAuth do conector com autenticação de login da plataforma.
+Nenhum endpoint foi publicado. Nenhum banco/KV foi provisionado. Nenhuma credencial real foi usada. O ambiente de execução desta sessão não conseguiu acessar github.com pelo terminal, então instalação de dependências e testes automatizados não foram executados aqui. A POC permanece criada no GitHub, mas ainda não validada em execução.
