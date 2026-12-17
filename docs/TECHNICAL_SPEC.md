@@ -401,7 +401,7 @@ A POC não deve conter dados reais da equipe nem habilitar serviços opcionais (
 ## 20. Pendências e decisões que exigem validação
 
 - Confirmar documentação e compatibilidade do Neon Managed Better Auth com o modelo de SPA + Cloudflare Pages Functions; se houver incompatibilidade, apresentar alternativa antes de implementar.
-- Definir fluxo de convite e bootstrap do primeiro Admin.
+- Validar na POC a entrega segura dos convites por e-mail ou, se não houver opção gratuita viável, disponibilização controlada do link para compartilhamento pelo Admin.
 - Definir agendamento de lembretes/resumos sem custo adicional; não prometer push agendado antes da POC.
 - Definir protocolo de conexão de Claude/ChatGPT, escopos e armazenamento seguro de credenciais.
 - Definir rotina de backup externo, destino gratuito, retenção e teste de restauração.
@@ -463,3 +463,36 @@ Nenhuma infraestrutura foi provisionada e nenhuma migration foi aplicada. A pró
 - Registrar ator, ação, entidade, instante e resultado das operações administrativas e alterações de permissão, minimizando dados sensíveis nos logs.
 - Viewer não recebe endpoints de exportação nem ações de escrita; acesso de leitura continua limitado aos projetos/tarefas autorizados.
 - Não implementar exceções individuais no MVP. Alterações futuras nessa política exigem nova decisão explícita.
+
+
+## 22. Bootstrap inicial e gestão de convites
+
+### Primeiro administrador
+
+- Não haverá cadastro público nem endpoint aberto de criação de workspace/usuário.
+- O primeiro Admin será criado por procedimento de bootstrap protegido, executável uma única vez.
+- O segredo temporário de bootstrap fica exclusivamente em variável/secret server-side; nunca no bundle do frontend, repositório ou logs.
+- O bootstrap verifica que ainda não existe Admin/instalação inicializada, cria o primeiro Admin e marca o procedimento como consumido de forma transacional e irreversível pelo fluxo normal da aplicação.
+- Após a criação, desabilitar o bootstrap. Não permitir que o workspace fique sem Admin ativo: a última conta Admin não pode ser removida ou rebaixada antes da promoção de outra.
+
+### Convite para a plataforma
+
+1. Admin informa o e-mail e seleciona o perfil-base.
+2. Backend gera token criptograficamente seguro, de uso único, armazena somente hash e associa ao e-mail, perfil, emissor e validade de sete dias.
+3. O destinatário abre o link, confirma controle do e-mail por mecanismo de autenticação compatível e configura a conta.
+4. Consumo do convite e criação/associação do membro devem ocorrer de forma transacional; convite expirado, revogado ou já consumido é rejeitado.
+5. Admin pode revogar convites pendentes e consultar seu estado.
+
+O canal de entrega do link (e-mail transacional ou disponibilização controlada para compartilhamento pelo Admin) será escolhido na POC, priorizando custo zero. Não contratar provedor nem ativar serviço pago sem aprovação expressa.
+
+### Convite para projeto
+
+- Criador do projeto, gestores e Admin podem adicionar usuários já cadastrados na plataforma, respeitando permissões e visibilidade do projeto.
+- Adicionar membro a projeto não cria conta nem concede perfil global diferente.
+- Remoção de membro deve revogar imediatamente o acesso ao projeto.
+
+### Auditoria e testes obrigatórios
+
+- Registrar emissor, destinatário, data de criação, expiração, consumo e revogação, sem registrar token em texto puro.
+- Testar bootstrap concorrente (somente uma execução pode vencer), reuso de segredo, tentativa após inicialização, token inválido/expirado/revogado/consumido, e-mail diferente do destinatário, revogação e inclusão em projeto sem membership na plataforma.
+- Testar que usuários sem papel Admin não conseguem criar convites para a plataforma.
