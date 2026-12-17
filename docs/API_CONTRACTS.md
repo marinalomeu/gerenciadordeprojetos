@@ -34,6 +34,11 @@
 | PATCH/DELETE | `/api/tasks/:id/comments/:commentId` | Autor, Manager ou Admin | Implementado |
 | POST | `/api/tasks/:id/links` | Criador, responsável, Manager ou Admin | Implementado |
 | DELETE | `/api/tasks/:id/links/:linkId` | Criador, responsável, Manager ou Admin | Implementado |
+| GET/POST | `/api/tags` | Membro ativo; Viewer somente leitura | Implementado |
+| PATCH/DELETE | `/api/tags/:id` | Membro ativo; Viewer somente leitura | Implementado |
+| PUT | `/api/tasks/:id/tags` | Criador, responsável, Manager ou Admin | Implementado |
+| POST | `/api/tasks/:id/time-entries` | Criador, responsável, Manager ou Admin | Implementado |
+| PATCH/DELETE | `/api/tasks/:id/time-entries/:entryId` | Autor do registro, criador da tarefa, Manager ou Admin | Implementado |
 | POST | `/api/tasks` | Sim, exceto Viewer | Implementado |
 | PATCH | `/api/tasks/:id` | Criador, responsável, Manager ou Admin | Implementado |
 | DELETE | `/api/tasks/:id` | Criador, Manager ou Admin | Implementado (envia à lixeira) |
@@ -124,6 +129,16 @@ Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks
 
 `POST /api/tasks/:id/links` recebe `{ url, label? }`; somente URLs HTTP/HTTPS são aceitas. Exclusão exige permissão de edição da tarefa.
 
+### Tags e registros de tempo
+
+`GET /api/tags` lista tags do workspace. `POST /api/tags` cria uma tag com `name` e `color`; `PATCH /api/tags/:id` altera nome/cor; `DELETE` remove a tag e suas associações. Viewer tem acesso somente de leitura.
+
+`PUT /api/tasks/:id/tags` recebe `{ tagIds: [...] }` e substitui as tags associadas à tarefa, exigindo permissão de edição da tarefa.
+
+`POST /api/tasks/:id/time-entries` recebe `mode: "timer"` para iniciar cronômetro ou `mode: "manual"` com `startedAt`, `endedAt` e, opcionalmente, `durationSeconds`, `description` e `memberId`. Somente Admin/Manager podem lançar em nome de outra pessoa. A restrição única do banco impede dois cronômetros simultâneos da mesma pessoa para a mesma tarefa.
+
+`PATCH /api/tasks/:id/time-entries/:entryId` com `{ action: "stop" }` encerra cronômetro; sem action, permite ajustar descrição/duração de registro encerrado. DELETE remove o registro conforme permissão. Registros de tempo são exibidos no detalhe da tarefa.
+
 ### Lixeira
 
 `GET /api/trash` lista até 500 tarefas excluídas visíveis ao membro. `PATCH /api/trash/:id` restaura uma tarefa, limpando `deleted_at`. `DELETE /api/trash/:id` exclui definitivamente. Restauração e exclusão definitiva são permitidas ao criador, Manager ou Admin, respeitando a visibilidade de projetos restritos. Todas as ações são auditadas.
@@ -133,7 +148,7 @@ Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks
 - Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.
 - A lixeira não possui paginação nem filtro de data; lista até 500 tarefas visíveis.
 - Listagem de tarefas ainda não oferece filtros, ordenação ou paginação por query string; retorna até 500 tarefas visíveis.
-- Não existem ainda APIs de escrita para tags, timer/apontamentos, recorrência, dependências ou campos personalizados.
+- Não existem ainda APIs para relatórios agregados de tempo, recorrência, dependências ou campos personalizados. O timer e os apontamentos manuais por tarefa já possuem endpoints.
 - O endpoint de bootstrap exige exatamente três usuários e um segredo; não executar antes de migration aplicada e configuração segura de secrets.
 - A API depende de `DATABASE_URL`; sem ela, endpoints de domínio não estarão operacionais.
 
