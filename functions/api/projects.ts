@@ -44,17 +44,20 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   if (!parsed.success) return Response.json({ error: "Dados do projeto inválidos." }, { status: 400 });
   const input = parsed.data;
   const sql = neon(env.DATABASE_URL);
-  if (input.memberIds.length) {
-    const valid = await sql`SELECT id FROM members WHERE workspace_id = ${member.workspace_id} AND is_active = true AND id = ANY(${input.memberIds}::uuid[])`;
-    if (valid.length !== input.memberIds.length) return Response.json({ error: "Um ou mais membros são inválidos." }, { status: 400 });
+  const memberIds = [...new Set([...input.memberIds, member.id])];
+  if (memberIds.length > 3) return Response.json({ error: "O projeto não pode ter mais de três membros." }, { status: 400 });
+  if (memberIds.length !== input.memberIds.length + (input.memberIds.includes(member.id) ? 0 : 1)) {
+    return Response.json({ error: "A lista de membros contém duplicidades." }, { status: 400 });
   }
+  const valid = await sql`SELECT id FROM members WHERE workspace_id = ${member.workspace_id} AND is_active = true AND id = ANY(${memberIds}::uuid[])`;
+  if (valid.length !== memberIds.length) return Response.json({ error: "Um ou mais membros são inválidos." }, { status: 400 });
   const projectId = crypto.randomUUID();
   const queries = [
     sql`INSERT INTO projects (id, workspace_id, name, description, is_restricted, created_by)
       VALUES (${projectId}::uuid, ${member.workspace_id}::uuid, ${input.name}, ${input.description ?? null}, ${input.isRestricted}, ${member.id}::uuid)`,
     sql`INSERT INTO project_members (project_id, member_id, added_by)
       VALUES (${projectId}::uuid, ${member.id}::uuid, ${member.id}::uuid)`,
-    ...input.memberIds.filter(id => id !== member.id).map(id => sql`
+    ...memberIds.filter(id => id !== member.id).map(id => sql`
       INSERT INTO project_members (project_id, member_id, added_by)
       VALUES (${projectId}::uuid, ${id}::uuid, ${member.id}::uuid)
     `),
