@@ -47,6 +47,7 @@ export interface ProjectDetail {
   isRestricted: boolean;
   createdBy: string;
   createdAt: string;
+  archivedAt: string | null;
   isMember: boolean;
   canViewContent: true;
 }
@@ -80,6 +81,7 @@ export interface UpdateProjectInput {
   description?: string | null;
   isRestricted?: boolean;
   memberIds?: string[];
+  archived?: boolean;
 }
 
 export interface ProjectDeletedResponse {
