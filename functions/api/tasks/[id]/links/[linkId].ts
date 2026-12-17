@@ -12,7 +12,7 @@ export const onRequestDelete=async({env,params}:Context):Promise<Response>=>{
  FROM task_external_links l JOIN tasks t ON t.id=l.task_id WHERE l.id=${params.linkId}::uuid AND t.id=${params.id}::uuid AND t.workspace_id=${member.workspace_id} AND t.deleted_at IS NULL LIMIT 1`;
  const row=rows[0] as {id:string;created_by:string;is_assignee:boolean;can_view:boolean}|undefined;
  if(!row||!row.can_view)return Response.json({error:"Link não encontrado."},{status:404});
- if(member.role!=="Admin"&&member.role!=="Manager"&&row.created_by!==member.id&&!row.is_assignee)return Response.json({error:"Permissão insuficiente."},{status:403});
+ if(member.role==="Viewer"||(member.role!=="Admin"&&member.role!=="Manager"&&row.created_by!==member.id&&!row.is_assignee))return Response.json({error:"Permissão insuficiente."},{status:403});
  await sql`DELETE FROM task_external_links WHERE id=${params.linkId}::uuid AND task_id=${params.id}::uuid`;
  return Response.json({deleted:true});
 };
