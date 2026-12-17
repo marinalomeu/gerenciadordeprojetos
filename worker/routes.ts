@@ -27,6 +27,8 @@ import * as r22 from "../functions/api/tasks/[id]/tags";
 import * as r23 from "../functions/api/tasks/[id]/time-entries";
 import * as r24 from "../functions/api/tasks/[id]/time-entries/[entryId]";
 import * as rMembers from "../functions/api/members";
+import * as rMember from "../functions/api/members/[id]";
+import * as rPassword from "../functions/api/auth/password";
 import * as r25 from "../functions/api/trash";
 import * as r26 from "../functions/api/trash/[id]";
 
@@ -47,6 +49,8 @@ export const ROUTES: Route[] = [
   route("/api/auth/login", r1),
   route("/api/auth/logout", r2),
   route("/api/auth/me", r3),
+  route("/api/auth/password", rPassword),
+  route("/api/members/:id", rMember),
   route("/api/custom-fields/:id", r5),
   route("/api/projects/:id", r8),
   route("/api/tags/:id", r10),

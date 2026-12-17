@@ -158,7 +158,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
    */
   const members = useMemo(() => {
     const map = new Map<string, PersonRef>([[user.id, { id: user.id, displayName: user.displayName }]]);
-    directory?.members.forEach(m => map.set(m.id, { id: m.id, displayName: m.displayName }));
+    directory?.members.filter(m => m.isActive !== false).forEach(m => map.set(m.id, { id: m.id, displayName: m.displayName }));
     Object.values(projectDetails).forEach(d => d.members?.forEach(m => map.set(m.id, { id: m.id, displayName: m.displayName })));
     tasks.forEach(t => t.assignees.forEach(a => map.set(a.id, a)));
     Object.values(details).forEach(d => d.comments.forEach(c => { if (!map.has(c.authorId)) map.set(c.authorId, { id: c.authorId, displayName: c.authorName }); }));

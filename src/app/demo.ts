@@ -25,6 +25,9 @@ const people: ProjectMember[] = [
   { id: "demo-bruno", displayName: "Bruno Costa", email: "bruno@exemplo.com" },
   { id: "demo-carla", displayName: "Carla Mendes", email: "carla@exemplo.com" }
 ];
+/** Perfis e desativações da prévia (só em memória). */
+const demoRoles: Record<string, WorkspaceMember["role"]> = { "demo-ana": "Admin", "demo-bruno": "Manager", "demo-carla": "Collaborator" };
+const demoInactive = new Set<string>();
 const ref = (id: string): PersonRef => {
   const p = people.find(x => x.id === id) ?? people[0];
   return { id: p.id, displayName: p.displayName };
@@ -454,15 +457,27 @@ export function createDemoSource(): WorkspaceSource {
     },
     // ---------- Dependências ----------
     async listMembers() {
-      const roles: Record<string, WorkspaceMember["role"]> = { "demo-ana": "Admin", "demo-bruno": "Manager", "demo-carla": "Collaborator" };
-      return { maxMembers: 3, members: people.map(p => ({ id: p.id, displayName: p.displayName, email: p.email, role: roles[p.id] ?? "Collaborator", createdAt: "2026-11-01T12:00:00.000Z" })) };
+      return { maxMembers: 3, members: people.map(p => ({ id: p.id, displayName: p.displayName, email: p.email, isActive: !demoInactive.has(p.id), role: demoRoles[p.id] ?? "Collaborator", createdAt: "2026-11-01T12:00:00.000Z" })) };
     },
     async createMember(input) {
-      if (people.length >= 3) throw new ApiError("O workspace já tem 3 pessoas, o limite atual.", 409);
+      if (people.filter(p => !demoInactive.has(p.id)).length >= 3) throw new ApiError("O workspace já tem 3 pessoas, o limite atual.", 409);
       if (people.some(p => p.email === input.email.toLowerCase())) throw new ApiError("Já existe uma pessoa com este e-mail.", 409);
       const id = `demo-m-${Date.now().toString(36)}`;
       people.push({ id, displayName: input.displayName, email: input.email.toLowerCase() });
+      demoRoles[id] = input.role;
       return { id, created: true };
+    },
+    async updateMember(id, input) {
+      const person = people.find(p => p.id === id);
+      if (!person) throw new ApiError("Pessoa não encontrada.", 404);
+      if (input.displayName) person.displayName = input.displayName;
+      if (input.role) demoRoles[id] = input.role;
+      if (input.isActive === false) demoInactive.add(id);
+      if (input.isActive === true) demoInactive.delete(id);
+      return { updated: true as const };
+    },
+    async changePassword() {
+      throw new ApiError("Na prévia demonstrativa não há senha para alterar.", 400);
     },
     async listTaskDependencies(taskId) {
       return delay({ dependencies: (dependencies.get(taskId) ?? []).flatMap(id => {

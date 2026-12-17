@@ -1,6 +1,8 @@
 import type {
   ApiErrorBody,
   CreateMemberInput,
+  UpdateMemberInput,
+  ChangePasswordInput,
   WorkspaceMember,
   CreateCustomFieldInput,
   CustomFieldDefinition,
@@ -89,6 +91,14 @@ export const api = {
 
   createMember(input: CreateMemberInput) {
     return request<{ id: string; created: boolean }>("/api/members", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  updateMember(id: string, input: UpdateMemberInput) {
+    return request<UpdatedResponse>(`/api/members/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  changePassword(input: ChangePasswordInput) {
+    return request<UpdatedResponse>("/api/auth/password", { method: "POST", body: JSON.stringify(input) });
   },
 
   /** Configuração inicial (uso único): cria o workspace e de uma a três contas. */

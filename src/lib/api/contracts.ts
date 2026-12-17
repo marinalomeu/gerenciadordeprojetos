@@ -243,6 +243,11 @@ export interface WorkspaceMember {
   role: MemberRole;
   /** Visível para Admin/Manager e para a própria pessoa. */
   email: string | null;
+  /** false só aparece para Admin (contas desativadas). */
+  isActive: boolean;
   createdAt: string;
 }
 export interface CreateMemberInput { email: string; displayName: string; password: string; role: MemberRole }
+/** PATCH /api/members/:id (Admin). `password` define uma senha provisória. */
+export interface UpdateMemberInput { displayName?: string; role?: MemberRole; isActive?: boolean; password?: string }
+export interface ChangePasswordInput { currentPassword: string; newPassword: string }
