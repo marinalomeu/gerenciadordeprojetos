@@ -1,6 +1,6 @@
 # Estado do projeto e próximos passos
 
-**Fase atual:** Product Discovery / briefing.  
+**Fase atual:** implementação do backend inicial do MVP.  
 **Última atualização:** 2026-12-17.
 
 ## Concluído no discovery
