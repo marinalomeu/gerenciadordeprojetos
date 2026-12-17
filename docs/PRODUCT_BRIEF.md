@@ -447,3 +447,12 @@ A decisão mais recente, D-143 a D-145 em `docs/DECISIONS.md`, atualiza e preval
 ### Notificações
 
 Notificações ficam adiadas e fora do escopo ativo por enquanto: não desenvolver central, push, lembretes, resumos, preferências ou agendadores. As descrições anteriores de notificações neste briefing ficam suspensas até nova aprovação explícita.
+
+
+## 26.1. Disponibilidade das conexões MCP por plataforma
+
+A validação documental de 17/12/2026 encontrou suporte oficial a conectores MCP remotos personalizados no Claude Free e em planos superiores, com limite de um conector personalizado no Free. Cada pessoa autentica sua própria conexão.
+
+Para ChatGPT, a documentação consultada confirma servidores MCP personalizados em Business e Enterprise/Edu, com criação/publicação administrada no workspace. Não confirma disponibilidade equivalente em contas individuais Free, Plus ou Pro. A integração ChatGPT permanece desejada, mas sua entrega dependerá do plano/workspace de cada pessoa e não poderá gerar custo para a equipe. Não contratar plano Business nem API para contornar essa limitação sem aprovação.
+
+A arquitetura candidata é um servidor MCP remoto em Cloudflare Workers, com Streamable HTTP, OAuth individual e autorização por usuário no backend Neon. Essa arquitetura ainda depende de POC e não está implementada.
