@@ -12,6 +12,10 @@ import type {
   OkResponse,
   ProjectListResponse,
   TaskListResponse,
+  TaskDetailResponse,
+  TrashListResponse,
+  RestoredResponse,
+  PermanentDeleteResponse,
   UpdateTaskInput,
   UpdatedResponse
 } from "./contracts";
@@ -97,6 +101,22 @@ export const api = {
 
   listTasks() {
     return request<TaskListResponse>("/api/tasks");
+  },
+
+  getTask(id: string) {
+    return request<TaskDetailResponse>(`/api/tasks/${encodeURIComponent(id)}`);
+  },
+
+  listTrash() {
+    return request<TrashListResponse>("/api/trash");
+  },
+
+  restoreTask(id: string) {
+    return request<RestoredResponse>(`/api/trash/${encodeURIComponent(id)}`, { method: "PATCH" });
+  },
+
+  permanentlyDeleteTask(id: string) {
+    return request<PermanentDeleteResponse>(`/api/trash/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
 
   createTask(input: CreateTaskInput) {
