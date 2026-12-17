@@ -15,7 +15,7 @@ export const onRequestPost=async({request,env,params}:Context):Promise<Response>
  FROM tasks t WHERE t.id=${params.id}::uuid AND t.workspace_id=${member.workspace_id} AND t.deleted_at IS NULL LIMIT 1`;
  const task=rows[0] as {id:string;created_by:string;is_assignee:boolean;can_view:boolean}|undefined;
  if(!task||!task.can_view)return Response.json({error:"Tarefa não encontrada."},{status:404});
- if(member.role!=="Admin"&&member.role!=="Manager"&&task.created_by!==member.id&&!task.is_assignee)return Response.json({error:"Permissão insuficiente."},{status:403});
+ if(member.role==="Viewer"||(member.role!=="Admin"&&member.role!=="Manager"&&task.created_by!==member.id&&!task.is_assignee))return Response.json({error:"Permissão insuficiente."},{status:403});
  const id=crypto.randomUUID();
  await sql`INSERT INTO task_external_links(id,task_id,url,label,created_by) VALUES(${id}::uuid,${params.id}::uuid,${parsed.data.url},${parsed.data.label??null},${member.id}::uuid)`;
  return Response.json({id,created:true},{status:201});
