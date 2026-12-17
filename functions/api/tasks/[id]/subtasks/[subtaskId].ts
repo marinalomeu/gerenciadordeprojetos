@@ -26,7 +26,7 @@ export const onRequestPatch=async({request,env,params}:Context):Promise<Response
  WHERE id=${params.subtaskId}::uuid AND task_id=${params.id}::uuid`;
  return Response.json({updated:true},{headers:{"Cache-Control":"no-store"}});
 };
-export const onRequestDelete=async({env,params}:Context):Promise<Response>=>{
+export const onRequestDelete=async({request,env,params}:Context):Promise<Response>=>{
  if(!env.DATABASE_URL)return Response.json({error:"Banco ainda não configurado."},{status:503});
  const member=await getAuthenticatedMember(request,env);if(!member)return Response.json({error:"Não autenticado."},{status:401});
  const sql=neon(env.DATABASE_URL);
