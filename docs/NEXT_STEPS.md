@@ -266,3 +266,13 @@ O último CI registrado no histórico desta implementação passou em typecheck,
 - [ ] Implementar arquivamento/restauração de projetos separadamente da exclusão definitiva.
 - [ ] Adicionar testes de autorização e integração para operações de projeto.
 - [ ] Validar typecheck, testes e build após os commits recentes. O conector não retornou execução de CI para estes commits; não considerar esta expansão validada por pipeline ainda.
+
+
+## Detalhe de tarefa e lixeira — expansão estrutural
+
+- [x] Implementado `GET /api/tasks/:id`, com tarefa, projetos, responsáveis, subtarefas, comentários, tags, links externos, registros de tempo e permissões contextuais.
+- [x] Implementado `GET /api/trash`, respeitando a visibilidade de projetos restritos.
+- [x] Implementado `PATCH /api/trash/:id` para restauração por criador, Manager ou Admin.
+- [x] Implementado `DELETE /api/trash/:id` para exclusão definitiva por criador, Manager ou Admin, com auditoria.
+- [x] Atualizados tipos e métodos do cliente HTTP e contratos documentados.
+- [ ] Validar CI após as alterações; não há banco de teste nem Neon provisionado para integração real.
