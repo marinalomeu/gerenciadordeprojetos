@@ -125,9 +125,17 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-108 | A movimentação de cartões no Board poderá ocorrer por drag-and-drop ou alteração de status pelo menu do cartão. | Confirmada |
 | D-109 | Ações rápidas dos cartões do Board permitirão alterar status, prioridade e responsáveis. | Confirmada |
 
+| D-110 | A List View terá colunas personalizáveis, permitindo adicionar, remover e reorganizar colunas. | Confirmada |
+| D-111 | Colunas padrão da List View: título, status, prioridade, responsáveis, Due date, projetos, etiquetas e criador. | Confirmada |
+| D-112 | A List View será sempre agrupada por status. | Confirmada |
+| D-113 | A List View permitirá edição direta nas células para todos os campos exibidos e editáveis, respeitando as permissões. | Confirmada |
+| D-114 | Subtarefas serão exibidas na List View como linhas independentes, identificadas como subtarefas. | Confirmada |
+
 ## Regras invariáveis de domínio
 
 - All Tasks abre inicialmente em Board e apresenta filtros em uma barra superior expansível.
+- A List View permite personalizar colunas, é agrupada por status, oferece edição direta dos campos exibidos e editáveis conforme permissões e apresenta subtarefas como linhas independentes identificadas.
+- Colunas padrão da List View: título, status, prioridade, responsáveis, Due date, projetos, etiquetas e criador.
 - O Board utiliza sempre os sete status padrão como colunas; tarefas sem status definido são tratadas como Backlog.
 - Cartões do Board exibem título, prioridade, responsáveis, Due date e projetos associados.
 - Cartões podem ser movidos por drag-and-drop ou pelo menu; ações rápidas permitem alterar status, prioridade e responsáveis.
