@@ -234,3 +234,16 @@ Adicionar uma linha com identificador sequencial, descrição objetiva e estado 
 - A criação dentro de um projeto associa esse projeto automaticamente, permitindo adicionar outros projetos.
 - A duplicação de tarefas permite configurar quais elementos serão copiados.
 - Modelos de tarefas são globais e disponíveis para toda a equipe.
+
+## Decisões adicionais — D-115 a D-124
+
+- **D-115 — Custo zero:** MVP deve operar exclusivamente com plataformas e planos gratuitos, com custo recorrente de R$ 0. Nenhum serviço ou plano pago pode ser ativado sem aprovação explícita.
+- **D-116 — Porte inicial:** equipe inicial de três pessoas; evitar infraestrutura e complexidade desnecessárias, mantendo arquitetura expansível.
+- **D-117 — Identidade visual:** fundo off-white e azul escuro empoeirado/fechado para navegação, detalhes e destaques.
+- **D-118 — Cores semânticas:** manter cores próprias para status, prioridades, etiquetas, alertas e indicadores; não substituir pelo azul institucional.
+- **D-119 — Logo:** incorporar a logo oficial que será fornecida pelo usuário; não criar substituta antes do recebimento.
+- **D-120 — Referências de UX:** inspiração em ClickUp e Notion para navegação, organização, hierarquia e facilidade de uso, sem reprodução literal.
+- **D-121 — Calendar:** eventos respeitam horários cadastrados; Start date e Due date indicam início e entrega e podem representar período contínuo; tarefas sem horário ficam em área separada; cartão exibe título, status, prioridade, responsáveis, projetos e etiquetas; criação por clique e alteração de datas por arrastar, respeitando permissões.
+- **D-122 — Workload e detalhe:** Workload por colaborador com quantidade, horas estimadas, expansão de tarefas, status, atrasos, modos semanal/mensal e filtros; detalhe da tarefa reúne campos, descrição/checklist, subtarefas, dependências, comentários, links, tempo e histórico.
+- **D-123 — Formulários e campos:** criação rápida/completa com campos opcionais recolhidos, validação imediata, salvamento explícito e aviso de alterações não salvas; campos personalizados aceitam valores padrão e validação por tipo, filtros, arquivamento preservando histórico e exclusão definitiva confirmada.
+- **D-124 — Operação e administração:** baseline de UX para cronômetros, relatórios, Dashboard, notificações, matriz de permissões, integração IA, departamentos e configurações gerais conforme detalhado no Product Brief. Implementação condicionada à viabilidade em planos gratuitos e sem custos adicionais.
