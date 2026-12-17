@@ -35,7 +35,7 @@ Este repositório é a fonte de verdade do produto. Qualquer pessoa, agente ou n
 - O momento de criação da próxima ocorrência recorrente será configurável por série.
 - Tarefas aceitarão links externos como referências; upload de arquivos fica fora do MVP.
 - Cada usuário verá datas e horários no próprio fuso, com um fuso padrão do workspace.
-- MVP incluirá List, Board, Calendar e Workload Views; filtros/visualizações salvos serão pessoais.
+- MVP incluirá List, Board, Calendar e Workload Views; filtros/visualizações salvos serão pessoais. A List View terá colunas personalizáveis (adicionar, remover e reorganizar), com título, status, prioridade, responsáveis, prazo, projetos, etiquetas e criador ativados por padrão; será agrupada por status, permitirá edição direta dos campos exibidos e editáveis e mostrará subtarefas como linhas independentes identificadas.
 
 ## Instrução para agentes e novas conversas
 
