@@ -20,11 +20,6 @@ const priorityStyle: Record<string, string> = {
   Urgent: "bg-rose-50 text-rose-700", High: "bg-orange-50 text-orange-700",
   Medium: "bg-amber-50 text-amber-700", Low: "bg-sky-50 text-sky-700", None: "bg-slate-100 text-slate-500"
 };
-const statusStyle: Record<string, string> = {
-  Backlog: "bg-slate-100 text-slate-600", "To plan": "bg-violet-50 text-violet-700",
-  "To do": "bg-blue-50 text-blue-700", Doing: "bg-cyan-50 text-cyan-700",
-  Waiting: "bg-amber-50 text-amber-700", "To Review": "bg-fuchsia-50 text-fuchsia-700", Done: "bg-emerald-50 text-emerald-700"
-};
 
 function App() {
   const [tasks, setTasks] = useState(initialTasks);
