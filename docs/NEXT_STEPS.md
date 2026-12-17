@@ -69,13 +69,15 @@
 - [x] Definidas permissões de comentários, links externos, campos personalizados e visibilidade de registros de tempo.
 - [x] Definida visibilidade de relatórios de produtividade por usuário e gestão.
 - [x] Definidas permissões para exclusão definitiva de tarefas e projetos.
+- [x] Definidos lembretes push 24h e 1h antes do prazo e notificação de alterações para todos os participantes.
+- [x] Definido calendário com Start date e Due date, modos diário/semanal/mensal e configuração individual de dias não úteis/feriados.
 
 ## Próximos passos recomendados
 1. Detalhar validações, valores padrão, filtros e formulário de criação/edição de campos personalizados e tarefas; especificar a política de recuperação de campos arquivados e confirmação da exclusão definitiva.
 2. Detalhar experiência dos registros/relatórios de tempo e comportamento de cronômetros simultâneos; definir critérios de aceite.
 3. Definir fuso horário padrão do workspace, processo de configuração e comportamento de armazenamento/conversão.
 4. Detalhar métricas, filtros e composição visual do Dashboard.
-5. Detalhar a experiência visual das notificações internas e dos resumos programados.
+5. Detalhar a experiência visual das notificações internas e dos resumos programados, incluindo preferências por evento/projeto e configuração de horários.
 6. Detalhar a matriz de permissões personalizáveis, incluindo comentários, links, campos personalizados, registros de tempo/relatórios, configurações e exclusão definitiva.
 7. Especificar integração segura com Claude/ChatGPT: autenticação, implementação da autorização geral, identidade de agente, auditoria, revogação e configuração de ações destrutivas.
 8. Detalhar experiência e critérios de aceite das quatro visualizações e das visualizações pessoais salvas.
