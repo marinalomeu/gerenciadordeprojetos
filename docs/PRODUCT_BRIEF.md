@@ -429,3 +429,21 @@ A questão sobre permissões da seção 16 está resolvida. A configuração de 
 - Criador do projeto, gestores e Admin podem adicionar ao projeto usuários já cadastrados, sem criar novas contas nem alterar seus perfis globais.
 - Registrar eventos de criação, consumo, expiração e revogação dos convites sem armazenar tokens em texto puro. O último Admin ativo não pode ser removido/rebaixado sem substituição.
 - Detalhes de implementação e testes constam em docs/TECHNICAL_SPEC.md.
+
+
+## 26. Integrações pessoais com Claude e ChatGPT; notificações adiadas
+
+A decisão mais recente, D-143 a D-145 em `docs/DECISIONS.md`, atualiza e prevalece sobre descrições anteriores deste briefing.
+
+### Integrações de IA
+
+- Cada usuário conecta sua própria conta Claude e/ou ChatGPT individualmente, sem credencial compartilhada da equipe e sem consumo de API pago pela plataforma.
+- A conexão concede autorização explícita, revogável e com escopos configuráveis.
+- A IA acessa somente projetos e tarefas que o usuário conectado pode visualizar e nunca herda permissões superiores às dele.
+- Conforme escopos e permissões, a IA poderá consultar e criar/editar tarefas e subtarefas, alterar status/prioridade, comentar e excluir itens.
+- Ações são auditadas. Confirmação humana para ações destrutivas é configurável por conexão; execução automática só quando explicitamente habilitada.
+- A compatibilidade dos mecanismos de conexão, MCP remoto e uso da conta/assinatura individual será validada na POC. Não presumir que assinatura de produto inclui API ou conexão programática.
+
+### Notificações
+
+Notificações ficam adiadas e fora do escopo ativo por enquanto: não desenvolver central, push, lembretes, resumos, preferências ou agendadores. As descrições anteriores de notificações neste briefing ficam suspensas até nova aprovação explícita.
