@@ -153,6 +153,13 @@ export interface TrashListResponse {
 export interface RestoredResponse { restored: true }
 export interface PermanentDeleteResponse { deleted: true }
 
+export interface WorkspaceTag {
+  id: string; name: string; color: string; createdBy: string; createdAt: string;
+}
+export type CreateTimeEntryInput =
+  | { mode: "timer"; description?: string | null }
+  | { mode: "manual"; startedAt: string; endedAt: string; durationSeconds?: number; description?: string | null; memberId?: string };
+export interface TimeEntryCreatedResponse { id: string; created: true; started?: true }
 export interface TaskListResponse {
   tasks: TaskSummary[];
 }
