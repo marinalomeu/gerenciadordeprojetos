@@ -172,7 +172,7 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 
 ## Atualização de escopo — IA individual e notificações adiadas (2026-12-17)
 
-- [x] Aprovado que cada usuário poderá conectar sua própria conta Claude e/ou ChatGPT, individualmente.
+- [x] Aprovado que cada usuário poderá conectar sua própria conta Claude, individualmente; ChatGPT foi retirado do escopo atual (D-148).
 - [x] Mantidas autorização explícita e revogável, escopos configuráveis, limite às permissões do usuário conectado e auditoria das ações.
 - [x] Mantida a exigência de custo recorrente zero para a plataforma: não contratar nem custear APIs de modelos; validar na POC os mecanismos e limites da conta/serviço pessoal.
 - [x] Notificações retiradas do escopo ativo por enquanto. Central, push, lembretes, resumos e agendadores não devem ser detalhados nem implementados até retomada explícita.
@@ -181,7 +181,7 @@ Um usuário autenticado consegue criar projetos e tarefas; criar tarefas sem pro
 
 1. Validar a POC de autenticação e sessão com Cloudflare Pages Functions + Neon.
 2. Validar o fluxo de convites sem custo recorrente.
-3. Validar conexões individuais Claude e ChatGPT: mecanismos oficiais disponíveis, MCP remoto, autorização, escopos, armazenamento seguro, revogação e limites de conta.
+3. Validar a conexão individual com Claude via MCP remoto: autorização, escopos, armazenamento seguro, revogação e limites da conta/serviço.
 4. Definir rotina de backup/exportação externa e testar restauração sem serviço pago.
 5. Definir dados iniciais dos projetos e seed de demonstração.
 6. Validar protótipos e critérios de aceite dos fluxos prioritários.
@@ -194,12 +194,20 @@ Itens anteriores relativos a notificações ficam suspensos; não são tarefas p
 ## Validação técnica documental — MCP (2026-12-17)
 
 - [x] Confirmado na documentação Anthropic: conectores MCP remotos personalizados disponíveis no Claude Free e planos superiores; limite de um conector personalizado no Free.
-- [x] Confirmado na documentação OpenAI: servidores MCP personalizados documentados para ChatGPT Business e Enterprise/Edu, com gestão/publicação no workspace; suporte em contas individuais Free/Plus/Pro não confirmado.
+- [x] ChatGPT avaliado documentalmente e, por decisão D-148, retirado do escopo atual. Não realizar POC nem contratar plano para essa integração.
 - [x] Identificada arquitetura candidata: servidor MCP remoto em Cloudflare Workers, Streamable HTTP, OAuth por usuário e autorização no backend Neon.
 - [x] Identificados limites documentados de Workers Free: 100.000 requisições/dia e 10 ms de CPU por requisição; capacidade real depende de medição.
 - [ ] POC: conectar Claude Free com OAuth individual e operações de leitura/escrita.
 - [ ] POC: comprovar isolamento entre usuários, escopos, auditoria e revogação imediata.
-- [ ] POC: validar ChatGPT em workspace Business ou Enterprise/Edu, se houver ambiente de teste disponível, sem contratar plano pago para a equipe.
+- [x] POC ChatGPT cancelada por decisão de escopo (D-148); somente Claude será validado.
 - [ ] POC: medir consumo e confirmar operação sem API paga de modelos.
 
-A conexão Claude tem compatibilidade documental inicial. A conexão ChatGPT permanece condicionada aos requisitos de plano/workspace confirmados na POC. Não provisionar nem implementar antes da aprovação explícita.
+A conexão Claude tem compatibilidade documental inicial. ChatGPT está fora do escopo atual por decisão explícita (D-148). Não provisionar nem implementar antes da aprovação explícita.
+
+
+## Revisão de escopo de IA — 2026-12-17
+
+- [x] Integração exclusivamente com Claude no MVP; ChatGPT removido do escopo (D-148).
+- [ ] POC individual Claude MCP: conexão, leitura/escrita autorizadas, isolamento entre usuários, escopos, auditoria e revogação.
+- [ ] Medir consumo do Cloudflare Workers Free e confirmar ausência de API paga de modelo.
+- [ ] Aguardar aprovação explícita antes de provisionar endpoint remoto ou iniciar implementação.
