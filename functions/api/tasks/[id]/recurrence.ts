@@ -1,7 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 import { getAuthenticatedMember } from "../../_shared/auth";
-import { nextOccurrenceDate, type RecurrenceFrequency } from "../../_shared/recurrence";
 import type { AppEnv } from "../../_shared/types";
 
 interface Context { request: Request; env: AppEnv; params: { id: string } }
@@ -28,7 +27,8 @@ const recurrenceInput = z.object({
   }
 });
 
-async function getTaskAccess(sql: ReturnType<typeof neon>, taskId: string, member: { id: string; workspace_id: string; role: string }) {
+async function getTaskAccess(databaseUrl: string, taskId: string, member: { id: string; workspace_id: string; role: string }) {
+  const sql = neon(databaseUrl);
   const rows = await sql`
     SELECT t.id, t.created_by,
       EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id AND ta.member_id = ${member.id}) AS is_assignee,
@@ -85,7 +85,7 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
   if (!parsed.success) return Response.json({ error: "Configuração de recorrência inválida.", details: parsed.error.flatten() }, { status: 400 });
   const input = parsed.data;
   const sql = neon(env.DATABASE_URL);
-  const access = await getTaskAccess(sql, params.id, member);
+  const access = await getTaskAccess(env.DATABASE_URL, params.id, member);
   if (access.response) return access.response;
 
   const existing = await sql`
@@ -121,8 +121,6 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
   if (input.nextOccurrence <= anchor) return Response.json({ error: "A próxima ocorrência deve ser posterior à data atual da tarefa." }, { status: 400 });
 
   const ruleId = crypto.randomUUID();
-  const nextAfterGenerated = nextOccurrenceDate(input.nextOccurrence, input.frequency as RecurrenceFrequency, input.intervalCount, input.weekdays ?? null);
-  const nextAfterEnds = input.endsAt && nextAfterGenerated > input.endsAt ? null : nextAfterGenerated;
   await sql.transaction([
     sql`INSERT INTO task_recurrence_rules (id, task_id, frequency, interval_count, weekdays, ends_at, next_occurrence, created_by)
       VALUES (${ruleId}::uuid, ${params.id}::uuid, ${input.frequency}, ${input.intervalCount},
@@ -142,7 +140,7 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
   if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
   if (!z.string().uuid().safeParse(params.id).success) return Response.json({ error: "Tarefa não encontrada." }, { status: 404 });
   const sql = neon(env.DATABASE_URL);
-  const access = await getTaskAccess(sql, params.id, member);
+  const access = await getTaskAccess(env.DATABASE_URL, params.id, member);
   if (access.response) return access.response;
   const rows = await sql`SELECT r.id FROM task_recurrence_occurrences o JOIN task_recurrence_rules r ON r.id = o.rule_id WHERE o.task_id = ${params.id}::uuid LIMIT 1`;
   if (!rows.length) return Response.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });
