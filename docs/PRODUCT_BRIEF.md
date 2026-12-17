@@ -257,6 +257,13 @@ O Dashboard deve reunir as três dimensões de informação:
 - Deve oferecer visualizações diária, semanal e mensal.
 - A definição de dias úteis, fins de semana e feriados é individual por usuário; não há uma única configuração obrigatória para todo o workspace.
 
+### Decisões de experiência do Dashboard e Workload
+- O Dashboard terá uma estrutura padrão obrigatória, mas permitirá personalização dos widgets: adicionar, remover e reorganizar componentes dentro dessa estrutura.
+- O período dos indicadores será selecionável pelo usuário. A escolha não precisa ser salva como preferência persistente.
+- A visão por responsável apresentará quantidade de tarefas por status, tarefas atrasadas, carga estimada e tempo efetivamente registrado.
+- A Workload View apresentará, por pessoa, quantidade de tarefas e soma das horas estimadas. Não haverá configuração de capacidade individual/disponibilidade horária no MVP.
+- Componentes do Dashboard poderão oferecer detalhamento dos dados ou abrir All Tasks com filtros correspondentes; o comportamento poderá variar conforme o componente.
+
 ### Lixeira e restauração
 - Tarefas excluídas permanecem na lixeira por 60 dias; após esse período, são removidas definitivamente.
 - Qualquer usuário que tenha permissão para visualizar a tarefa poderá restaurá-la.
@@ -299,7 +306,7 @@ Não assumir fornecedor de banco, framework, hospedagem ou serviço de arquivos 
 3. (Parcialmente resolvida) Campos personalizados globais e por projeto, tipos iniciais e gestão por permissões configuráveis definidos; faltam validações, obrigatoriedade, valores padrão e regras de filtro.
 4. O checklist da descrição terá algum comportamento automático ou permanecerá independente do status da tarefa?
 5. (Resolvida) Recorrência diária, semanal, mensal e personalizada; permite selecionar dias específicos da semana/mês e intervalos como a cada 10 dias.
-6. (Resolvida) Dashboard reúne resumo operacional, visão por projeto/responsável e produtividade.
+6. (Resolvida) Dashboard reúne resumo operacional, visão por projeto/responsável e produtividade. Estrutura padrão obrigatória com widgets personalizáveis; período selecionável; indicadores por responsável com status, atrasos, estimativas e tempo registrado; Workload por quantidade e horas estimadas; detalhamento contextual ou abertura de All Tasks filtrada.
 7. (Resolvida) Notificações exclusivamente internas no MVP, configuráveis por evento, projeto acompanhado e programação/horário de recebimento.
 8. Detalhar a matriz de permissões personalizáveis por perfil, usuário e projeto; definir acesso a comentários, anexos, configurações e exclusão definitiva. Retenção da lixeira (60 dias) e restauração por qualquer usuário com permissão de visualização estão definidas.
 9. Definir conexão e autenticação de Claude/ChatGPT, escopo por projeto, limites de autorização, auditoria e confirmação de exclusões.
