@@ -56,6 +56,12 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-050 | O sistema permitirá campos personalizados globais e campos personalizados específicos por projeto. | Confirmada; tipos e regras pendentes |
 | D-051 | No MVP, tarefas aceitarão links externos relacionados; upload e armazenamento de arquivos ficam fora do escopo. | Confirmada |
 | D-052 | O workspace terá um fuso horário padrão, e cada usuário visualizará datas/horários no próprio fuso. | Confirmada; regras de configuração e armazenamento pendentes |
+| D-053 | Campos personalizados aceitarão texto curto/longo, número, data, seleção de opções, checkbox, URL e moeda; a arquitetura permitirá adicionar tipos futuramente. | Confirmada |
+| D-054 | Criação, edição e exclusão de campos personalizados terão permissões configuráveis por projeto. | Confirmada; matriz operacional pendente |
+| D-055 | O detalhe de uma tarefa exibirá listas das tarefas das quais ela depende e das tarefas que dependem dela. | Confirmada |
+| D-056 | A visibilidade dos registros de tempo será controlada por permissões configuráveis. | Confirmada |
+| D-057 | Cada registro de tempo terá responsável, data, duração e descrição; haverá relatórios por pessoa, projeto e período. | Confirmada |
+| D-058 | O momento de criação da próxima ocorrência de uma tarefa recorrente será configurável por série. | Confirmada |
 
 ## Regras invariáveis de domínio
 
@@ -73,11 +79,16 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - Recorrência será suportada em frequências diárias, semanais, mensais e personalizadas. Ao concluir uma ocorrência, criar uma nova tarefa para a próxima ocorrência e preservar o histórico da anterior.
 - Uma tarefa pode depender de várias tarefas simultaneamente. Dependências sinalizam bloqueio, mas não impedem alterações ou início manual.
 - Tarefas poderão ter várias etiquetas, com cores e filtros; todos os colaboradores podem criar e editar etiquetas.
-- Tarefas e subtarefas terão estimativa de duração e registro de tempo próprios. O apontamento poderá ser feito por cronômetro (iniciar/pausar/finalizar) ou lançamento manual.
+- Tarefas e subtarefas terão estimativa de duração e registro de tempo próprios. O apontamento poderá ser feito por cronômetro (iniciar/pausar/finalizar) ou lançamento manual. Cada registro guarda responsável, data, duração e descrição; relatórios abrangem pessoa, projeto e período, com visibilidade configurável.
 - Start date e Due date são opcionais e independentes; cada um pode incluir data e horário opcionais.
 - Ao concluir uma tarefa, registrar data/hora com edição manual permitida; reabertura mantém histórico.
 - Exclusão de tarefas envia para lixeira restaurável; retenção de 60 dias e exclusão definitiva após o prazo.
-- Campos personalizados podem ser globais ou específicos por projeto.
+- Campos personalizados podem ser globais ou específicos por projeto; tipos iniciais: texto curto/longo, número, data, seleção, checkbox, URL e moeda, com expansão futura.
+- Criação, edição e exclusão de campos personalizados seguem permissões configuráveis por projeto.
+- Dependências são exibidas no detalhe por listas de predecessoras (tarefas das quais depende) e sucessoras (tarefas que dependem dela).
+- Registros de tempo incluem responsável, data, duração e descrição; relatórios podem ser consultados por pessoa, projeto e período.
+- Visibilidade dos registros de tempo é configurável por permissões.
+- A criação da próxima ocorrência recorrente é configurável por série.
 - No MVP, referências e anexos contextuais serão representados por links externos; não haverá upload/armazenamento de arquivos.
 - O workspace define um fuso horário padrão; cada usuário visualiza datas e horários no próprio fuso.
 - Notificações do MVP são exclusivamente internas; canais externos estão fora do escopo por enquanto.
