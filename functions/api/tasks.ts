@@ -58,6 +58,10 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   if (!parsed.success) return Response.json({ error: "Dados da tarefa inválidos.", details: parsed.error.flatten() }, { status: 400 });
 
   const input = parsed.data;
+  if (input.startDate && input.dueDate && input.startDate > input.dueDate) return Response.json({ error: "A data de início não pode ser posterior ao prazo." }, { status: 400 });
+  if (new Set(input.assigneeIds).size !== input.assigneeIds.length || new Set(input.projectIds).size !== input.projectIds.length) {
+    return Response.json({ error: "Responsáveis ou projetos repetidos." }, { status: 400 });
+  }
   const sql = neon(env.DATABASE_URL);
   if (input.assigneeIds.length) {
     const valid = await sql`SELECT id FROM members WHERE workspace_id = ${member.workspace_id} AND is_active = true AND id = ANY(${input.assigneeIds}::uuid[])`;

@@ -51,6 +51,12 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
       CASE WHEN t.status = 'Done' THEN true ELSE false END AS is_satisfied
     FROM task_dependencies d JOIN tasks t ON t.id = d.depends_on_task_id
     WHERE d.task_id = ${params.id}::uuid AND t.deleted_at IS NULL
+      -- Não revela tarefas de projetos restritos que esta pessoa não pode ver.
+      AND NOT EXISTS (
+        SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+        WHERE tp.task_id = t.id AND p.is_restricted = true
+          AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
+      )
     ORDER BY t.due_date NULLS LAST, t.title
   `;
   return Response.json({ dependencies }, { headers: { "Cache-Control": "no-store" } });

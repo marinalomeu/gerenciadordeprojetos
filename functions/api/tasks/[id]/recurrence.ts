@@ -89,13 +89,15 @@ export const onRequestPut = async ({ request, env, params }: Context): Promise<R
   if (access.response) return access.response;
 
   const existing = await sql`
-    SELECT r.id, r.ends_at, o.occurrence_date, o.sequence
+    SELECT r.id, r.ends_at, o.occurrence_date, o.sequence,
+      (SELECT max(l.occurrence_date) FROM task_recurrence_occurrences l WHERE l.rule_id = r.id) AS latest_date
     FROM task_recurrence_occurrences o JOIN task_recurrence_rules r ON r.id = o.rule_id
     WHERE o.task_id = ${params.id}::uuid LIMIT 1
   `;
   if (existing.length) {
-    const rule = existing[0] as { id: string; ends_at: string | null; occurrence_date: string; sequence: number };
-    if (input.nextOccurrence <= rule.occurrence_date || (rule.ends_at && input.nextOccurrence > rule.ends_at)) {
+    const rule = existing[0] as { id: string; ends_at: string | null; occurrence_date: string; sequence: number; latest_date: string };
+    // Compara com a ocorrência mais recente da série (não com esta), para não gerar datas repetidas.
+    if (input.nextOccurrence <= rule.latest_date || (rule.ends_at && input.nextOccurrence > rule.ends_at)) {
       return Response.json({ error: "A próxima ocorrência deve ser posterior à ocorrência atual." }, { status: 400 });
     }
     const queries = input.scope === "next"

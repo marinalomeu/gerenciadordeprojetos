@@ -31,3 +31,13 @@ describe("worker routes", () => {
     expect(await err.text()).not.toContain("segredo");
   });
 });
+
+describe("proteção de origem", async () => {
+  const { crossSiteWrite } = await import("./index");
+  it("bloqueia escrita de outro site e permite a do próprio site", () => {
+    expect(crossSiteWrite(new Request("https://app.example/api/tasks", { method: "POST", headers: { Origin: "https://evil.example" } }))).toBe(true);
+    expect(crossSiteWrite(new Request("https://app.example/api/tasks", { method: "POST", headers: { Origin: "https://app.example" } }))).toBe(false);
+    expect(crossSiteWrite(new Request("https://app.example/api/tasks", { method: "GET", headers: { Origin: "https://evil.example" } }))).toBe(false);
+    expect(crossSiteWrite(new Request("https://app.example/api/tasks", { method: "POST" }))).toBe(false);
+  });
+});
