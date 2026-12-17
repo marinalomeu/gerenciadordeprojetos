@@ -157,6 +157,8 @@ export const taskRecurrenceRules = pgTable("task_recurrence_rules", {
   id: uuid("id").defaultRandom().primaryKey(),
   taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
   seriesId: uuid("series_id").notNull().defaultRandom(),
+  anchorDay: smallint("anchor_day").notNull().default(1),
+  anchorIsMonthEnd: boolean("anchor_is_month_end").notNull().default(false),
   frequency: varchar("frequency", { length: 16 }).notNull(),
   intervalCount: integer("interval_count").notNull().default(1),
   weekdays: smallint("weekdays").array(),
