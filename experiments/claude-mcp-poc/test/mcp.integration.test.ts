@@ -20,6 +20,7 @@ async function sendRpc(
 ): Promise<JsonRpcResponse> {
   const headers = new Headers({
     "content-type": "application/json",
+    origin: "http://localhost:8787",
     accept: "application/json, text/event-stream"
   });
 
