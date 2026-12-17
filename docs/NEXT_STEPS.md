@@ -225,12 +225,14 @@ A conexão Claude tem compatibilidade documental inicial. ChatGPT está fora do 
 - [ ] Solicitar autorização específica antes de provisionar KV/Workers ou publicar endpoint HTTPS público para teste Claude.
 
 
-## Atualização — acesso simplificado (D-149, 2026-12-17)
+## Atualização — acesso simplificado e POC local (D-149, 2026-12-17)
 
-- [x] Cancelados Neon Managed Better Auth, cadastro público, convites e OAuth como mecanismos de login humano do MVP.
-- [x] Definido acesso fechado por três contas cadastradas manualmente, com e-mail autorizado e senha individual.
-- [ ] Implementar login mínimo com hash de senha, sessão server-side, revogação e proteção contra tentativas automatizadas.
-- [ ] Garantir verificação de sessão e permissões em todas as rotas de API.
-- [ ] Atualizar a POC Claude MCP para consumir a sessão validada do usuário; avaliar separadamente apenas o protocolo de autorização que Claude exigir para o conector remoto.
+- [x] Login humano simplificado: exatamente três contas manuais, sem Neon Managed Better Auth, cadastro público, convites ou recuperação automática.
+- [x] Criada a estrutura inicial da POC MCP local em `experiments/claude-mcp-poc/`, com dados sintéticos, ferramentas de leitura/escrita e testes de isolamento.
+- [ ] Executar `npm install`, testes e typecheck da POC em ambiente com acesso ao npm.
+- [ ] Validar descoberta e execução das ferramentas no MCP Inspector.
+- [ ] Integrar o ator MCP à sessão do login fechado do produto, sem aceitar identidade fornecida pelo cliente.
+- [ ] Implementar login por e-mail/senha com hashes seguros e sessão server-side para as três contas.
+- [ ] Avaliar conexão remota Claude somente depois da validação local; OAuth MCP, se necessário, não substitui nem amplia o login humano.
 
-A decisão simplifica autenticação e gestão de contas, mas não remove autorização por papéis/projetos nem a validação server-side.
+A POC local ainda não foi executada. Nenhum recurso remoto foi criado ou publicado. A autorização por papéis e projetos continua obrigatória.
