@@ -289,3 +289,7 @@ O último CI registrado no histórico desta implementação passou em typecheck,
 - [x] Reforçada a regra de Viewer read-only nas mutações de tarefas, projetos e recursos associados.
 - [ ] Implementar relatórios agregados de tempo, recorrência, dependências e campos personalizados.
 - [ ] Corrigir/validar todas as rotas via CI; a execução #53 identificou erros de tipagem no primeiro corte da lixeira, que foram corrigidos posteriormente, mas ainda não há resultado de CI para a versão atual.
+
+
+- [x] Adicionado arquivamento/restauração de projetos via `PATCH /api/projects/:id` (`archived: true/false`).
+- [x] Admins e Managers podem listar projetos arquivados com `GET /api/projects?includeArchived=true`; projetos arquivados continuam fora das associações de novas tarefas.
