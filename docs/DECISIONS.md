@@ -107,6 +107,12 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 | D-093 | O calendário oferecerá visualizações diária, semanal e mensal. | Confirmada |
 | D-094 | Dias úteis, fins de semana e feriados serão configuráveis individualmente por usuário. | Confirmada |
 
+| D-095 | Dashboard terá estrutura padrão obrigatória com widgets personalizáveis (adicionar, remover e reorganizar). | Confirmada |
+| D-096 | O período dos indicadores será selecionável, sem obrigação de salvar a última escolha do usuário. | Confirmada |
+| D-097 | Visão por responsável exibirá tarefas por status, atrasos, carga estimada e tempo efetivamente registrado. | Confirmada |
+| D-098 | Workload exibirá quantidade de tarefas e horas estimadas por pessoa, sem configuração de capacidade individual no MVP. | Confirmada |
+| D-099 | Componentes do Dashboard poderão detalhar dados ou abrir All Tasks com filtros correspondentes, conforme o componente. | Confirmada |
+
 ## Regras invariáveis de domínio
 
 - Uma tarefa pode ter zero, um ou vários projetos.
@@ -140,6 +146,11 @@ Este arquivo registra decisões explicitamente confirmadas. Propostas e dúvidas
 - No MVP, referências e anexos contextuais serão representados por links externos; não haverá upload/armazenamento de arquivos.
 - O workspace define um fuso horário padrão; cada usuário visualiza datas e horários no próprio fuso.
 - Notificações do MVP são exclusivamente internas; canais externos estão fora do escopo por enquanto.
+- O Dashboard mantém uma estrutura padrão obrigatória, com widgets que o usuário pode adicionar, remover e reorganizar.
+- O período dos indicadores é selecionável e não precisa ser persistido entre sessões.
+- Indicadores por responsável incluem distribuição por status, atrasos, carga estimada e tempo efetivamente registrado.
+- Workload apresenta quantidade de tarefas e horas estimadas por pessoa; capacidade individual não é configurada no MVP.
+- Componentes do Dashboard podem exibir detalhamento ou abrir All Tasks com filtros correspondentes.
 - Preferências de notificação abrangem tipos de evento, projetos acompanhados e programação/horários de recebimento.
 - Lembretes de prazo próximo são enviados por push dentro do app 24 horas e 1 hora antes do vencimento.
 - Alterações em tarefas notificam todos os participantes da tarefa.
