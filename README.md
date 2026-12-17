@@ -70,7 +70,7 @@ Consulte [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) para retomar pelo próximo pas
 - [x] CI da aplicação validado em execução anterior: typecheck, testes e build passaram.
 - [x] Schema inicial expandido para membros, projetos restritos, tarefas, subtarefas, comentários, tags, dependências, tempo, campos personalizados, recorrência, links e auditoria.
 - [x] Login fechado por allowlist de contas, PBKDF2-SHA256, sessões revogáveis e cookie HttpOnly/Secure/SameSite.
-- [x] Endpoint de bootstrap de uso único para criar exatamente três contas, com um único Admin; protegido por secret e sem senha em texto puro persistida.
+- [x] Endpoint de bootstrap de uso único para criar exatamente três contas, com ao menos um Admin; protegido por secret e sem senha em texto puro persistida.
 - [x] Endpoints iniciais de autenticação, projetos e tarefas, com autorização server-side.
 - [ ] Confirmar CI verde após o lote mais recente e corrigir eventuais erros.
 - [ ] Completar operações de projeto, lixeira/restauração e regras de autorização configuráveis.
