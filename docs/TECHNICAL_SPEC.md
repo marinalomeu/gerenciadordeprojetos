@@ -547,3 +547,20 @@ A documentação oficial da Anthropic confirma conectores personalizados por MCP
 7. Medir consumo de Workers Free e confirmar que nenhuma chamada à API de modelo da Anthropic é realizada pela plataforma.
 
 O plano completo da POC, incluindo gates e etapas local/remota, está em [docs/CLAUDE_MCP_POC.md](CLAUDE_MCP_POC.md). ChatGPT não será incluído na POC nem no MVP. Sua eventual inclusão exigirá nova decisão explícita.
+
+
+## Autenticação simplificada do MVP — D-149 (2026-12-17)
+
+A autenticação do MVP não usará Neon Managed Better Auth, OAuth, convites, recuperação automatizada de senha nem cadastro público. Haverá exatamente três contas criadas manualmente pela administração, cada uma identificada por um e-mail autorizado e uma senha definida manualmente.
+
+Requisitos mínimos:
+- A lista de e-mails autorizados será mantida no banco, com estado ativo/inativo; somente Admin poderá alterar contas.
+- O login exige correspondência de e-mail cadastrado/ativo e senha válida. E-mail desconhecido nunca recebe sessão.
+- Senhas nunca serão persistidas em texto puro; armazenar hash com algoritmo apropriado para senhas (Argon2id ou scrypt, conforme suporte operacional).
+- Sessões opacas, aleatórias, com expiração e revogação server-side; cookie Secure, HttpOnly e SameSite adequado. Não armazenar tokens de sessão em localStorage.
+- Aplicar rate limit e atraso progressivo no login; resposta de erro genérica para não revelar se um e-mail existe.
+- Toda API deve verificar a sessão e as permissões no servidor. Ocultar telas no frontend não é controle de acesso.
+- Desativar conta deve invalidar suas sessões. Troca de senha deve revogar sessões anteriores.
+- Não implementar cadastro, convite por e-mail, login social ou recuperação de senha no MVP. Alterações de conta/senha serão operações administrativas manuais e documentadas.
+
+A baixa sensibilidade dos dados permite evitar fluxos de identidade complexos, mas não elimina a necessidade de proteger credenciais e impedir acesso anônimo. D-149 substitui o desenho anterior baseado em Neon Managed Better Auth para o MVP. Autorização por papéis, permissões e projetos restritos permanece em vigor.
