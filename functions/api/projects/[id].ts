@@ -13,11 +13,12 @@ const updateProjectInput = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   description: z.string().max(10_000).nullable().optional(),
   isRestricted: z.boolean().optional(),
-  memberIds: z.array(z.string().uuid()).max(3).optional()
+  memberIds: z.array(z.string().uuid()).max(3).optional(),
+  archived: z.boolean().optional()
 }).strict();
 
 const canManageProject = (role: string, createdBy: string, memberId: string) =>
-  role === "Admin" || role === "Manager" || createdBy === memberId;
+  role !== "Viewer" && (role === "Admin" || role === "Manager" || createdBy === memberId);
 
 export const onRequestGet = async ({ request, env, params }: Context): Promise<Response> => {
   if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
@@ -28,7 +29,7 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
     SELECT p.id, p.name, p.description, p.is_restricted AS "isRestricted",
-      p.created_by AS "createdBy", p.created_at AS "createdAt",
+      p.created_by AS "createdBy", p.created_at AS "createdAt", p.archived_at AS "archivedAt",
       EXISTS (
         SELECT 1 FROM project_members pm
         WHERE pm.project_id = p.id AND pm.member_id = ${member.id}
@@ -40,7 +41,6 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
     FROM projects p
     WHERE p.id = ${params.id}::uuid
       AND p.workspace_id = ${member.workspace_id}
-      AND p.archived_at IS NULL
     LIMIT 1
   `;
   const project = rows[0] as {
@@ -91,7 +91,6 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
     FROM projects
     WHERE id = ${params.id}::uuid
       AND workspace_id = ${member.workspace_id}
-      AND archived_at IS NULL
     LIMIT 1
   `;
   const project = rows[0] as { id: string; createdBy: string } | undefined;
@@ -121,8 +120,10 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
     sql`UPDATE projects SET
       name = CASE WHEN ${input.name !== undefined} THEN ${input.name ?? null} ELSE name END,
       description = CASE WHEN ${input.description !== undefined} THEN ${input.description ?? null} ELSE description END,
-      is_restricted = CASE WHEN ${input.isRestricted !== undefined} THEN ${input.isRestricted ?? null} ELSE is_restricted END
-      WHERE id = ${params.id}::uuid`,
+      is_restricted = CASE WHEN ${input.isRestricted !== undefined} THEN ${input.isRestricted ?? null} ELSE is_restricted END,
+      archived_at = CASE WHEN ${input.archived === true} THEN COALESCE(archived_at, now())
+        WHEN ${input.archived === false} THEN NULL ELSE archived_at END
+      WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}`,
     ...(input.memberIds ? [
       sql`DELETE FROM project_members WHERE project_id = ${params.id}::uuid`,
       ...input.memberIds.map(memberId => sql`

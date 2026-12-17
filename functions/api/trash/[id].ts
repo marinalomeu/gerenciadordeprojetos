@@ -1,0 +1,64 @@
+import { neon } from "@neondatabase/serverless";
+import { getAuthenticatedMember } from "../_shared/auth";
+import type { AppEnv } from "../_shared/types";
+
+interface Context { request: Request; env: AppEnv; params: { id: string } }
+
+async function getTrashTask(databaseUrl: string, id: string, workspaceId: string, memberId: string) {
+  const sql = neon(databaseUrl);
+  const rows = await sql`
+    SELECT t.id, t.created_by AS "createdBy",
+      NOT EXISTS (
+        SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+        WHERE tp.task_id = t.id AND p.is_restricted = true
+          AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${memberId})
+      ) AS can_view
+    FROM tasks t
+    WHERE t.id = ${id}::uuid AND t.workspace_id = ${workspaceId} AND t.deleted_at IS NOT NULL
+    LIMIT 1
+  `;
+  return (rows as unknown as Array<{ id: string; createdBy: string; can_view: boolean }>)[0];
+}
+
+export const onRequestPatch = async ({ request, env, params }: Context): Promise<Response> => {
+  if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
+  const member = await getAuthenticatedMember(request, env);
+  if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(params.id)) {
+    return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
+  }
+  const sql = neon(env.DATABASE_URL);
+  const task = await getTrashTask(env.DATABASE_URL, params.id, member.workspace_id, member.id);
+  if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
+  const authorized = member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || task.createdBy === member.id);
+  if (!authorized) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
+
+  await sql.transaction([
+    sql`UPDATE tasks SET deleted_at = NULL, updated_at = now() WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}`,
+    sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.restored', 'task', ${params.id}::uuid)`
+  ]);
+  return Response.json({ restored: true }, { headers: { "Cache-Control": "no-store" } });
+};
+
+export const onRequestDelete = async ({ request, env, params }: Context): Promise<Response> => {
+  if (!env.DATABASE_URL) return Response.json({ error: "Banco ainda não configurado." }, { status: 503 });
+  const member = await getAuthenticatedMember(request, env);
+  if (!member) return Response.json({ error: "Não autenticado." }, { status: 401 });
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(params.id)) {
+    return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
+  }
+  const sql = neon(env.DATABASE_URL);
+  const task = await getTrashTask(env.DATABASE_URL, params.id, member.workspace_id, member.id);
+  if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
+  const authorized = member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || task.createdBy === member.id);
+  if (!authorized) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
+
+  await sql.transaction([
+    sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.permanently_deleted', 'task', ${params.id}::uuid,
+        jsonb_build_object('retentionDays', 60, 'deletedAt', (SELECT deleted_at FROM tasks WHERE id = ${params.id}::uuid)))`,
+    sql`DELETE FROM tasks WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id} AND deleted_at IS NOT NULL`
+  ]);
+  return Response.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });
+};

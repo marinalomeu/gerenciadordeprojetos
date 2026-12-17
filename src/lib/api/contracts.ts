@@ -38,6 +38,7 @@ export interface ProjectSummary {
   isRestricted: boolean;
   canViewContent: boolean;
   createdAt: string;
+  archivedAt: string | null;
 }
 
 export interface ProjectDetail {
@@ -47,6 +48,7 @@ export interface ProjectDetail {
   isRestricted: boolean;
   createdBy: string;
   createdAt: string;
+  archivedAt: string | null;
   isMember: boolean;
   canViewContent: true;
 }
@@ -80,6 +82,7 @@ export interface UpdateProjectInput {
   description?: string | null;
   isRestricted?: boolean;
   memberIds?: string[];
+  archived?: boolean;
 }
 
 export interface ProjectDeletedResponse {
@@ -136,6 +139,30 @@ export interface CreateTaskInput {
 
 export type UpdateTaskInput = Partial<CreateTaskInput>;
 
+export interface TaskDetailResponse {
+  task: TaskSummary & { created_by: string; is_assignee: boolean; can_view: boolean };
+  subtasks: Array<{ id: string; title: string; isCompleted: boolean; position: number; createdBy: string; completedAt: string | null }>;
+  comments: Array<{ id: string; body: string; authorId: string; authorName: string; createdAt: string; editedAt: string | null }>;
+  tags: Array<{ id: string; name: string; color: string }>;
+  externalLinks: Array<{ id: string; url: string; label: string | null; createdBy: string; createdAt: string }>;
+  timeEntries: Array<{ id: string; memberId: string; memberName: string; startedAt: string; endedAt: string | null; durationSeconds: number | null; description: string | null }>;
+  permissions: { canEdit: boolean; canDelete: boolean };
+}
+
+export interface TrashListResponse {
+  tasks: Array<TaskSummary & { createdBy: string; deleted_at: string }>;
+}
+
+export interface RestoredResponse { restored: true }
+export interface PermanentDeleteResponse { deleted: true }
+
+export interface WorkspaceTag {
+  id: string; name: string; color: string; createdBy: string; createdAt: string;
+}
+export type CreateTimeEntryInput =
+  | { mode: "timer"; description?: string | null }
+  | { mode: "manual"; startedAt: string; endedAt: string; durationSeconds?: number; description?: string | null; memberId?: string };
+export interface TimeEntryCreatedResponse { id: string; created: true; started?: true }
 export interface TaskListResponse {
   tasks: TaskSummary[];
 }
