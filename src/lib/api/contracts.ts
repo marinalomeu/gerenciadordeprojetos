@@ -139,6 +139,14 @@ export interface CreateTaskInput {
 
 export type UpdateTaskInput = Partial<CreateTaskInput>;
 
+export interface TaskDependency {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  due_date: string | null;
+  is_satisfied: boolean;
+}
+
 export interface TaskDetailResponse {
   task: TaskSummary & { created_by: string; is_assignee: boolean; can_view: boolean };
   subtasks: Array<{ id: string; title: string; isCompleted: boolean; position: number; createdBy: string; completedAt: string | null }>;
