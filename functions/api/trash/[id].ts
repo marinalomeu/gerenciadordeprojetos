@@ -4,7 +4,8 @@ import type { AppEnv } from "../_shared/types";
 
 interface Context { request: Request; env: AppEnv; params: { id: string } }
 
-async function getTrashTask(sql: ReturnType<typeof neon>, id: string, workspaceId: string, memberId: string) {
+async function getTrashTask(databaseUrl: string, id: string, workspaceId: string, memberId: string) {
+  const sql = neon(databaseUrl);
   const rows = await sql`
     SELECT t.id, t.created_by AS "createdBy",
       NOT EXISTS (
@@ -16,7 +17,7 @@ async function getTrashTask(sql: ReturnType<typeof neon>, id: string, workspaceI
     WHERE t.id = ${id}::uuid AND t.workspace_id = ${workspaceId} AND t.deleted_at IS NOT NULL
     LIMIT 1
   `;
-  return rows[0] as { id: string; createdBy: string; can_view: boolean } | undefined;
+  return (rows as Array<{ id: string; createdBy: string; can_view: boolean }>)[0];
 }
 
 export const onRequestPatch = async ({ request, env, params }: Context): Promise<Response> => {
@@ -27,7 +28,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
     return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
   }
   const sql = neon(env.DATABASE_URL);
-  const task = await getTrashTask(sql, params.id, member.workspace_id, member.id);
+  const task = await getTrashTask(env.DATABASE_URL, params.id, member.workspace_id, member.id);
   if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
   const authorized = member.role === "Admin" || member.role === "Manager" || task.createdBy === member.id;
   if (!authorized) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
@@ -48,7 +49,7 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
     return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
   }
   const sql = neon(env.DATABASE_URL);
-  const task = await getTrashTask(sql, params.id, member.workspace_id, member.id);
+  const task = await getTrashTask(env.DATABASE_URL, params.id, member.workspace_id, member.id);
   if (!task || !task.can_view) return Response.json({ error: "Tarefa não encontrada na lixeira." }, { status: 404 });
   const authorized = member.role === "Admin" || member.role === "Manager" || task.createdBy === member.id;
   if (!authorized) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
