@@ -5,7 +5,7 @@ import { openTask } from "../../app/router";
 import { useWorkspace } from "../../app/workspace";
 import { formatShort, normalizeDate } from "../../utils/dates";
 import { normalizeTaskTitle } from "../../lib/tasks/rules";
-import { deadlineState, effectiveStatus, groupByStatus } from "../../utils/tasks";
+import { deadlineState, effectiveStatus, groupByStatus, isClosed } from "../../utils/tasks";
 import { STATUS_META, STATUS_ORDER } from "../../utils/tokens";
 import { Avatar, DueLabel, ProjectChip, StatusDot } from "../ui/atoms";
 import { MenuLabel, Popover } from "../ui/Popover";
@@ -93,7 +93,7 @@ function InlineTitle({ task, editable }: { task: TaskSummary; editable: boolean 
       className="field-input min-h-[30px] py-0" aria-label="Editar título" />;
   }
   return <div className="flex min-w-0 items-center gap-1.5">
-    <button onClick={() => openTask(task.id)} className={`truncate text-left text-[13px] font-medium hover:text-navy-800 hover:underline ${effectiveStatus(task) === "Done" ? "text-muted" : "text-ink"}`}>{task.title}</button>
+    <button onClick={() => openTask(task.id)} className={`truncate text-left text-[13px] font-medium hover:text-navy-800 hover:underline ${isClosed(task) ? "text-muted" : "text-ink"}`}>{task.title}</button>
     {editable && <button aria-label="Renomear" onClick={e => { e.stopPropagation(); setEditing(true); }} className="flex-none rounded p-0.5 text-muted opacity-0 hover:bg-slate-100 group-hover:opacity-100 focus:opacity-100"><Pencil size={12} /></button>}
   </div>;
 }

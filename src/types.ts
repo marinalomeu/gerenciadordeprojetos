@@ -1,4 +1,4 @@
-export type TaskStatus = "Backlog" | "To plan" | "To do" | "Doing" | "Waiting" | "To Review" | "Done";
+export type TaskStatus = "Backlog" | "To plan" | "To do" | "Doing" | "Waiting" | "To Review" | "Done" | "Discarded";
 export type Priority = "Urgent" | "High" | "Medium" | "Low" | "None";
 export type Task = {
   id: string;
@@ -10,4 +10,4 @@ export type Task = {
   projects: string[];
 };
 
-export const STATUSES: TaskStatus[] = ["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done"];
+export const STATUSES: TaskStatus[] = ["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done", "Discarded"];

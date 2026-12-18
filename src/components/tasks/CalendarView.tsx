@@ -7,7 +7,7 @@ import {
   addDays, addMonths, diffDays, formatLong, formatMonth, formatShort, formatWeekday, isWeekend, normalizeDate, parseISODate,
   rangeDays, startOfMonth, startOfWeek, todayISO, type ISODate
 } from "../../utils/dates";
-import { effectiveStatus } from "../../utils/tasks";
+import { effectiveStatus, isClosed } from "../../utils/tasks";
 import { PRIORITY_META, STATUS_META } from "../../utils/tokens";
 import { AvatarStack, PriorityFlag, StatusBadge } from "../ui/atoms";
 
@@ -43,7 +43,7 @@ function Chip({ entry, day, onDragStart, large, thin }: { entry: Entry; day: ISO
       className="block h-1.5 w-full rounded-full opacity-60 transition hover:opacity-100" style={{ background: STATUS_META[effectiveStatus(task)].color }} />;
   }
   const color = STATUS_META[effectiveStatus(task)].color;
-  const done = effectiveStatus(task) === "Done";
+  const done = isClosed(task);
   return <button type="button" draggable={canEditTask(task)} onDragStart={onDragStart} onClick={e => { e.stopPropagation(); openTask(task.id); }}
     title={`${task.title} · ${KIND_LABEL[kind]} · ${effectiveStatus(task)} · ${task.priority}`} data-day={day}
     className={`flex w-full items-center gap-1.5 rounded-md border-l-[3px] text-left transition hover:brightness-95 ${large ? "px-2.5 py-2 text-[13px]" : "px-1.5 py-[3px] text-[11px]"} ${kind === "span" ? "opacity-70" : ""}`}

@@ -31,3 +31,40 @@ export async function validateParent(sql: Sql, member: MemberRef, parentId: stri
   }
   return null;
 }
+
+/**
+ * D-158: quando uma subtarefa é iniciada (Doing, Waiting, To Review ou Done) e a tarefa mãe
+ * ainda não começou (Backlog, To plan ou To do), a mãe passa para Doing. As outras subtarefas não mudam.
+ * Roda na mesma transação, depois da gravação da subtarefa.
+ */
+export function startParentQuery(sql: Sql, childId: string, actorId: string) {
+  return sql`
+    WITH parent AS (
+      SELECT p.id, p.status FROM tasks c JOIN tasks p ON p.id = c.parent_task_id
+      WHERE c.id = ${childId}::uuid AND c.deleted_at IS NULL AND p.deleted_at IS NULL
+        AND c.status IN ('Doing', 'Waiting', 'To Review', 'Done')
+        AND p.status IN ('Backlog', 'To plan', 'To do')
+    ), history AS (
+      INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
+      SELECT id, ${actorId}::uuid, status, 'Doing' FROM parent
+    )
+    UPDATE tasks SET status = 'Doing', completed_at = NULL, updated_at = now()
+    WHERE id IN (SELECT id FROM parent)`;
+}
+
+/**
+ * D-158: concluir a tarefa mãe conclui as subtarefas ainda em aberto.
+ * Subtarefas já concluídas ou descartadas ficam como estão.
+ */
+export function completeChildrenQuery(sql: Sql, parentId: string, actorId: string) {
+  return sql`
+    WITH open_children AS (
+      SELECT id, status FROM tasks
+      WHERE parent_task_id = ${parentId}::uuid AND deleted_at IS NULL AND status NOT IN ('Done', 'Discarded')
+    ), history AS (
+      INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
+      SELECT id, ${actorId}::uuid, status, 'Done' FROM open_children
+    )
+    UPDATE tasks SET status = 'Done', completed_at = now(), updated_at = now()
+    WHERE id IN (SELECT id FROM open_children)`;
+}

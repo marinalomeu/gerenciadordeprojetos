@@ -14,7 +14,7 @@ import { ConfirmDialog } from "../components/ui/Modal";
 import { TaskViews } from "../components/tasks/TaskViews";
 import { useTaskCreator } from "../components/tasks/TaskCreateModal";
 import { formatDateTime, formatShort, normalizeDate } from "../utils/dates";
-import { deadlineState, effectiveStatus } from "../utils/tasks";
+import { deadlineState, effectiveStatus, isClosed } from "../utils/tasks";
 import { STATUS_META, STATUS_ORDER, projectColor } from "../utils/tokens";
 import { openTask } from "../app/router";
 import { RichText } from "../components/ui/SmartText";
@@ -23,7 +23,9 @@ import { firstLine } from "../utils/smartText";
 function projectStats(tasks: TaskSummary[], id: string) {
   const list = tasks.filter(t => t.projects.some(p => p.id === id));
   const done = list.filter(t => effectiveStatus(t) === "Done").length;
-  return { list, done, open: list.length - done, overdue: list.filter(t => deadlineState(t) === "Overdue").length, pct: list.length ? (done / list.length) * 100 : 0 };
+  // Descartadas não contam como abertas nem entram no percentual (D-158).
+  const counted = list.filter(t => effectiveStatus(t) !== "Discarded").length;
+  return { list, done, open: counted - done, overdue: list.filter(t => deadlineState(t) === "Overdue").length, pct: counted ? (done / counted) * 100 : 0 };
 }
 
 function ProjectCard({ project }: { project: ProjectSummary }) {
@@ -135,7 +137,7 @@ function ProjectGoals({ projectId }: { projectId: string }) {
 function Overview({ projectId, description, members, createdAt }: { projectId: string; description: string | null; members: { id: string; displayName: string; email: string }[]; createdAt: string }) {
   const { tasks } = useWorkspace();
   const s = projectStats(tasks, projectId);
-  const upcoming = s.list.filter(t => effectiveStatus(t) !== "Done" && t.due_date).sort((a, b) => (normalizeDate(a.due_date) ?? "").localeCompare(normalizeDate(b.due_date) ?? "")).slice(0, 6);
+  const upcoming = s.list.filter(t => !isClosed(t) && t.due_date).sort((a, b) => (normalizeDate(a.due_date) ?? "").localeCompare(normalizeDate(b.due_date) ?? "")).slice(0, 6);
   return <div className="mx-auto grid max-w-[1500px] gap-4 px-4 py-6 md:px-8 xl:grid-cols-3">
     <section className="card p-5 xl:col-span-2">
       <h2 className="section-title">Descrição e objetivo</h2>

@@ -41,7 +41,9 @@ export function SubtasksSection({ task, canEdit }: { task: TaskSummary; canEdit:
   const [search, setSearch] = useState("");
   const anchor = useRef<HTMLButtonElement>(null);
   const list = tasks.filter(t => t.parent_task_id === task.id).sort((a, b) => a.created_at.localeCompare(b.created_at));
-  const done = list.filter(s => effectiveStatus(s) === "Done").length;
+  // Descartadas aparecem na lista, mas não contam no progresso (D-158).
+  const counted = list.filter(s => effectiveStatus(s) !== "Discarded");
+  const done = counted.filter(s => effectiveStatus(s) === "Done").length;
   const color = RELATION_COLORS.subtask;
   const candidates = tasks.filter(t => t.id !== task.id && !t.parent_task_id && t.subtask_total === 0 && matchesSearch(t, search)).slice(0, 40);
 
@@ -53,19 +55,19 @@ export function SubtasksSection({ task, canEdit }: { task: TaskSummary; canEdit:
     setAdding(false);
   }
 
-  return <Section color={color} icon={<GitBranch size={14} />} title="Subtarefas" meta={list.length ? `${done}/${list.length}` : undefined}
+  return <Section color={color} icon={<GitBranch size={14} />} title="Subtarefas" meta={counted.length ? `${done}/${counted.length}` : undefined}
     action={canEdit && <button ref={anchor} className="btn-ghost py-1 text-[12px]" onClick={() => setPicking(true)}><Link2 size={13} /> Vincular existente</button>}>
-    {list.length > 0 && <div className="mb-3">
-      <div className="flex h-2 gap-[2px] overflow-hidden rounded-full" aria-label={`${done} de ${list.length} subtarefas concluídas`}>
-        {list.map(s => <span key={s.id} className="flex-1 first:rounded-l-full last:rounded-r-full" title={`${s.title} · ${effectiveStatus(s)}`} style={{ background: STATUS_META[effectiveStatus(s)].color, opacity: effectiveStatus(s) === "Done" ? 1 : 0.55 }} />)}
+    {counted.length > 0 && <div className="mb-3">
+      <div className="flex h-2 gap-[2px] overflow-hidden rounded-full" aria-label={`${done} de ${counted.length} subtarefas concluídas`}>
+        {counted.map(s => <span key={s.id} className="flex-1 first:rounded-l-full last:rounded-r-full" title={`${s.title} · ${effectiveStatus(s)}`} style={{ background: STATUS_META[effectiveStatus(s)].color, opacity: effectiveStatus(s) === "Done" ? 1 : 0.55 }} />)}
       </div>
-      <p className="mt-1.5 text-[11px] text-muted">{done === list.length ? "Todas as subtarefas foram concluídas." : `${list.length - done} em aberto · ${Math.round((done / list.length) * 100)}% concluído`}</p>
+      <p className="mt-1.5 text-[11px] text-muted">{done === counted.length ? "Todas as subtarefas foram concluídas." : `${counted.length - done} em aberto · ${Math.round((done / counted.length) * 100)}% concluído`}</p>
     </div>}
     {list.length > 0 ? <ul className="space-y-1.5">
       {list.map(s => {
         const status = effectiveStatus(s);
         const editable = canEditTask(s);
-        const isDone = status === "Done";
+        const isDone = status === "Done" || status === "Discarded";
         return <li key={s.id} className="group flex items-center gap-2.5 rounded-xl border border-line/80 bg-white px-2.5 py-2 transition hover:border-slate-300 hover:shadow-sm"
           style={{ boxShadow: `inset 3px 0 0 ${STATUS_META[status].color}` }}>
           <button type="button" disabled={!editable} aria-label={isDone ? `Reabrir ${s.title}` : `Concluir ${s.title}`} onClick={() => void updateTask(s.id, { status: isDone ? "To do" : "Done" }, { silent: true })}

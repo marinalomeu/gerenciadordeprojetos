@@ -106,7 +106,8 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
 export function keyResultProgress(kr: KeyResult, tasks: TaskSummary[]): number {
   if (kr.type === "tasks") {
     const linked = tasks.filter(t => kr.taskIds.includes(t.id));
-    return linked.length ? (linked.filter(t => effectiveStatus(t) === "Done").length / linked.length) * 100 : 0;
+    const counted = linked.filter(t => effectiveStatus(t) !== "Discarded");
+    return counted.length ? (counted.filter(t => effectiveStatus(t) === "Done").length / counted.length) * 100 : 0;
   }
   if (kr.target === kr.start) return kr.current === kr.target ? 100 : 0;
   return clamp(((kr.current - kr.start) / (kr.target - kr.start)) * 100);
@@ -165,7 +166,8 @@ export function nextSprintName(sprints: Sprint[]): string {
 
 export interface SprintStats { total: number; done: number; doing: number; overdue: number; pct: number }
 
-export function sprintStats(tasks: TaskSummary[], sprint: Sprint, today: ISODate = todayISO()): SprintStats {
+export function sprintStats(all: TaskSummary[], sprint: Sprint, today: ISODate = todayISO()): SprintStats {
+  const tasks = all.filter(t => effectiveStatus(t) !== "Discarded");
   const done = tasks.filter(t => effectiveStatus(t) === "Done").length;
   const doing = tasks.filter(t => ["Doing", "Waiting", "To Review"].includes(effectiveStatus(t))).length;
   const overdue = tasks.filter(t => effectiveStatus(t) !== "Done" && (normalizeDate(t.due_date) ?? sprint.endDate) < today).length;

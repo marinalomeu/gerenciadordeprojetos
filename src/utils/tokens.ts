@@ -1,7 +1,7 @@
 import type { TaskPriority, TaskStatus } from "../lib/api/contracts";
 
 /** Ordem oficial dos status (D-007). Rótulos permanecem em inglês. */
-export const STATUS_ORDER: TaskStatus[] = ["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done"];
+export const STATUS_ORDER: TaskStatus[] = ["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done", "Discarded"];
 export const PRIORITY_ORDER: TaskPriority[] = ["Urgent", "High", "Medium", "Low", "None"];
 
 /**
@@ -15,7 +15,8 @@ export const STATUS_META: Record<TaskStatus, { color: string; soft: string; text
   Doing: { color: "#f59e0b", soft: "#fef6e7", text: "#b45309", hint: "Em execução" },
   Waiting: { color: "#e11d48", soft: "#fdecef", text: "#be123c", hint: "Aguardando dependência ou retorno" },
   "To Review": { color: "#6366f1", soft: "#eef0fe", text: "#4338ca", hint: "Aguardando revisão ou aprovação" },
-  Done: { color: "#16a34a", soft: "#eaf7ee", text: "#15803d", hint: "Concluída" }
+  Done: { color: "#16a34a", soft: "#eaf7ee", text: "#15803d", hint: "Concluída" },
+  Discarded: { color: "#78716c", soft: "#f2f1ef", text: "#57534e", hint: "Descartada, mas mantida para consulta" }
 };
 
 export const PRIORITY_META: Record<TaskPriority, { color: string; soft: string; text: string; label: string; rank: number }> = {

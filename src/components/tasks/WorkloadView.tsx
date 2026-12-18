@@ -5,7 +5,7 @@ import type { PersonRef } from "../../app/extras";
 import { openTask } from "../../app/router";
 import { useWorkspace } from "../../app/workspace";
 import { addDays, addMonths, endOfMonth, formatShort, formatWeekday, isWeekend, normalizeDate, parseISODate, rangeDays, startOfMonth, startOfWeek, todayISO, type ISODate } from "../../utils/dates";
-import { deadlineState, effectiveStatus } from "../../utils/tasks";
+import { deadlineState, effectiveStatus, isClosed } from "../../utils/tasks";
 import { STATUS_META, STATUS_ORDER } from "../../utils/tokens";
 import { Avatar, DueLabel, PendingApiBadge, PriorityFlag, StatusBadge } from "../ui/atoms";
 
@@ -48,7 +48,7 @@ export function WorkloadView({ tasks }: { tasks: TaskSummary[] }) {
     ? rangeDays(from, 7).map(d => ({ label: formatWeekday(d), sub: String(parseISODate(d).getDate()), from: d, to: d, weekend: isWeekend(d) }))
     : Array.from({ length: 6 }, (_, i) => addDays(startOfWeek(from), i * 7)).filter(w => w <= to).map(w => ({ label: `Sem. ${formatShort(w < from ? from : w)}`, sub: `até ${formatShort(addDays(w, 6) > to ? to : addDays(w, 6))}`, from: w < from ? from : w, to: addDays(w, 6) > to ? to : addDays(w, 6) }));
 
-  const pool = tasks.filter(t => includeDone || effectiveStatus(t) !== "Done");
+  const pool = tasks.filter(t => includeDone || !isClosed(t));
   const inPeriod = pool.filter(t => touches(t, from, to));
   const rows: { person: PersonRef | null; tasks: TaskSummary[]; undated: number }[] = [
     ...members.map(person => ({

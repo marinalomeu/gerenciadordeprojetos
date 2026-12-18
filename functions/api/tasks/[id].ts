@@ -1,7 +1,7 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { z } from "zod";
 import { getAuthenticatedMember } from "../_shared/auth";
-import { validateParent } from "../_shared/subtasks";
+import { completeChildrenQuery, startParentQuery, validateParent } from "../_shared/subtasks";
 import { daysBetween, nextOccurrenceDate, shiftDateByDays, type RecurrenceFrequency } from "../_shared/recurrence";
 import type { AppEnv } from "../_shared/types";
 
@@ -9,7 +9,7 @@ interface Context { request: Request; env: AppEnv; params: { id: string } }
 const updateInput = z.object({
   title: z.string().trim().min(1).max(240).optional(),
   description: z.string().max(20_000).nullable().optional(),
-  status: z.enum(["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done"]).optional(),
+  status: z.enum(["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done", "Discarded"]).optional(),
   priority: z.enum(["Urgent", "High", "Medium", "Low", "None"]).optional(),
   startDate: z.string().date().nullable().optional(),
   dueDate: z.string().date().nullable().optional(),
@@ -73,7 +73,7 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
         COALESCE((SELECT json_agg(json_build_object('id', m.id, 'displayName', m.display_name))
           FROM task_assignees ta JOIN members m ON m.id = ta.member_id WHERE ta.task_id = c.id), '[]'::json) AS assignees,
         (SELECT count(*)::int FROM task_dependencies d JOIN tasks dt ON dt.id = d.depends_on_task_id
-          WHERE d.task_id = c.id AND dt.deleted_at IS NULL AND dt.status <> 'Done') AS blocked_by_count
+          WHERE d.task_id = c.id AND dt.deleted_at IS NULL AND dt.status NOT IN ('Done', 'Discarded')) AS blocked_by_count
       FROM tasks c
       WHERE c.parent_task_id = ${params.id}::uuid AND c.deleted_at IS NULL
         AND NOT EXISTS (
@@ -234,7 +234,11 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
       VALUES (${params.id}::uuid, ${member.id}::uuid, ${current.status}, ${input.status!})
     `] : []),
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
-      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.updated', 'task', ${params.id}::uuid)`
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.updated', 'task', ${params.id}::uuid)`,
+    // Regras automáticas de subtarefas (D-158): iniciar uma subtarefa leva a mãe para Doing;
+    // concluir a mãe conclui as subtarefas em aberto.
+    ...(statusChanged || input.parentTaskId ? [startParentQuery(sql, params.id, member.id)] : []),
+    ...(statusChanged && input.status === "Done" ? [completeChildrenQuery(sql, params.id, member.id)] : [])
     , ...recurrenceQueries
   ];
   await sql.transaction(queries);
