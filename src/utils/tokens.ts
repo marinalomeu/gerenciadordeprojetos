@@ -39,7 +39,23 @@ export const DEADLINE_META: Record<DeadlineState, { color: string; soft: string;
 
 const AVATAR_COLORS = ["#2d4a5e", "#5b7f8c", "#7a6a9a", "#3f7a68", "#9a6b4f", "#46608f", "#8a5a6e", "#5f7347"];
 
-export function avatarColor(seed: string): string {
+/**
+ * Cor fixa de cada pessoa da equipe (D-159), pelo primeiro nome, sem acento e sem diferenciar maiúsculas.
+ * Quem não está na lista recebe uma cor da paleta calculada pelo id.
+ */
+export const PERSON_COLORS: Record<string, string> = {
+  marina: "#d6487f", // rosa
+  vyctor: "#2f9e7a", // verde
+  daniel: "#3a6fd1"  // azul
+};
+
+function firstNameKey(name: string): string {
+  return (name.trim().split(/\s+/)[0] ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+export function avatarColor(seed: string, name?: string): string {
+  const fixed = name ? PERSON_COLORS[firstNameKey(name)] : undefined;
+  if (fixed) return fixed;
   let hash = 0;
   for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
