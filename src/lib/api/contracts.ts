@@ -11,7 +11,9 @@ export type TaskStatus =
   | "Doing"
   | "Waiting"
   | "To Review"
-  | "Done";
+  | "Done"
+  /** Descartada, mas não apagada (D-158). */
+  | "Discarded";
 export type TaskPriority = "Urgent" | "High" | "Medium" | "Low" | "None";
 
 export interface SessionUser {

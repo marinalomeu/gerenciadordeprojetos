@@ -7,10 +7,17 @@ export function effectiveStatus(task: Pick<TaskSummary, "status">): TaskStatus {
   return STATUS_ORDER.includes(task.status) ? task.status : "Backlog";
 }
 
+/** Done ou Discarded: a tarefa não está mais em aberto (D-158). */
+export function isClosed(task: Pick<TaskSummary, "status">): boolean {
+  const s = effectiveStatus(task);
+  return s === "Done" || s === "Discarded";
+}
+
 /** Classificação de prazo calculada a partir de Due date, conclusão e data corrente. */
 export function deadlineState(task: Pick<TaskSummary, "status" | "due_date" | "completed_at" | "updated_at">, today: ISODate = todayISO()): DeadlineState {
   const due = normalizeDate(task.due_date);
   if (!due) return "No deadline";
+  if (effectiveStatus(task) === "Discarded") return "No deadline";
   if (effectiveStatus(task) === "Done") {
     const completed = normalizeDate(task.completed_at ?? task.updated_at);
     return completed && completed > due ? "Done late" : "Done on time";

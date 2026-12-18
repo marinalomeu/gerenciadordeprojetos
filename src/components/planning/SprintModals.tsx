@@ -2,7 +2,7 @@ import { useState } from "react";
 import { usePlanning } from "../../app/planning";
 import { addDays, diffDays } from "../../utils/dates";
 import { nextSprintDates, nextSprintName, SPRINT_LENGTH_DAYS, type Sprint } from "../../utils/planning";
-import { effectiveStatus } from "../../utils/tasks";
+import { isClosed } from "../../utils/tasks";
 import { Modal } from "../ui/Modal";
 import { SmartTextarea } from "../ui/SmartText";
 
@@ -51,7 +51,7 @@ export function SprintFormModal({ sprint, onClose }: { sprint?: Sprint; onClose(
 export function CloseSprintModal({ sprint, onClose }: { sprint: Sprint; onClose(): void }) {
   const { tasksIn, sprints, closeSprint } = usePlanning();
   const list = tasksIn(sprint.id);
-  const pending = list.filter(t => effectiveStatus(t) !== "Done");
+  const pending = list.filter(t => !isClosed(t));
   const next = sprints.filter(s => s.state === "planned").sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   const [carry, setCarry] = useState<"next" | "backlog">("next");
   const nextName = next?.name ?? nextSprintName(sprints);

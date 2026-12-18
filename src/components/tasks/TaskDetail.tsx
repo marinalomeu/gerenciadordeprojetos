@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import {
   AlignLeft, CalendarCheck, CheckSquare, Clock, Copy, Hash, MessageSquare, Plus, Repeat, SlidersHorizontal, Tag, Trash2, X,
-  History, Lock, AlertTriangle, Pencil, Rocket, Target, Users, UserRound, CornerDownRight, GitBranch
+  History, Lock, AlertTriangle, PanelRightClose, PanelRightOpen, Pencil, Rocket, Target, Users, UserRound, CornerDownRight, GitBranch
 } from "lucide-react";
 import type { TaskDetailResponse, TaskSummary } from "../../lib/api/contracts";
 import type { DemoTaskExtras } from "../../app/extras";
@@ -82,6 +82,14 @@ function SectionSkeleton() {
   return <div className="space-y-2 rounded-2xl border border-line p-4"><Skeleton className="h-4 w-32" /><Skeleton className="h-10 w-full" /></div>;
 }
 
+const CHAT_KEY = "valor.ui.task-chat.v1";
+/** Painel de comentários aberto ou recolhido; preferência guardada neste navegador. */
+function useChatPanel() {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(CHAT_KEY) === "open"; } catch { return false; } });
+  const toggle = () => setOpen(o => { const next = !o; try { localStorage.setItem(CHAT_KEY, next ? "open" : "closed"); } catch { /* sem armazenamento */ } return next; });
+  return [open, toggle] as const;
+}
+
 function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; onClose(): void; registerDirty(d: boolean): void }) {
   const { updateTask, trashTask, canEditTask, details, loadDetail, demoExtrasFor, projects, mode, memberName } = useWorkspace();
   const { notify } = useToast();
@@ -101,6 +109,8 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
   const [saving, setSaving] = useState(false);
   const [confirmTrash, setConfirmTrash] = useState(false);
   const [tab, setTab] = useState<"comments" | "activity">("comments");
+  const [chatOpen, toggleChat] = useChatPanel();
+  const commentCount = detail?.comments.length ?? 0;
 
   useEffect(() => { setTitle(task.title); }, [task.title]);
   useEffect(() => { if (!editingDesc) setDescription(task.description ?? ""); }, [task.description, editingDesc]);
@@ -136,6 +146,12 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
         <span>/</span><span className="inline-flex items-center gap-0.5 font-mono text-[11px]"><Hash size={11} />{taskCode(task.id)}</span>
       </div>
       {dirty && <span className="hidden items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 sm:inline-flex">Alterações não salvas</span>}
+      <button onClick={toggleChat} aria-pressed={chatOpen} title={chatOpen ? "Recolher comentários" : "Mostrar comentários e histórico"}
+        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium transition ${chatOpen ? "bg-navy-50 text-navy-900 ring-1 ring-navy-100" : "text-muted hover:bg-slate-100 hover:text-ink"}`}>
+        {chatOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
+        <span className="hidden sm:inline">Comentários</span>
+        {commentCount > 0 && <span className="rounded-full bg-[#3a7ca5] px-1.5 text-[10px] font-semibold leading-4 text-white">{commentCount}</span>}
+      </button>
       <button className="icon-button h-8 w-8 border-transparent" aria-label="Copiar link" title="Copiar link" onClick={() => copyTaskLink(task.id, notify)}><Copy size={15} /></button>
       {canDelete && <button className="icon-button h-8 w-8 border-transparent hover:text-rose-600" aria-label="Mover para a lixeira" title="Mover para a lixeira" onClick={() => setConfirmTrash(true)}><Trash2 size={15} /></button>}
       <button className="icon-button h-8 w-8 border-transparent" aria-label="Fechar detalhes" onClick={onClose}><X size={17} /></button>
@@ -223,7 +239,7 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
       </div>
 
       {/* Painel de atividade */}
-      <aside className="flex min-h-[420px] w-full flex-none flex-col border-t border-line bg-[#fbfbf9] lg:w-[340px] lg:border-l lg:border-t-0" aria-label="Atividade">
+      {chatOpen && <aside className="flex min-h-[420px] w-full flex-none flex-col border-t border-line bg-[#fbfbf9] lg:w-[340px] lg:border-l lg:border-t-0" aria-label="Atividade">
         <div role="tablist" className="flex flex-none gap-1 border-b border-line px-4 pt-2">
           {([["comments", "Comentários", MessageSquare], ["activity", "Histórico", History]] as const).map(([id, label, Icon]) =>
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`flex items-center gap-1.5 border-b-2 px-2 pb-2 pt-1 text-[12px] font-medium ${tab === id ? "border-navy-900 text-navy-950" : "border-transparent text-muted hover:text-ink"}`}>
@@ -231,7 +247,7 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
             </button>)}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{tab === "comments" ? <CommentsPanel taskId={task.id} detail={detail} /> : <ActivityList extras={extras} task={task} />}</div>
-      </aside>
+      </aside>}
     </div>
 
     <ConfirmDialog open={confirmTrash} danger title="Mover tarefa para a lixeira?" confirmLabel="Mover para a lixeira"

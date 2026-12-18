@@ -59,6 +59,23 @@ export function errorMessage(error: unknown, fallback = "Não foi possível conc
 }
 
 /** Aplica localmente um PATCH para atualização otimista. */
+const NOT_STARTED = ["Backlog", "To plan", "To do"];
+const STARTED = ["Doing", "Waiting", "To Review", "Done"];
+/**
+ * Prévia local das regras do servidor (D-158): iniciar uma subtarefa leva a mãe para Doing;
+ * concluir a mãe conclui as subtarefas em aberto. O servidor continua sendo a fonte da verdade.
+ */
+function applySubtaskRules(list: TaskSummary[], id: string, input: UpdateTaskInput): TaskSummary[] {
+  const task = list.find(t => t.id === id);
+  if (!task || (input.status === undefined && input.parentTaskId === undefined)) return list;
+  const now = new Date().toISOString();
+  return list.map(t => {
+    if (task.parent_task_id && t.id === task.parent_task_id && STARTED.includes(task.status) && NOT_STARTED.includes(t.status)) return { ...t, status: "Doing", completed_at: null };
+    if (input.status === "Done" && t.parent_task_id === id && t.status !== "Done" && t.status !== "Discarded") return { ...t, status: "Done", completed_at: now };
+    return t;
+  });
+}
+
 function patchTask(task: TaskSummary, input: UpdateTaskInput, projects: ProjectSummary[], members: PersonRef[]): TaskSummary {
   const next = { ...task };
   if (input.title !== undefined) next.title = input.title;
@@ -183,7 +200,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const updateTask = useCallback(async (id: string, input: UpdateTaskInput, options: { silent?: boolean } = {}) => {
     const previous = tasksRef.current;
-    setTasks(list => list.map(t => t.id === id ? patchTask(t, input, projects, members) : t));
+    setTasks(list => applySubtaskRules(list.map(t => t.id === id ? patchTask(t, input, projects, members) : t), id, input));
     try {
       await source.updateTask(id, input);
       void refresh({ details: false });

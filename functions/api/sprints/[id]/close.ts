@@ -29,7 +29,7 @@ export const onRequestPost = async ({ request, env, params }: Context): Promise<
   if (sprint.state === "closed") return jsonError("Este sprint já foi encerrado.", 409);
 
   const counts = await sql`
-    SELECT count(*)::int AS total, count(*) FILTER (WHERE t.status = 'Done')::int AS done
+    SELECT count(*) FILTER (WHERE t.status <> 'Discarded')::int AS total, count(*) FILTER (WHERE t.status = 'Done')::int AS done
     FROM task_sprints ts JOIN tasks t ON t.id = ts.task_id
     WHERE ts.sprint_id = ${params.id}::uuid AND t.deleted_at IS NULL`;
   const { total, done } = counts[0] as { total: number; done: number };
@@ -58,7 +58,7 @@ export const onRequestPost = async ({ request, env, params }: Context): Promise<
       INSERT INTO task_sprints (task_id, sprint_id, carried_from_sprint_id)
       SELECT ts.task_id, ${target.id}::uuid, ${params.id}::uuid
       FROM task_sprints ts JOIN tasks t ON t.id = ts.task_id
-      WHERE ts.sprint_id = ${params.id}::uuid AND t.deleted_at IS NULL AND t.status <> 'Done'
+      WHERE ts.sprint_id = ${params.id}::uuid AND t.deleted_at IS NULL AND t.status NOT IN ('Done', 'Discarded')
       ON CONFLICT DO NOTHING`] : []),
     sql`UPDATE sprints SET state = 'closed', closed_summary = ${JSON.stringify(summary)}::jsonb, updated_at = now()
         WHERE id = ${params.id}::uuid AND workspace_id = ${ws}::uuid`,

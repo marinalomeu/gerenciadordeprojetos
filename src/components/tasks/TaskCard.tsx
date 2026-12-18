@@ -6,7 +6,7 @@ import { useWorkspace } from "../../app/workspace";
 import { DependencyBadge, SubtaskBadge } from "./relations";
 import { normalizeDate } from "../../utils/dates";
 import { checklistProgress } from "../../utils/checklist";
-import { deadlineState, effectiveStatus } from "../../utils/tasks";
+import { deadlineState, effectiveStatus, isClosed } from "../../utils/tasks";
 import { STATUS_ORDER, projectColor } from "../../utils/tokens";
 import { DueLabel, ProjectChip, StatusDot } from "../ui/atoms";
 import { MenuDivider, MenuItem, MenuLabel, Popover } from "../ui/Popover";
@@ -50,7 +50,7 @@ export function TaskCard({ task, onTrash, dragging, onDragStart, onDragEnd }: { 
   const state = deadlineState(task);
   const checklist = checklistProgress(task.description);
   const detail = details[task.id];
-  const done = effectiveStatus(task) === "Done";
+  const done = isClosed(task);
 
   return <article draggable={editable} onDragStart={e => { e.dataTransfer.setData("text/task-id", task.id); e.dataTransfer.effectAllowed = "move"; onDragStart?.(); }} onDragEnd={onDragEnd}
     onClick={() => openTask(task.id)} onKeyDown={e => { if (e.key === "Enter" && e.target === e.currentTarget) openTask(task.id); }} tabIndex={0}

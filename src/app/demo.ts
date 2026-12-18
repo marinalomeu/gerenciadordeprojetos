@@ -143,8 +143,8 @@ export function createDemoSource(): WorkspaceSource {
     const kids = tasks.filter(c => c.parent_task_id === t.id);
     const deps = (dependencies.get(t.id) ?? []).flatMap(id => tasks.filter(x => x.id === id));
     return { ...t, parent_title: t.parent_task_id ? tasks.find(x => x.id === t.parent_task_id)?.title ?? null : null,
-      subtask_total: kids.length, subtask_done: kids.filter(c => c.status === "Done").length,
-      dependency_total: deps.length, blocked_by_count: deps.filter(d => d.status !== "Done").length };
+      subtask_total: kids.filter(c => c.status !== "Discarded").length, subtask_done: kids.filter(c => c.status === "Done").length,
+      dependency_total: deps.length, blocked_by_count: deps.filter(d => d.status !== "Done" && d.status !== "Discarded").length };
   };
   const checkParent = (parentId: string | null | undefined, childId?: string) => {
     if (!parentId) return;
@@ -264,6 +264,12 @@ export function createDemoSource(): WorkspaceSource {
         }
         return next;
       });
+      // Regras de subtarefas (D-158), iguais às da API.
+      const edited = tasks.find(t => t.id === id);
+      if (edited && (input.status !== undefined || input.parentTaskId) && edited.parent_task_id && ["Doing", "Waiting", "To Review", "Done"].includes(edited.status))
+        tasks = tasks.map(t => t.id === edited.parent_task_id && ["Backlog", "To plan", "To do"].includes(t.status) ? { ...t, status: "Doing", completed_at: null, updated_at: now() } : t);
+      if (input.status === "Done")
+        tasks = tasks.map(t => t.parent_task_id === id && t.status !== "Done" && t.status !== "Discarded" ? { ...t, status: "Done", completed_at: now(), updated_at: now() } : t);
       // Recorrência: concluir uma ocorrência cria a próxima (mesma regra da API).
       const rule = recurrences.get(id);
       const done = tasks.find(t => t.id === id);
@@ -509,7 +515,7 @@ export function createDemoSource(): WorkspaceSource {
     async listTaskDependencies(taskId) {
       return delay({ dependencies: (dependencies.get(taskId) ?? []).flatMap(id => {
         const t = tasks.find(x => x.id === id);
-        return t ? [{ id: t.id, title: t.title, status: t.status, due_date: t.due_date, is_satisfied: t.status === "Done" }] : [];
+        return t ? [{ id: t.id, title: t.title, status: t.status, due_date: t.due_date, is_satisfied: t.status === "Done" || t.status === "Discarded" }] : [];
       }) }, 100);
     },
     async setTaskDependencies(taskId, ids) {

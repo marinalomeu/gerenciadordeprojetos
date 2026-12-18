@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 import { getAuthenticatedMember } from "./_shared/auth";
-import { validateParent } from "./_shared/subtasks";
+import { startParentQuery, validateParent } from "./_shared/subtasks";
 import type { AppEnv } from "./_shared/types";
 
 interface Context { request: Request; env: AppEnv }
@@ -10,7 +10,7 @@ const PAGE_SIZE = 500;
 const taskInput = z.object({
   title: z.string().trim().min(1).max(240),
   description: z.string().max(20_000).optional().nullable(),
-  status: z.enum(["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done"]).default("Backlog"),
+  status: z.enum(["Backlog", "To plan", "To do", "Doing", "Waiting", "To Review", "Done", "Discarded"]).default("Backlog"),
   priority: z.enum(["Urgent", "High", "Medium", "Low", "None"]).default("None"),
   startDate: z.string().date().optional().nullable(),
   dueDate: z.string().date().optional().nullable(),
@@ -48,12 +48,12 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
           WHERE tp.task_id = pt.id AND p.is_restricted = true
             AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
         )) AS parent_title,
-      (SELECT count(*)::int FROM tasks c WHERE c.parent_task_id = t.id AND c.deleted_at IS NULL) AS subtask_total,
+      (SELECT count(*)::int FROM tasks c WHERE c.parent_task_id = t.id AND c.deleted_at IS NULL AND c.status <> 'Discarded') AS subtask_total,
       (SELECT count(*)::int FROM tasks c WHERE c.parent_task_id = t.id AND c.deleted_at IS NULL AND c.status = 'Done') AS subtask_done,
       (SELECT count(*)::int FROM task_dependencies d JOIN tasks dt ON dt.id = d.depends_on_task_id
         WHERE d.task_id = t.id AND dt.deleted_at IS NULL) AS dependency_total,
       (SELECT count(*)::int FROM task_dependencies d JOIN tasks dt ON dt.id = d.depends_on_task_id
-        WHERE d.task_id = t.id AND dt.deleted_at IS NULL AND dt.status <> 'Done') AS blocked_by_count,
+        WHERE d.task_id = t.id AND dt.deleted_at IS NULL AND dt.status NOT IN ('Done', 'Discarded')) AS blocked_by_count,
       COALESCE((SELECT json_agg(json_build_object('id', p.id, 'name', p.name))
         FROM task_projects tp JOIN projects p ON p.id = tp.project_id
         WHERE tp.task_id = t.id), '[]'::json) AS projects,
@@ -131,7 +131,8 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
     sql`INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
       VALUES (${taskId}::uuid, ${member.id}::uuid, NULL, ${input.status})`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
-      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.created', 'task', ${taskId}::uuid)`
+      VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.created', 'task', ${taskId}::uuid)`,
+    ...(input.parentTaskId ? [startParentQuery(sql, taskId, member.id)] : [])
   ];
   await sql.transaction(queries);
   return Response.json({ id: taskId, created: true }, { status: 201, headers: { "Cache-Control": "no-store" } });

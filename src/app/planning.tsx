@@ -4,7 +4,7 @@ import { api } from "../lib/api/client";
 import { useToast } from "../components/ui/Toast";
 import { addDays, startOfWeek, todayISO } from "../utils/dates";
 import { expectedProgress, nextSprintDates, nextSprintName, quarterOf, SPRINT_LENGTH_DAYS, type CheckIn, type Goal, type KeyResult, type Sprint } from "../utils/planning";
-import { effectiveStatus } from "../utils/tasks";
+import { effectiveStatus, isClosed } from "../utils/tasks";
 import { useAuth } from "./session";
 import { useWorkspace } from "./workspace";
 
@@ -61,7 +61,7 @@ function seed(tasks: TaskSummary[]): { sprints: Sprint[]; goals: Goal[]; members
     { id: "sp-15", name: "Sprint 15", goal: null, startDate: addDays(activeStart, SPRINT_LENGTH_DAYS), endDate: addDays(activeStart, 2 * SPRINT_LENGTH_DAYS - 1), state: "planned", closedSummary: null }
   ];
   const membership: Membership = {};
-  const open = tasks.filter(t => effectiveStatus(t) !== "Done");
+  const open = tasks.filter(t => !isClosed(t));
   const done = tasks.filter(t => effectiveStatus(t) === "Done");
   open.slice(0, 7).forEach(t => { membership[t.id] = ["sp-14"]; });
   done.forEach(t => { membership[t.id] = ["sp-14"]; });
@@ -194,7 +194,7 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
         return;
       }
       const inSprint = tasks.filter(t => membership[t.id]?.includes(id));
-      const pending = inSprint.filter(t => effectiveStatus(t) !== "Done");
+      const pending = inSprint.filter(t => !isClosed(t));
       let next = [...sprints].filter(s => s.state === "planned").sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
       // Sem sprint planejado: cria automaticamente o próximo ciclo de 2 semanas para receber as pendências.
       const created = carryTo === "next" && !next ? { id: uid("sp"), name: nextSprintName(sprints), goal: null, ...nextSprintDates(sprints), state: "planned" as const, closedSummary: null } : null;

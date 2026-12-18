@@ -48,7 +48,7 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
   }
   const dependencies = await sql`
     SELECT t.id, t.title, t.status, t.due_date,
-      CASE WHEN t.status = 'Done' THEN true ELSE false END AS is_satisfied
+      t.status IN ('Done', 'Discarded') AS is_satisfied
     FROM task_dependencies d JOIN tasks t ON t.id = d.depends_on_task_id
     WHERE d.task_id = ${params.id}::uuid AND t.deleted_at IS NULL
       -- Não revela tarefas de projetos restritos que esta pessoa não pode ver.

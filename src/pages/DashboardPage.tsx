@@ -10,7 +10,7 @@ import { PageHeader } from "../components/layout/AppShell";
 import { Avatar, DueLabel, EmptyState, ErrorState, PendingApiNotice, PriorityFlag, Skeleton, StatusBadge } from "../components/ui/atoms";
 import { useTaskCreator } from "../components/tasks/TaskCreateModal";
 import { addDays, normalizeDate, startOfMonth, todayISO } from "../utils/dates";
-import { deadlineState, effectiveStatus } from "../utils/tasks";
+import { deadlineState, effectiveStatus, isClosed } from "../utils/tasks";
 import { STATUS_META, STATUS_ORDER, projectColor } from "../utils/tokens";
 
 type Period = "7d" | "30d" | "month" | "all";
@@ -103,7 +103,8 @@ function ProjectsWidget({ tasks }: { tasks: TaskSummary[] }) {
       <tbody>{rows.map(r => {
         const done = r.list.filter(t => effectiveStatus(t) === "Done").length;
         const overdue = r.list.filter(t => deadlineState(t) === "Overdue").length;
-        const pct = r.list.length ? (done / r.list.length) * 100 : 0;
+        const counted = r.list.filter(t => effectiveStatus(t) !== "Discarded").length;
+        const pct = counted ? (done / counted) * 100 : 0;
         return <tr key={r.id} className="border-t border-line/70 hover:bg-canvas/60">
           <td className="px-5 py-2.5"><a href={r.href} className="inline-flex items-center gap-2 font-medium hover:underline">{r.id !== "none" ? <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: projectColor(r.id) }} /> : <span className="h-2.5 w-2.5 rounded-[3px] border border-dashed border-slate-400" />}{r.name}</a></td>
           <td className="px-2 py-2.5 text-right tabular-nums">{r.list.length - done}</td>
@@ -129,7 +130,7 @@ function TeamWidget({ tasks }: { tasks: TaskSummary[] }) {
     <table className="w-full min-w-[560px] text-[13px]">
       <thead><tr className="text-left text-[11px] uppercase tracking-wide text-muted"><th className="px-5 py-2 font-semibold">Pessoa</th><th className="w-[32%] px-2 py-2 font-semibold">Por status</th><th className="px-2 py-2 text-right font-semibold">Abertas</th><th className="px-2 py-2 text-right font-semibold">Atrasadas</th><th className="px-2 py-2 text-right font-semibold">Estimado</th><th className="px-5 py-2 text-right font-semibold">Registrado</th></tr></thead>
       <tbody>{rows.map(({ person, list }) => {
-        const open = list.filter(t => effectiveStatus(t) !== "Done");
+        const open = list.filter(t => !isClosed(t));
         const overdue = list.filter(t => deadlineState(t) === "Overdue").length;
         const counts = STATUS_ORDER.map(s => ({ s, n: list.filter(t => effectiveStatus(t) === s).length })).filter(c => c.n);
         return <tr key={person?.id ?? "none"} className="border-t border-line/70 hover:bg-canvas/60">
@@ -149,7 +150,7 @@ function TeamWidget({ tasks }: { tasks: TaskSummary[] }) {
 function MyWork({ tasks }: { tasks: TaskSummary[] }) {
   const { user } = useAuth();
   const today = todayISO();
-  const mine = tasks.filter(t => t.assignees.some(a => a.id === user.id) && effectiveStatus(t) !== "Done");
+  const mine = tasks.filter(t => t.assignees.some(a => a.id === user.id) && !isClosed(t));
   const groups: [string, TaskSummary[]][] = [
     ["Atrasadas", mine.filter(t => deadlineState(t) === "Overdue")],
     ["Hoje", mine.filter(t => normalizeDate(t.due_date) === today)],
@@ -220,7 +221,7 @@ export function DashboardPage() {
     done: tasks.filter(t => effectiveStatus(t) === "Done" && (!from || (normalizeDate(t.completed_at ?? t.updated_at) ?? "") >= from)).length,
     overdue: tasks.filter(t => deadlineState(t) === "Overdue").length,
     doing: tasks.filter(t => effectiveStatus(t) === "Doing").length,
-    pending: tasks.filter(t => !["Done", "Doing"].includes(effectiveStatus(t))).length
+    pending: tasks.filter(t => !["Done", "Doing", "Discarded"].includes(effectiveStatus(t))).length
   }), [tasks, from]);
 
   const hour = new Date().getHours();

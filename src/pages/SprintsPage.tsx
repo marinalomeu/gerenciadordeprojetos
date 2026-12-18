@@ -11,7 +11,7 @@ import { TaskViews } from "../components/tasks/TaskViews";
 import { AvatarStack, DueLabel, EmptyState, PriorityFlag, ProgressBar, Skeleton, StatusDot, Tag } from "../components/ui/atoms";
 import { formatShort, normalizeDate } from "../utils/dates";
 import { burndown, sprintDaysLeft, sprintStats, type Sprint } from "../utils/planning";
-import { deadlineState, effectiveStatus, matchesSearch } from "../utils/tasks";
+import { deadlineState, effectiveStatus, matchesSearch, isClosed } from "../utils/tasks";
 import { PRIORITY_META } from "../utils/tokens";
 import { RichText } from "../components/ui/SmartText";
 import { firstLine } from "../utils/smartText";
@@ -84,7 +84,7 @@ function Planning({ onCreate }: { onCreate(): void }) {
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const dragId = useRef<string | null>(null);
   const open = sprints.filter(s => s.state !== "closed").sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const backlog = tasks.filter(t => effectiveStatus(t) !== "Done" && !sprintOf(t.id) && matchesSearch(t, search))
+  const backlog = tasks.filter(t => !isClosed(t) && !sprintOf(t.id) && matchesSearch(t, search))
     .sort((a, b) => PRIORITY_META[a.priority].rank - PRIORITY_META[b.priority].rank);
   const move = (ids: string[], sprintId: string | null) => { setTaskSprint(ids, sprintId); setSelected(new Set()); };
   const drop = (sprintId: string | null) => (e: DragEvent) => { e.preventDefault(); setDropTarget(null); const id = e.dataTransfer.getData("text/task-id") || dragId.current; dragId.current = null; if (id && canManage) move([id], sprintId); };
