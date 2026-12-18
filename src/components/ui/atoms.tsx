@@ -19,7 +19,7 @@ export function Tag({ color, text, children, compact, className = "", title }: {
 export function Avatar({ name, id, size = 28, ring }: { name: string; id?: string; size?: number; ring?: boolean }) {
   return <span title={name} aria-label={name}
     className={`inline-flex flex-none select-none items-center justify-center rounded-full font-bold ${ring ? "ring-2 ring-white" : ""}`}
-    style={{ width: size, height: size, fontSize: Math.max(9, size * 0.36), background: `color-mix(in srgb, ${avatarColor(id ?? name)} 16%, white)`, color: avatarColor(id ?? name), boxShadow: ring ? undefined : `inset 0 0 0 1px ${avatarColor(id ?? name)}30` }}>
+    style={{ width: size, height: size, fontSize: Math.max(9, size * 0.36), background: `color-mix(in srgb, ${avatarColor(id ?? name, name)} 16%, white)`, color: avatarColor(id ?? name, name), boxShadow: ring ? undefined : `inset 0 0 0 1px ${avatarColor(id ?? name, name)}30` }}>
     {initials(name)}
   </span>;
 }

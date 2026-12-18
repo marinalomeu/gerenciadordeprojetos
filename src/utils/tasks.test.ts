@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TaskSummary } from "../lib/api/contracts";
 import { appendChecklistItem, checklistProgress, toggleChecklistLine } from "./checklist";
 import { addDays, normalizeDate } from "./dates";
+import { avatarColor } from "./tokens";
 import { applyFilters, deadlineState, EMPTY_FILTERS, filtersFromParams, filtersToParams, groupByStatus, sortTasks } from "./tasks";
 
 const base: TaskSummary = {
@@ -65,5 +66,16 @@ describe("datas", () => {
     expect(normalizeDate("2026-12-17")).toBe("2026-12-17");
     expect(normalizeDate("2026-12-17T00:00:00.000Z")).toBe("2026-12-17");
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+});
+
+describe("cores das pessoas", () => {
+  it("usa a cor fixa pelo primeiro nome, sem acento nem maiúsculas", () => {
+    expect(avatarColor("id-1", "Marina Lomeu")).toBe("#d6487f");
+    expect(avatarColor("id-2", "vyctor")).toBe("#2f9e7a");
+    expect(avatarColor("id-3", "Dániel Souza")).toBe("#3a6fd1");
+  });
+  it("cai na paleta calculada para outros nomes", () => {
+    expect(avatarColor("abc", "Ana Lima")).toBe(avatarColor("abc"));
   });
 });
