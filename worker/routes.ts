@@ -21,8 +21,6 @@ import * as r16 from "../functions/api/tasks/[id]/dependencies";
 import * as r17 from "../functions/api/tasks/[id]/links";
 import * as r18 from "../functions/api/tasks/[id]/links/[linkId]";
 import * as r19 from "../functions/api/tasks/[id]/recurrence";
-import * as r20 from "../functions/api/tasks/[id]/subtasks";
-import * as r21 from "../functions/api/tasks/[id]/subtasks/[subtaskId]";
 import * as r22 from "../functions/api/tasks/[id]/tags";
 import * as r23 from "../functions/api/tasks/[id]/time-entries";
 import * as r24 from "../functions/api/tasks/[id]/time-entries/[entryId]";
@@ -53,14 +51,12 @@ export const ROUTES: Route[] = [
   route("/api/planning", rPlanning),
   route("/api/tasks/:id/comments/:commentId", r14),
   route("/api/tasks/:id/links/:linkId", r18),
-  route("/api/tasks/:id/subtasks/:subtaskId", r21),
   route("/api/tasks/:id/time-entries/:entryId", r24),
   route("/api/tasks/:id/comments", r13),
   route("/api/tasks/:id/custom-fields", r15),
   route("/api/tasks/:id/dependencies", r16),
   route("/api/tasks/:id/links", r17),
   route("/api/tasks/:id/recurrence", r19),
-  route("/api/tasks/:id/subtasks", r20),
   route("/api/tasks/:id/tags", r22),
   route("/api/tasks/:id/time-entries", r23),
   route("/api/admin/bootstrap", r0),

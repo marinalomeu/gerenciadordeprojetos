@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, timestamp, date, boolean, uniqueIndex, index, integer, jsonb, smallint, primaryKey } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, pgTable, uuid, varchar, text, timestamp, date, boolean, uniqueIndex, index, integer, jsonb, smallint, primaryKey } from "drizzle-orm/pg-core";
 
 export const workspaces = pgTable("workspaces", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -51,8 +51,10 @@ export const tasks = pgTable("tasks", {
   createdBy: uuid("created_by").notNull().references(() => members.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-  deletedAt: timestamp("deleted_at", { withTimezone: true })
-});
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  // Subtarefa = tarefa completa com tarefa mãe (D-157); uma única camada.
+  parentTaskId: uuid("parent_task_id").references((): AnyPgColumn => tasks.id, { onDelete: "set null" })
+}, table => [index("tasks_parent_idx").on(table.parentTaskId)]);
 
 export const taskProjects = pgTable("task_projects", {
   taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
@@ -80,6 +82,7 @@ export const projectMembers = pgTable("project_members", {
   addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow()
 }, table => [primaryKey({ columns: [table.projectId, table.memberId] }), index("project_members_member_idx").on(table.memberId, table.projectId)]);
 
+/** Legado: esvaziada pela migração 0006, mantida só para não perder o histórico do esquema. */
 export const taskSubtasks = pgTable("task_subtasks", {
   id: uuid("id").defaultRandom().primaryKey(),
   taskId: uuid("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),

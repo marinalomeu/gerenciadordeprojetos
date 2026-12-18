@@ -9,7 +9,8 @@ import { addDays, formatShort, normalizeDate, todayISO } from "../../utils/dates
 import { formatFieldValue, toApiValue, toDraft, validateDraft, type DraftValue } from "../../utils/customFields";
 import { describeRecurrence, describeRule, nextOccurrence, previewOccurrences, WEEKDAY_SHORT } from "../../utils/recurrence";
 import { effectiveStatus, matchesSearch } from "../../utils/tasks";
-import { StatusDot } from "../ui/atoms";
+import { StatusBadge, StatusDot } from "../ui/atoms";
+import { IconTile, RELATION_COLORS } from "./relations";
 import { ConfirmDialog, Modal } from "../ui/Modal";
 import { Popover } from "../ui/Popover";
 import { useToast } from "../ui/Toast";
@@ -49,7 +50,7 @@ const Loading = () => <div className="h-14 animate-pulse rounded-lg bg-slate-100
 // =====================================================================
 
 export function DependenciesSection({ task, canEdit }: { task: TaskSummary; canEdit: boolean }) {
-  const { source, tasks, handleError } = useWorkspace();
+  const { source, tasks, handleError, refresh } = useWorkspace();
   const { load, reload } = useTaskResource(async () => (await source.listTaskDependencies(task.id))?.dependencies, [source, task.id]);
   const [picking, setPicking] = useState(false);
   const [search, setSearch] = useState("");
@@ -60,26 +61,33 @@ export function DependenciesSection({ task, canEdit }: { task: TaskSummary; canE
 
   const save = async (ids: string[]) => {
     setBusy(true);
-    try { await source.setTaskDependencies(task.id, ids); await reload(); }
+    try { await source.setTaskDependencies(task.id, ids); await reload(); void refresh({ details: false }); }
     catch (err) { handleError(err, "Não foi possível alterar as dependências."); }
     finally { setBusy(false); }
   };
   const candidates = tasks.filter(t => t.id !== task.id && !deps.some(d => d.id === t.id) && matchesSearch(t, search)).slice(0, 40);
 
-  return <Section icon={<Link2 size={15} />} title="Dependências" meta={load.state === "ready" && deps.length ? `${deps.length - open.length}/${deps.length} concluídas` : undefined}
+  const depColor = open.length ? RELATION_COLORS.dependency : RELATION_COLORS.linked;
+  return <Section color={RELATION_COLORS.dependency} icon={<Link2 size={14} />} title="Dependências" meta={load.state === "ready" && deps.length ? `${deps.length - open.length}/${deps.length}` : undefined}
     action={canEdit && load.state === "ready" && <button ref={anchor} className="btn-ghost py-1 text-[12px]" disabled={busy} onClick={() => setPicking(true)}><Plus size={14} /> Dependência</button>}>
     {load.state === "loading" ? <Loading /> : load.state === "error" ? <InlineError message={load.message} onRetry={() => void reload()} /> : <>
-      {deps.length === 0 ? <p className="text-[13px] text-muted">Esta tarefa não depende de outras.{canEdit ? " Adicione tarefas que precisam terminar antes desta." : ""}</p>
-        : <ul className="divide-y divide-line/70 rounded-xl border border-line">
-          {deps.map((d: TaskDependency) => <li key={d.id} className="group flex items-center gap-2.5 px-3 py-2">
-            {d.is_satisfied ? <CheckCircle2 size={15} className="flex-none text-emerald-600" aria-label="Concluída" /> : <CircleDot size={15} className="flex-none text-amber-600" aria-label="Em aberto" />}
-            <button className="min-w-0 flex-1 truncate text-left text-[13px] hover:underline" onClick={() => openTask(d.id)}>{d.title}</button>
-            <span className="hidden text-[11px] text-muted sm:inline">{d.status}{normalizeDate(d.due_date) ? ` · ${formatShort(normalizeDate(d.due_date)!)}` : ""}</span>
-            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${d.is_satisfied ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{d.is_satisfied ? "Concluída" : "Em aberto"}</span>
-            {canEdit && <button className="icon-button h-7 w-7 border-transparent opacity-60 group-hover:opacity-100" aria-label={`Remover dependência ${d.title}`} disabled={busy} onClick={() => void save(deps.filter(x => x.id !== d.id).map(x => x.id))}><X size={14} /></button>}
+      {deps.length > 0 && <div className="mb-3 flex items-center gap-2.5 rounded-xl px-3 py-2" style={{ background: `${depColor}12`, boxShadow: `inset 0 0 0 1px ${depColor}2a` }}>
+        <IconTile color={depColor} size={24}>{open.length ? <AlertTriangle size={13} /> : <CheckCircle2 size={13} />}</IconTile>
+        <p className="text-[12px] font-medium" style={{ color: open.length ? "#9a4f12" : "#1f6e55" }}>{open.length
+          ? `Bloqueada por ${open.length === 1 ? "1 tarefa em aberto" : `${open.length} tarefas em aberto`}. O status ainda pode ser alterado normalmente.`
+          : "Liberada: todas as tarefas de que ela depende já foram concluídas."}</p>
+      </div>}
+      {deps.length === 0 ? <p className="text-[13px] text-muted">Esta tarefa não depende de outras.{canEdit ? " Adicione tarefas que precisam terminar antes desta, inclusive outras subtarefas." : ""}</p>
+        : <ul className="space-y-1.5">
+          {deps.map((d: TaskDependency) => <li key={d.id} className="group flex items-center gap-2.5 rounded-xl border border-line/80 bg-white px-2.5 py-2 transition hover:border-slate-300"
+            style={{ boxShadow: `inset 3px 0 0 ${d.is_satisfied ? RELATION_COLORS.linked : RELATION_COLORS.dependency}` }}>
+            {d.is_satisfied ? <CheckCircle2 size={16} className="ml-0.5 flex-none" style={{ color: RELATION_COLORS.linked }} aria-label="Concluída" /> : <CircleDot size={16} className="ml-0.5 flex-none" style={{ color: RELATION_COLORS.dependency }} aria-label="Em aberto" />}
+            <button className={`min-w-0 flex-1 truncate text-left text-[13px] font-medium hover:underline ${d.is_satisfied ? "text-muted" : "text-ink"}`} onClick={() => openTask(d.id)}>{d.title}</button>
+            <span className="hidden sm:inline-flex"><StatusBadge status={d.status} compact /></span>
+            {normalizeDate(d.due_date) && <span className="hidden text-[11px] tabular-nums text-muted md:inline">{formatShort(normalizeDate(d.due_date)!)}</span>}
+            {canEdit && <button className="rounded p-1 text-muted opacity-0 transition hover:bg-slate-100 hover:text-ink group-hover:opacity-100 focus:opacity-100" aria-label={`Remover dependência ${d.title}`} disabled={busy} onClick={() => void save(deps.filter(x => x.id !== d.id).map(x => x.id))}><X size={14} /></button>}
           </li>)}
         </ul>}
-      {open.length > 0 && <p className="mt-2 flex items-center gap-1.5 text-[12px] text-amber-800"><AlertTriangle size={13} /> {open.length === 1 ? "Uma dependência ainda está" : `${open.length} dependências ainda estão`} em aberto. Isso sinaliza bloqueio, mas não impede alterar o status ou concluir esta tarefa.</p>}
     </>}
     <Popover anchor={anchor} open={picking} onClose={() => { setPicking(false); setSearch(""); }} width={340} align="end">
       <div className="p-1">
@@ -325,7 +333,7 @@ export function CustomFieldsSection({ task, canEdit, onDirtyChange }: { task: Ta
   ].filter(g => g.items.length);
   const missingRequired = fields.filter(f => f.isRequired && validateDraft(f, original[f.fieldId] ?? "") !== null).length;
 
-  return <Section icon={<SlidersHorizontal size={15} />} title="Campos personalizados"
+  return <Section color={RELATION_COLORS.fields} icon={<SlidersHorizontal size={14} />} title="Campos personalizados"
     meta={missingRequired > 0 ? <span className="text-rose-700">{missingRequired} obrigatório{missingRequired === 1 ? "" : "s"} sem valor</span> : undefined}
     action={canManage && <a href={hrefTo("/custom-fields")} className="btn-ghost py-1 text-[12px]"><Settings2 size={13} /> Gerenciar</a>}>
     {load.state === "loading" ? <Loading /> : load.state === "error" ? <InlineError message={load.message} onRetry={() => void reload()} />

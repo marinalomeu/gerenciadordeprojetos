@@ -243,22 +243,6 @@ export const api = {
     return request<PermanentDeleteResponse>(`/api/trash/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
 
-  createSubtask(taskId: string, input: { title: string; position?: number }) {
-    return request<CreatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/subtasks`, {
-      method: "POST", body: JSON.stringify(input)
-    });
-  },
-
-  updateSubtask(taskId: string, subtaskId: string, input: { title?: string; isCompleted?: boolean; position?: number }) {
-    return request<UpdatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/subtasks/${encodeURIComponent(subtaskId)}`, {
-      method: "PATCH", body: JSON.stringify(input)
-    });
-  },
-
-  deleteSubtask(taskId: string, subtaskId: string) {
-    return request<{ deleted: true }>(`/api/tasks/${encodeURIComponent(taskId)}/subtasks/${encodeURIComponent(subtaskId)}`, { method: "DELETE" });
-  },
-
   createComment(taskId: string, body: string) {
     return request<CreatedResponse>(`/api/tasks/${encodeURIComponent(taskId)}/comments`, {
       method: "POST", body: JSON.stringify({ body })

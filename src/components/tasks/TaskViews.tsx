@@ -76,7 +76,7 @@ export function TaskViews({ scope, baseFilter, emptyTitle, emptyDescription }: {
   const scoped = useMemo(() => baseFilter ? tasks.filter(baseFilter) : tasks, [tasks, baseFilter]);
   // Busca também em comentários e etiquetas dos detalhes já carregados (D-104).
   const visible = useMemo(() => {
-    const searchExtra = (t: TaskSummary) => { const d = details[t.id]; return d ? [...d.comments.map(c => c.body), ...d.tags.map(g => g.name), ...d.subtasks.map(s => s.title)].join(" ") : ""; };
+    const searchExtra = (t: TaskSummary) => { const d = details[t.id]; return d ? [...d.comments.map(c => c.body), ...d.tags.map(g => g.name)].join(" ") : ""; };
     return sortTasks(applyFilters(scoped, filters, searchExtra), filters.sort, filters.dir);
   }, [scoped, filters, details]);
   const createDefaults = { projectIds: scope.projectId ? [scope.projectId] : undefined, lockedProjectId: scope.projectId, assigneeIds: scope.assigneeId ? [scope.assigneeId] : undefined };

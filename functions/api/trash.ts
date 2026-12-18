@@ -12,7 +12,8 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
   const rows = await sql`
     SELECT t.id, t.title, t.description, t.status, t.priority,
       t.start_date, t.due_date, t.completed_at, t.created_at, t.updated_at, t.deleted_at,
-      t.created_by AS "createdBy",
+      t.created_by AS "createdBy", t.parent_task_id,
+      (SELECT count(*)::int FROM tasks c WHERE c.parent_task_id = t.id AND c.deleted_at = t.deleted_at) AS trashed_subtasks,
       COALESCE((SELECT json_agg(json_build_object('id', p.id, 'name', p.name))
         FROM task_projects tp JOIN projects p ON p.id = tp.project_id
         WHERE tp.task_id = t.id), '[]'::json) AS projects,
@@ -33,6 +34,8 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
       -- D-154: tarefas de projeto restrito excluído só para quem participava dele.
       AND (NOT EXISTS (SELECT 1 FROM task_private_access a WHERE a.task_id = t.id)
         OR EXISTS (SELECT 1 FROM task_private_access a WHERE a.task_id = t.id AND a.member_id = ${member.id}::uuid))
+      -- D-157: subtarefas que foram para a lixeira junto com a mãe voltam com ela; não aparecem soltas.
+      AND NOT EXISTS (SELECT 1 FROM tasks pt WHERE pt.id = t.parent_task_id AND pt.deleted_at = t.deleted_at)
     ORDER BY t.deleted_at DESC
     LIMIT 500
   `;

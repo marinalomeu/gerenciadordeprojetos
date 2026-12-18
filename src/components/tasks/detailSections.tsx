@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, CornerDownRight, ExternalLink, GitBranch, Link2, MessageSquare, Pause, Pencil, Play, Plus, Send, Tag as TagIcon, Timer, Trash2, X } from "lucide-react";
-import type { TaskDetailResponse, WorkspaceTag } from "../../lib/api/contracts";
+import { Check, CornerDownRight, ExternalLink, GitBranch, Link2, MessageSquare, Pause, Pencil, Play, Plus, Search, Send, Tag as TagIcon, Timer, Trash2, Unlink, UserRound, X } from "lucide-react";
+import type { TaskDetailResponse, TaskSummary, WorkspaceTag } from "../../lib/api/contracts";
+import { openTask } from "../../app/router";
 import { useAuth } from "../../app/session";
 import { useWorkspace } from "../../app/workspace";
-import { formatDateTime, formatRelativeTime, formatShort, normalizeDate, todayISO } from "../../utils/dates";
-import { Avatar, EmptyState, ProgressBar } from "../ui/atoms";
+import { formatDateTime, formatRelativeTime, normalizeDate, todayISO } from "../../utils/dates";
+import { deadlineState, effectiveStatus, matchesSearch } from "../../utils/tasks";
+import { STATUS_META } from "../../utils/tokens";
+import { Avatar, AvatarStack, DueLabel, EmptyState, StatusDot, tint } from "../ui/atoms";
+import { StatusPicker } from "./pickers";
+import { DependencyBadge, IconTile, RELATION_COLORS } from "./relations";
 import { ConfirmDialog } from "../ui/Modal";
 import { MenuLabel, Popover } from "../ui/Popover";
 import { RichText, SmartTextarea } from "../ui/SmartText";
 
-export function Section({ icon, title, meta, action, children }: { icon: ReactNode; title: string; meta?: ReactNode; action?: ReactNode; children: ReactNode }) {
-  return <section className="border-t border-line pt-5">
-    <div className="mb-3 flex items-center gap-2">
-      <span className="text-muted">{icon}</span><h3 className="text-[13px] font-semibold text-navy-950">{title}</h3>
-      {meta && <span className="text-[12px] text-muted">{meta}</span>}
+export function Section({ icon, title, meta, action, color = "#20384a", children }: { icon: ReactNode; title: string; meta?: ReactNode; action?: ReactNode; color?: string; children: ReactNode }) {
+  return <section className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(24,44,60,.04)]" style={{ backgroundImage: `linear-gradient(180deg, ${color}0a, transparent 64px)` }}>
+    <div className="mb-3 flex items-center gap-2.5">
+      <IconTile color={color}>{icon}</IconTile>
+      <h3 className="text-[13.5px] font-semibold text-navy-950">{title}</h3>
+      {meta !== undefined && meta !== null && meta !== false && <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums" style={{ background: `${color}14`, color }}>{meta}</span>}
       <div className="ml-auto flex items-center gap-2">{action}</div>
     </div>
     {children}
@@ -26,54 +32,109 @@ export function formatDuration(seconds: number) {
   return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
 }
 
-/* ---------- Subtarefas (POST/PATCH/DELETE /api/tasks/:id/subtasks) ---------- */
-export function SubtasksSection({ taskId, detail, canEdit }: { taskId: string; detail: TaskDetailResponse; canEdit: boolean }) {
-  const { source, mutateDetail } = useWorkspace();
+/* ---------- Subtarefas: tarefas completas ligadas a esta (D-157) ---------- */
+export function SubtasksSection({ task, canEdit }: { task: TaskSummary; canEdit: boolean }) {
+  const { tasks, createTask, updateTask, canEditTask } = useWorkspace();
   const [title, setTitle] = useState("");
   const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const list = [...detail.subtasks].sort((a, b) => a.position - b.position);
-  const done = list.filter(s => s.isCompleted).length;
+  const [picking, setPicking] = useState(false);
+  const [search, setSearch] = useState("");
+  const anchor = useRef<HTMLButtonElement>(null);
+  const list = tasks.filter(t => t.parent_task_id === task.id).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const done = list.filter(s => effectiveStatus(s) === "Done").length;
+  const color = RELATION_COLORS.subtask;
+  const candidates = tasks.filter(t => t.id !== task.id && !t.parent_task_id && t.subtask_total === 0 && matchesSearch(t, search)).slice(0, 40);
 
   async function add() {
     const clean = title.trim();
     if (!clean) return;
     setAdding(true);
-    if (await mutateDetail(taskId, () => source.createSubtask(taskId, { title: clean, position: list.length }))) setTitle("");
+    if (await createTask({ title: clean, parentTaskId: task.id, status: "To do", projectIds: task.projects.map(p => p.id) })) setTitle("");
     setAdding(false);
   }
-  const rename = (id: string) => {
-    const clean = draft.trim();
-    setEditing(null);
-    if (clean && clean !== list.find(s => s.id === id)?.title) void mutateDetail(taskId, () => source.updateSubtask(taskId, id, { title: clean }));
-  };
 
-  return <Section icon={<GitBranch size={15} />} title="Subtarefas" meta={list.length ? `${done} de ${list.length} concluídas` : undefined}>
-    {list.length > 0 && <div className="mb-2"><ProgressBar value={(done / list.length) * 100} label="Progresso das subtarefas" /></div>}
-    {list.length > 0 ? <ul className="divide-y divide-line rounded-xl border border-line">
-      {list.map(s => <li key={s.id} className="group flex items-center gap-2.5 px-3 py-2">
-        <CornerDownRight size={13} className="flex-none text-muted" />
-        <input type="checkbox" checked={s.isCompleted} disabled={!canEdit} aria-label={`Concluir ${s.title}`}
-          onChange={() => void mutateDetail(taskId, () => source.updateSubtask(taskId, s.id, { isCompleted: !s.isCompleted }))}
-          className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-        {editing === s.id
-          ? <input autoFocus value={draft} onChange={e => setDraft(e.target.value)} onBlur={() => rename(s.id)} onKeyDown={e => { if (e.key === "Enter") rename(s.id); if (e.key === "Escape") { e.stopPropagation(); setEditing(null); } }} className="field-input min-h-[28px] flex-1 py-0" />
-          : <span className={`min-w-0 flex-1 truncate text-[13px] ${s.isCompleted ? "text-muted line-through" : ""}`}>{s.title}</span>}
-        {s.isCompleted && s.completedAt && <span className="hidden text-[11px] text-muted sm:inline">{formatShort(normalizeDate(s.completedAt) ?? todayISO())}</span>}
-        {canEdit && editing !== s.id && <span className="flex opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
-          <button aria-label="Renomear subtarefa" onClick={() => { setEditing(s.id); setDraft(s.title); }} className="rounded p-1 text-muted hover:bg-canvas hover:text-ink"><Pencil size={12} /></button>
-          <button aria-label="Excluir subtarefa" onClick={() => void mutateDetail(taskId, () => source.deleteSubtask(taskId, s.id))} className="rounded p-1 text-muted hover:bg-rose-50 hover:text-rose-600"><Trash2 size={12} /></button>
-        </span>}
-      </li>)}
-    </ul> : <p className="text-[13px] text-muted">Nenhuma subtarefa. Divida o trabalho em etapas menores.</p>}
-    {canEdit && <form className="mt-2 flex items-center gap-2" onSubmit={e => { e.preventDefault(); void add(); }}>
-      <Plus size={14} className="ml-3 text-muted" />
-      <input value={title} disabled={adding} onChange={e => setTitle(e.target.value)} maxLength={240} placeholder="Adicionar subtarefa" className="flex-1 border-0 bg-transparent px-1 py-1 text-[13px] focus:outline-none focus:ring-0" />
-      {title.trim() && <button className="btn-secondary py-1 text-[12px]" disabled={adding}>{adding ? "Adicionando…" : "Adicionar"}</button>}
+  return <Section color={color} icon={<GitBranch size={14} />} title="Subtarefas" meta={list.length ? `${done}/${list.length}` : undefined}
+    action={canEdit && <button ref={anchor} className="btn-ghost py-1 text-[12px]" onClick={() => setPicking(true)}><Link2 size={13} /> Vincular existente</button>}>
+    {list.length > 0 && <div className="mb-3">
+      <div className="flex h-2 gap-[2px] overflow-hidden rounded-full" aria-label={`${done} de ${list.length} subtarefas concluídas`}>
+        {list.map(s => <span key={s.id} className="flex-1 first:rounded-l-full last:rounded-r-full" title={`${s.title} · ${effectiveStatus(s)}`} style={{ background: STATUS_META[effectiveStatus(s)].color, opacity: effectiveStatus(s) === "Done" ? 1 : 0.55 }} />)}
+      </div>
+      <p className="mt-1.5 text-[11px] text-muted">{done === list.length ? "Todas as subtarefas foram concluídas." : `${list.length - done} em aberto · ${Math.round((done / list.length) * 100)}% concluído`}</p>
+    </div>}
+    {list.length > 0 ? <ul className="space-y-1.5">
+      {list.map(s => {
+        const status = effectiveStatus(s);
+        const editable = canEditTask(s);
+        const isDone = status === "Done";
+        return <li key={s.id} className="group flex items-center gap-2.5 rounded-xl border border-line/80 bg-white px-2.5 py-2 transition hover:border-slate-300 hover:shadow-sm"
+          style={{ boxShadow: `inset 3px 0 0 ${STATUS_META[status].color}` }}>
+          <button type="button" disabled={!editable} aria-label={isDone ? `Reabrir ${s.title}` : `Concluir ${s.title}`} onClick={() => void updateTask(s.id, { status: isDone ? "To do" : "Done" }, { silent: true })}
+            className="ml-0.5 flex h-[18px] w-[18px] flex-none items-center justify-center rounded-full border-2 transition disabled:cursor-default"
+            style={{ borderColor: STATUS_META[status].color, background: isDone ? STATUS_META.Done.color : "transparent" }}>
+            {isDone && <Check size={11} strokeWidth={3} className="text-white" />}
+          </button>
+          <button className={`min-w-0 flex-1 truncate text-left text-[13px] font-medium hover:underline ${isDone ? "text-muted line-through decoration-slate-300" : "text-ink"}`} onClick={() => openTask(s.id)}>{s.title}</button>
+          {s.blocked_by_count > 0 && <DependencyBadge task={s} compact />}
+          <span className="hidden sm:inline-flex"><StatusPicker value={status} disabled={!editable} onChange={next => void updateTask(s.id, { status: next }, { silent: true })} /></span>
+          <span className="hidden w-[76px] justify-end md:flex"><DueLabel compact date={normalizeDate(s.due_date)} state={deadlineState(s)} /></span>
+          <AvatarStack people={s.assignees} size={22} max={2} emptyLabel={<span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full border border-dashed border-slate-300 text-slate-400"><UserRound size={11} /></span>} />
+          {editable && <button aria-label={`Desvincular ${s.title}`} title="Desvincular (a tarefa continua existindo)" onClick={() => void updateTask(s.id, { parentTaskId: null }, { silent: true })} className="rounded p-1 text-muted opacity-0 transition hover:bg-slate-100 hover:text-ink group-hover:opacity-100 focus:opacity-100"><Unlink size={13} /></button>}
+        </li>;
+      })}
+    </ul> : <p className="text-[13px] text-muted">Nenhuma subtarefa. Cada subtarefa é uma tarefa completa, com status, prazo e responsáveis, e aparece no quadro com o selo <span className="font-semibold" style={{ color }}>Subtarefa</span>.</p>}
+    {canEdit && <form className="mt-2 flex items-center gap-2 rounded-xl border border-dashed px-2.5 py-1" style={{ borderColor: `${color}55` }} onSubmit={e => { e.preventDefault(); void add(); }}>
+      <Plus size={14} style={{ color }} />
+      <input value={title} disabled={adding} onChange={e => setTitle(e.target.value)} maxLength={240} placeholder="Nova subtarefa (herda os projetos desta tarefa)" className="flex-1 border-0 bg-transparent px-1 py-1 text-[13px] focus:outline-none focus:ring-0" />
+      {title.trim() && <button className="btn-secondary py-1 text-[12px]" disabled={adding}>{adding ? "Criando…" : "Criar"}</button>}
     </form>}
-    <p className="mt-2 text-[11px] text-muted">O status da tarefa principal é manual; o progresso das subtarefas é apenas informativo.</p>
+    <Popover anchor={anchor} open={picking} onClose={() => { setPicking(false); setSearch(""); }} width={340} align="end">
+      <div className="p-1">
+        <div className="relative"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input autoFocus className="field-input py-1.5 pl-8 text-[13px]" placeholder="Buscar tarefa para vincular…" value={search} onChange={e => setSearch(e.target.value)} /></div>
+        <div className="mt-1 max-h-64 overflow-y-auto scroll-thin">
+          {candidates.length === 0 ? <p className="px-2 py-3 text-center text-[12px] text-muted">Nenhuma tarefa disponível.</p>
+            : candidates.map(t => <button key={t.id} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-canvas"
+              onClick={() => { setPicking(false); setSearch(""); void updateTask(t.id, { parentTaskId: task.id }, { silent: true }); }}>
+              <StatusDot status={effectiveStatus(t)} size={8} /><span className="min-w-0 flex-1 truncate">{t.title}</span>
+            </button>)}
+        </div>
+        <p className="border-t border-line px-2 pt-1.5 text-[11px] text-muted">Só aparecem tarefas que ainda não são subtarefas nem têm subtarefas próprias.</p>
+      </div>
+    </Popover>
   </Section>;
+}
+
+/** Campo "Tarefa mãe": mostra o vínculo e permite trocar ou desfazer. */
+export function ParentField({ task, detail, canEdit }: { task: TaskSummary; detail: TaskDetailResponse | null; canEdit: boolean }) {
+  const { tasks, updateTask } = useWorkspace();
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const anchor = useRef<HTMLButtonElement>(null);
+  const parent = detail?.parent ?? (task.parent_task_id ? { id: task.parent_task_id, title: task.parent_title ?? "Tarefa mãe", status: tasks.find(t => t.id === task.parent_task_id)?.status ?? "To do" } : null);
+  const hasChildren = task.subtask_total > 0;
+  const candidates = tasks.filter(t => t.id !== task.id && !t.parent_task_id && t.id !== parent?.id && matchesSearch(t, search)).slice(0, 40);
+  return <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+    {parent ? <button onClick={() => openTask(parent.id)} className="inline-flex min-w-0 max-w-[260px] items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[12px] font-medium hover:underline" style={{ ...tint(RELATION_COLORS.subtask), color: RELATION_COLORS.subtask }}>
+      <CornerDownRight size={12} /><span className="truncate">{parent.title}</span>
+    </button> : <span className="text-[12px] text-muted">{hasChildren ? `Tarefa principal · ${task.subtask_total} subtarefa${task.subtask_total === 1 ? "" : "s"}` : "Nenhuma"}</span>}
+    {canEdit && !hasChildren && <button ref={anchor} onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[12px] text-muted hover:bg-slate-100 hover:text-ink">
+      {parent ? <Pencil size={12} /> : <><Plus size={12} /> Tornar subtarefa</>}
+    </button>}
+    {canEdit && parent && <button onClick={() => void updateTask(task.id, { parentTaskId: null })} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[12px] text-muted hover:bg-slate-100 hover:text-ink" title="Desvincular da tarefa mãe" aria-label="Desvincular da tarefa mãe"><Unlink size={12} /></button>}
+    <Popover anchor={anchor} open={open} onClose={() => { setOpen(false); setSearch(""); }} width={340}>
+      <div className="p-1">
+        <div className="relative"><Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input autoFocus className="field-input py-1.5 pl-8 text-[13px]" placeholder="Escolher tarefa mãe…" value={search} onChange={e => setSearch(e.target.value)} /></div>
+        <div className="mt-1 max-h-64 overflow-y-auto scroll-thin">
+          {candidates.length === 0 ? <p className="px-2 py-3 text-center text-[12px] text-muted">Nenhuma tarefa encontrada.</p>
+            : candidates.map(t => <button key={t.id} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-canvas"
+              onClick={() => { setOpen(false); setSearch(""); void updateTask(task.id, { parentTaskId: t.id }); }}>
+              <StatusDot status={effectiveStatus(t)} size={8} /><span className="min-w-0 flex-1 truncate">{t.title}</span>
+            </button>)}
+        </div>
+      </div>
+    </Popover>
+  </span>;
 }
 
 /* ---------- Etiquetas (GET/POST /api/tags, PUT /api/tasks/:id/tags) ---------- */
@@ -144,7 +205,7 @@ export function LinksSection({ taskId, detail, canEdit }: { taskId: string; deta
     if (!valid) return;
     if (await mutateDetail(taskId, () => source.createExternalLink(taskId, { url: url.trim(), label: label.trim() || null }), "Link adicionado.")) { setUrl(""); setLabel(""); setOpen(false); }
   }
-  return <Section icon={<Link2 size={15} />} title="Links externos" meta={detail.externalLinks.length || undefined}
+  return <Section color={RELATION_COLORS.links} icon={<ExternalLink size={14} />} title="Links externos" meta={detail.externalLinks.length || undefined}
     action={canEdit && !open && <button className="btn-ghost py-1 text-[12px]" onClick={() => setOpen(true)}><Plus size={13} /> Link</button>}>
     {detail.externalLinks.length > 0 ? <ul className="space-y-1">{detail.externalLinks.map(l => <li key={l.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-canvas">
       <ExternalLink size={13} className="flex-none text-muted" />
@@ -165,6 +226,40 @@ function useNow(active: boolean) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (!active) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [active]);
   return now;
+}
+
+const clock = (seconds: number) => {
+  const total = Math.max(0, Math.floor(seconds));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
+};
+
+/** Cronômetro no topo do detalhe: iniciar/parar e total registrado sempre à vista. */
+export function TimerBar({ taskId, detail, canEdit }: { taskId: string; detail: TaskDetailResponse | null; canEdit: boolean }) {
+  const { source, mutateDetail } = useWorkspace();
+  const { user } = useAuth();
+  const running = detail?.timeEntries.find(e => e.memberId === user.id && !e.endedAt);
+  const now = useNow(!!running);
+  const [busy, setBusy] = useState(false);
+  if (!detail) return null;
+  const logged = detail.timeEntries.reduce((sum, e) => sum + (e.durationSeconds ?? (e.endedAt ? 0 : Math.max(0, (now - Date.parse(e.startedAt)) / 1000))), 0);
+  const act = async (action: () => Promise<unknown>, message: string) => { setBusy(true); await mutateDetail(taskId, action, message); setBusy(false); };
+  const color = RELATION_COLORS.time;
+  return <div className="inline-flex items-center gap-1 rounded-xl p-1 pr-2.5" style={running ? { ...tint(color, 1.3) } : { background: "#f4f5f2", boxShadow: "inset 0 0 0 1px #e6e7e2" }}>
+    {running
+      ? <button disabled={busy} onClick={() => void act(() => source.stopTimer(taskId, running.id), "Cronômetro encerrado.")} aria-label="Parar cronômetro"
+        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-semibold text-white shadow-sm transition hover:brightness-110" style={{ background: color }}>
+        <Pause size={13} fill="currentColor" /> Parar
+      </button>
+      : canEdit && <button disabled={busy} onClick={() => void act(() => source.createTimeEntry(taskId, { mode: "timer" }), "Cronômetro iniciado.")} aria-label="Iniciar cronômetro"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[12px] font-semibold text-navy-900 shadow-sm ring-1 ring-line transition hover:ring-slate-300">
+        <Play size={12} fill={color} style={{ color }} /> Iniciar
+      </button>}
+    {running
+      ? <span className="flex items-center gap-1.5 pl-1.5 font-mono text-[13px] font-semibold tabular-nums" style={{ color }}><span className="h-2 w-2 animate-pulse rounded-full" style={{ background: color }} />{clock((now - Date.parse(running.startedAt)) / 1000)}</span>
+      : <Timer size={13} className="ml-1.5 text-muted" />}
+    <span className="pl-1 text-[12px] text-muted" title="Tempo total registrado nesta tarefa">{running ? "· " : ""}{logged > 0 ? `${formatDuration(logged)} no total` : "sem registros"}</span>
+  </div>;
 }
 
 export function TimeSection({ taskId, detail, canEdit, estimateMinutes }: { taskId: string; detail: TaskDetailResponse; canEdit: boolean; estimateMinutes: number | null | undefined }) {
@@ -190,13 +285,8 @@ export function TimeSection({ taskId, detail, canEdit, estimateMinutes }: { task
     if (ok) { setManual(false); setHours(""); setMinutes(""); setNote(""); }
   }
 
-  return <Section icon={<Timer size={15} />} title="Tempo"
-    action={canEdit && (running
-      ? <button className="btn-danger py-1 text-[12px]" onClick={() => void mutateDetail(taskId, () => source.stopTimer(taskId, running.id), "Cronômetro encerrado.")}><Pause size={13} /> Parar · {formatDuration((now - Date.parse(running.startedAt)) / 1000)}</button>
-      : <>
-        <button className="btn-ghost py-1 text-[12px]" onClick={() => setManual(m => !m)}><Plus size={13} /> Lançar</button>
-        <button className="btn-secondary py-1 text-[12px]" onClick={() => void mutateDetail(taskId, () => source.createTimeEntry(taskId, { mode: "timer" }), "Cronômetro iniciado.")}><Play size={13} /> Iniciar cronômetro</button>
-      </>)}>
+  return <Section color={RELATION_COLORS.time} icon={<Timer size={14} />} title="Registros de tempo" meta={detail.timeEntries.length || undefined}
+    action={canEdit && <button className="btn-ghost py-1 text-[12px]" onClick={() => setManual(m => !m)}><Plus size={13} /> Lançar manualmente</button>}>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       <div className="rounded-xl bg-canvas px-3 py-2"><p className="text-[11px] text-muted">Estimado</p><p className="text-[15px] font-semibold">{estimateMinutes ? formatDuration(estimateMinutes * 60) : "—"}</p>{estimateMinutes === undefined && <p className="text-[10px] text-muted">aguardando API</p>}</div>
       <div className="rounded-xl bg-canvas px-3 py-2"><p className="text-[11px] text-muted">Registrado</p><p className="text-[15px] font-semibold tabular-nums">{formatDuration(logged)}</p></div>

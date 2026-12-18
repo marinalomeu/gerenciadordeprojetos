@@ -60,7 +60,7 @@ export function TrashPage() {
             return <div key={t.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium">{t.title}</p>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted"><StatusBadge status={effectiveStatus(t)} compact />{t.projects.map(p => <ProjectChip key={p.id} id={p.id} name={p.name} />)}<span>Excluída em {formatDateTime(t.deleted_at)}</span>{creator && <span>· Criada por {creator}</span>}</div>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted"><StatusBadge status={effectiveStatus(t)} compact />{t.trashed_subtasks ? <span className="font-medium text-[#7b68d4]">+ {t.trashed_subtasks} subtarefa{t.trashed_subtasks === 1 ? "" : "s"}</span> : null}{t.parent_task_id && <span className="font-medium text-[#7b68d4]">Subtarefa</span>}{t.projects.map(p => <ProjectChip key={p.id} id={p.id} name={p.name} />)}<span>Excluída em {formatDateTime(t.deleted_at)}</span>{creator && <span>· Criada por {creator}</span>}</div>
               </div>
               <span className={`text-[12px] tabular-nums ${remaining <= 7 ? "font-medium text-rose-700" : "text-muted"}`}>{remaining} dia{remaining === 1 ? "" : "s"} restante{remaining === 1 ? "" : "s"}</span>
               <div className="flex items-center gap-1.5" title={manage ? undefined : "Somente o criador, Managers ou Admins podem restaurar ou excluir"}>

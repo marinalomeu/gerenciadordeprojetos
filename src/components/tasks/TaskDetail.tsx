@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Check } from "lucide-react";
 import {
   AlignLeft, CalendarCheck, CheckSquare, Clock, Copy, Hash, MessageSquare, Plus, Repeat, SlidersHorizontal, Tag, Trash2, X,
-  History, Lock, AlertTriangle, Pencil, Rocket, Target, Users, UserRound
+  History, Lock, AlertTriangle, Pencil, Rocket, Target, Users, UserRound, CornerDownRight, GitBranch
 } from "lucide-react";
 import type { TaskDetailResponse, TaskSummary } from "../../lib/api/contracts";
 import type { DemoTaskExtras } from "../../app/extras";
-import { closeTask, hrefTo, useRoute } from "../../app/router";
+import { closeTask, hrefTo, openTask, useRoute } from "../../app/router";
 import { useWorkspace } from "../../app/workspace";
 import { normalizeTaskTitle } from "../../lib/tasks/rules";
 import { appendChecklistItem, parseChecklist, removeChecklistLine, toggleChecklistLine } from "../../utils/checklist";
@@ -18,7 +19,8 @@ import { AssigneePicker, DatePicker, PriorityPicker, ProjectPicker, StatusPicker
 import { copyTaskLink } from "./TaskCard";
 import { SprintField, TaskGoalsField } from "../planning/TaskPlanningFields";
 import { CustomFieldsSection, DependenciesSection, RecurrenceField } from "./advancedSections";
-import { CommentsPanel, LinksSection, Section, SubtasksSection, TagsField, TimeSection } from "./detailSections";
+import { CommentsPanel, LinksSection, ParentField, Section, SubtasksSection, TagsField, TimeSection, TimerBar } from "./detailSections";
+import { DependencyBadge, RELATION_COLORS, SubtaskBadge } from "./relations";
 import { RichText, SmartTextarea } from "../ui/SmartText";
 
 function FieldRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -34,18 +36,22 @@ function Checklist({ task, editable, disabled }: { task: TaskSummary; editable: 
   const [text, setText] = useState("");
   const done = items.filter(i => i.done).length;
   const save = (description: string) => void updateTask(task.id, { description }, { silent: true });
-  return <Section icon={<CheckSquare size={15} />} title="Checklist" meta={items.length ? `${done} de ${items.length}` : undefined}>
-    {items.length > 0 && <div className="mb-3"><ProgressBar value={(done / items.length) * 100} color="#16a34a" label="Progresso do checklist" /></div>}
+  const color = RELATION_COLORS.checklist;
+  return <Section color={color} icon={<CheckSquare size={14} />} title="Checklist" meta={items.length ? `${done}/${items.length}` : undefined}>
+    {items.length > 0 && <div className="mb-3"><ProgressBar value={(done / items.length) * 100} color={color} label="Progresso do checklist" /></div>}
     <ul className="space-y-0.5">
-      {items.map(item => <li key={item.line} className="group flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-canvas">
-        <input type="checkbox" checked={item.done} disabled={!editable || disabled} onChange={() => save(toggleChecklistLine(task.description ?? "", item.line))}
-          className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" aria-label={item.text} />
-        <span className={`flex-1 text-[13px] ${item.done ? "text-muted line-through" : ""}`}>{item.text}</span>
+      {items.map(item => <li key={item.line} className="group flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition hover:bg-[#2f9e7a0d]">
+        <button type="button" role="checkbox" aria-checked={item.done} aria-label={item.text} disabled={!editable || disabled} onClick={() => save(toggleChecklistLine(task.description ?? "", item.line))}
+          className="flex h-[18px] w-[18px] flex-none items-center justify-center rounded-md border-2 transition disabled:cursor-default"
+          style={{ borderColor: item.done ? color : "#cbd5e1", background: item.done ? color : "white" }}>
+          {item.done && <Check size={11} strokeWidth={3} className="text-white" />}
+        </button>
+        <span className={`flex-1 text-[13px] ${item.done ? "text-muted line-through decoration-slate-300" : ""}`}>{item.text}</span>
         {editable && !disabled && <button aria-label="Remover item" onClick={() => save(removeChecklistLine(task.description ?? "", item.line))} className="rounded p-0.5 text-muted opacity-0 hover:text-rose-600 group-hover:opacity-100 focus:opacity-100"><X size={13} /></button>}
       </li>)}
     </ul>
     {editable && !disabled && <form className="mt-1.5 flex items-center gap-2" onSubmit={e => { e.preventDefault(); if (text.trim()) { save(appendChecklistItem(task.description, text)); setText(""); } }}>
-      <Plus size={14} className="ml-1.5 text-muted" />
+      <Plus size={14} className="ml-1.5" style={{ color }} />
       <input value={text} onChange={e => setText(e.target.value)} placeholder="Adicionar item ao checklist" className="flex-1 border-0 bg-transparent px-1 py-1 text-[13px] focus:outline-none focus:ring-0" />
       {text.trim() && <button className="btn-secondary py-1 text-[12px]">Adicionar</button>}
     </form>}
@@ -73,7 +79,7 @@ function ActivityList({ extras, task }: { extras: DemoTaskExtras | null; task: T
 }
 
 function SectionSkeleton() {
-  return <div className="space-y-2 border-t border-line pt-5"><Skeleton className="h-4 w-32" /><Skeleton className="h-10 w-full" /></div>;
+  return <div className="space-y-2 rounded-2xl border border-line p-4"><Skeleton className="h-4 w-32" /><Skeleton className="h-10 w-full" /></div>;
 }
 
 function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; onClose(): void; registerDirty(d: boolean): void }) {
@@ -126,6 +132,7 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
     <div className="flex flex-none items-center gap-2 border-b border-line px-4 py-2.5 sm:px-5">
       <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-muted">
         {task.projects.length ? task.projects.map((p, i) => <span key={p.id} className="flex items-center gap-1.5">{i > 0 && <span>·</span>}<a href={hrefTo(`/projects/${p.id}`)} className="hover:text-ink hover:underline">{p.name}</a></span>) : <span>Sem projeto</span>}
+        {task.parent_task_id && <><span>/</span><button onClick={() => openTask(task.parent_task_id!)} className="inline-flex min-w-0 items-center gap-1 truncate hover:text-ink hover:underline" title="Abrir tarefa mãe"><CornerDownRight size={11} />{detail?.parent?.title ?? task.parent_title ?? "Tarefa mãe"}</button></>}
         <span>/</span><span className="inline-flex items-center gap-0.5 font-mono text-[11px]"><Hash size={11} />{taskCode(task.id)}</span>
       </div>
       {dirty && <span className="hidden items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 sm:inline-flex">Alterações não salvas</span>}
@@ -140,7 +147,9 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <StatusPicker variant="pill" value={status} disabled={!editable} onChange={s => set({ status: s })} />
           <DeadlineBadge state={deadlineState(task)} />
+          <SubtaskBadge task={task} /><DependencyBadge task={task} />
           {status === "Done" && task.completed_at && <span className="inline-flex items-center gap-1 text-[12px] text-muted"><CalendarCheck size={13} /> Concluída em {formatDateTime(task.completed_at)}</span>}
+          <span className="ml-auto"><TimerBar taskId={task.id} detail={detail} canEdit={editable} /></span>
         </div>
 
         <textarea value={title} rows={1} disabled={!editable} aria-label="Título da tarefa" maxLength={240}
@@ -167,6 +176,7 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
           <FieldRow icon={<UserRound size={14} />} label="Criador">
             <span className="text-[12px]">{detail ? memberName(detail.task.created_by) ?? "Membro do workspace" : "—"}</span>
           </FieldRow>
+          <FieldRow icon={<GitBranch size={14} />} label="Tarefa mãe"><ParentField task={task} detail={detail} canEdit={editable} /></FieldRow>
           <FieldRow icon={<Repeat size={14} />} label="Recorrência"><RecurrenceField task={task} canEdit={editable} /></FieldRow>
           <FieldRow icon={<Rocket size={14} />} label="Sprint"><SprintField task={task} editable={editable} /></FieldRow>
           <FieldRow icon={<Target size={14} />} label="Metas"><TaskGoalsField task={task} /></FieldRow>
@@ -192,17 +202,17 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
           <div className="flex gap-2"><button className="btn-ghost py-1.5" onClick={discardText}>Descartar</button><button className="btn-primary py-1.5" disabled={saving} onClick={() => void saveText()}>{saving ? "Salvando…" : "Salvar"}</button></div>
         </div>}
 
-        <div className="mt-6 space-y-6">
+        <div className="mt-6 space-y-4">
+          {!task.parent_task_id && <SubtasksSection task={task} canEdit={editable} />}
+
+          <DependenciesSection task={task} canEdit={editable} />
+
           <Checklist task={task} editable={editable} disabled={editingDesc} />
 
           {detailState === "error" && !detail && <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-800">
             Não foi possível carregar subtarefas, comentários, links e tempo.
             <button className="btn-secondary py-1 text-[12px]" onClick={() => { setDetailState("loading"); void loadDetail(task.id).then(r => setDetailState(r ? "ready" : "error")); }}>Tentar novamente</button>
           </div>}
-          {detail ? <SubtasksSection taskId={task.id} detail={detail} canEdit={editable} /> : detailState === "loading" && <SectionSkeleton />}
-
-          <DependenciesSection task={task} canEdit={editable} />
-
           {detail ? <LinksSection taskId={task.id} detail={detail} canEdit={editable} /> : detailState === "loading" && <SectionSkeleton />}
           {detail ? <TimeSection taskId={task.id} detail={detail} canEdit={editable} estimateMinutes={extras ? extras.estimateMinutes : undefined} /> : detailState === "loading" && <SectionSkeleton />}
 

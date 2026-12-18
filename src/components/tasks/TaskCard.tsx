@@ -3,6 +3,7 @@ import { CheckSquare, Copy, ExternalLink, GitBranch, MessageSquare, MoreHorizont
 import type { TaskSummary } from "../../lib/api/contracts";
 import { openTask } from "../../app/router";
 import { useWorkspace } from "../../app/workspace";
+import { DependencyBadge, SubtaskBadge } from "./relations";
 import { normalizeDate } from "../../utils/dates";
 import { checklistProgress } from "../../utils/checklist";
 import { deadlineState, effectiveStatus } from "../../utils/tasks";
@@ -49,7 +50,6 @@ export function TaskCard({ task, onTrash, dragging, onDragStart, onDragEnd }: { 
   const state = deadlineState(task);
   const checklist = checklistProgress(task.description);
   const detail = details[task.id];
-  const subDone = detail?.subtasks.filter(s => s.isCompleted).length ?? 0;
   const done = effectiveStatus(task) === "Done";
 
   return <article draggable={editable} onDragStart={e => { e.dataTransfer.setData("text/task-id", task.id); e.dataTransfer.effectAllowed = "move"; onDragStart?.(); }} onDragEnd={onDragEnd}
@@ -57,13 +57,17 @@ export function TaskCard({ task, onTrash, dragging, onDragStart, onDragEnd }: { 
     aria-label={`Tarefa: ${task.title}`}
     style={task.projects[0] ? { boxShadow: `inset 3px 0 0 ${projectColor(task.projects[0].id)}, 0 1px 2px rgba(24,44,60,.06)` } : undefined}
     className={`group cursor-pointer rounded-xl border border-[#e9eae6] bg-white p-3 pl-3.5 shadow-card transition hover:-translate-y-px hover:border-slate-300 hover:shadow-md focus-visible:border-navy-600 ${dragging ? "opacity-40" : ""} ${editable ? "active:cursor-grabbing" : ""}`}>
+    {(task.parent_task_id || task.dependency_total > 0) && <div className="-mt-0.5 mb-1.5 flex items-center justify-end gap-1">
+      <SubtaskBadge task={task} compact /><DependencyBadge task={task} compact />
+    </div>}
     <div className="flex items-start gap-2">
       <h4 className={`flex-1 text-[13px] font-medium leading-5 ${done ? "text-muted line-through decoration-slate-300" : "text-ink"}`}>{task.title}</h4>
       <TaskActionsMenu task={task} onTrash={onTrash} />
     </div>
+    {task.parent_title && <p className="mt-0.5 truncate text-[11px] text-muted" title={`Subtarefa de “${task.parent_title}”`}>↳ {task.parent_title}</p>}
     {task.projects.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{task.projects.map(p => <ProjectChip key={p.id} id={p.id} name={p.name} />)}</div>}
-    {(checklist.total > 0 || (detail && (detail.subtasks.length > 0 || detail.comments.length > 0))) && <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-muted">
-      {detail && detail.subtasks.length > 0 && <span className="inline-flex items-center gap-1" title="Subtarefas concluídas"><GitBranch size={12} />{subDone}/{detail.subtasks.length}</span>}
+    {(checklist.total > 0 || task.subtask_total > 0 || (detail && detail.comments.length > 0)) && <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-muted">
+      {task.subtask_total > 0 && <span className="inline-flex items-center gap-1 font-medium" style={{ color: task.subtask_done === task.subtask_total ? "#2f9e7a" : "#7b68d4" }} title="Subtarefas concluídas"><GitBranch size={12} />{task.subtask_done}/{task.subtask_total}</span>}
       {checklist.total > 0 && <span className="inline-flex items-center gap-1" title="Checklist"><CheckSquare size={12} />{checklist.done}/{checklist.total}</span>}
       {detail && detail.comments.length > 0 && <span className="inline-flex items-center gap-1" title="Comentários"><MessageSquare size={12} />{detail.comments.length}</span>}
     </div>}
