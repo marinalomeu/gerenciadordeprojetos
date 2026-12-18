@@ -17,6 +17,7 @@ const CustomFieldsPage = lazy(() => import("./pages/CustomFieldsPage").then(m =>
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then(m => ({ default: m.DashboardPage })));
 const GoalsPage = lazy(() => import("./pages/GoalsPage").then(m => ({ default: m.GoalsPage })));
 const SprintsPage = lazy(() => import("./pages/SprintsPage").then(m => ({ default: m.SprintsPage })));
+const ClaudeConnectPage = lazy(() => import("./pages/ClaudeConnectPage").then(m => ({ default: m.ClaudeConnectPage })));
 const SetupPage = lazy(() => import("./pages/SetupPage").then(m => ({ default: m.SetupPage })));
 const NotFoundPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.NotFoundPage })));
 const SettingsPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.SettingsPage })));
@@ -70,7 +71,10 @@ function Root() {
       <BrandLogo className="h-10" /><span className="text-slate-300 [&_*]:text-slate-300"><Spinner label="Carregando workspace…" /></span>
     </div>;
   }
-  if (state.status === "anonymous") return <LoginPage apiAvailable={state.apiAvailable} notice={state.notice} />;
+  // D-160: o pedido de conexão do Claude fica no endereço; depois do login a tela de consentimento abre sozinha.
+  const connectingClaude = segments[0] === "conectar-claude";
+  if (state.status === "anonymous") return <LoginPage apiAvailable={state.apiAvailable} notice={state.notice ?? (connectingClaude ? "Entre na sua conta para conectar o Claude." : undefined)} />;
+  if (connectingClaude) return <Suspense fallback={<PageFallback />}><ClaudeConnectPage /></Suspense>;
   return <WorkspaceProvider key={state.source.mode + state.user.id}>
     <PlanningProvider><TaskCreatorProvider><Workspace /></TaskCreatorProvider></PlanningProvider>
   </WorkspaceProvider>;

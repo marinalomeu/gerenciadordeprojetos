@@ -3,6 +3,10 @@ import type {
   CreateMemberInput,
   UpdateMemberInput,
   ChangePasswordInput,
+  ClaudeAuthorizationDecision,
+  ClaudeAuthorizationRequest,
+  ClaudeConnection,
+  UpdateClaudeConnectionInput,
   WorkspaceMember,
   CreateCustomFieldInput,
   CustomFieldDefinition,
@@ -105,6 +109,27 @@ export const api = {
 
   updateMember(id: string, input: UpdateMemberInput) {
     return request<UpdatedResponse>(`/api/members/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  /* D-160: conexão com Claude. Chamadas diretas (não passam pela prévia demonstrativa). */
+  getClaudeAuthorization(query: string) {
+    return request<ClaudeAuthorizationRequest>(`/api/claude/authorize?${query}`);
+  },
+
+  decideClaudeAuthorization(input: ClaudeAuthorizationDecision) {
+    return request<{ redirectUrl: string }>("/api/claude/authorize", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  listClaudeConnections() {
+    return request<{ connections: ClaudeConnection[] }>("/api/claude/connections");
+  },
+
+  updateClaudeConnection(id: string, input: UpdateClaudeConnectionInput) {
+    return request<UpdatedResponse>(`/api/claude/connections/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  revokeClaudeConnection(id: string) {
+    return request<{ revoked: true }>(`/api/claude/connections/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
 
   changePassword(input: ChangePasswordInput) {

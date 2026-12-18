@@ -36,10 +36,16 @@ import * as rGoals from "../functions/api/goals";
 import * as rGoal from "../functions/api/goals/[id]";
 import * as rGoalCheckIns from "../functions/api/goals/[id]/check-ins";
 import * as rGoalKrTasks from "../functions/api/goals/[id]/key-result-tasks";
+import * as rClaudeAuthorize from "../functions/api/claude/authorize";
+import * as rClaudeConnections from "../functions/api/claude/connections";
+import * as rClaudeConnection from "../functions/api/claude/connections/[id]";
 import * as r25 from "../functions/api/trash";
 import * as r26 from "../functions/api/trash/[id]";
 
 export const ROUTES: Route[] = [
+  route("/api/claude/connections/:id", rClaudeConnection),
+  route("/api/claude/connections", rClaudeConnections),
+  route("/api/claude/authorize", rClaudeAuthorize),
   route("/api/sprints/:id/close", rSprintClose),
   route("/api/goals/:id/check-ins", rGoalCheckIns),
   route("/api/goals/:id/key-result-tasks", rGoalKrTasks),
