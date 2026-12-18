@@ -10,6 +10,7 @@ import { Avatar, EmptyState, ProgressBar, ProjectChip, StatusDot } from "../ui/a
 import { ConfirmDialog, Modal } from "../ui/Modal";
 import { GoalFormModal } from "./GoalFormModal";
 import { GoalProgress, HealthBadge, OwnerLabel, TaskLinker, useGoalStatus } from "./goalParts";
+import { RichText } from "../ui/SmartText";
 
 function CheckInForm({ goal, kr, onDone }: { goal: Goal; kr: KeyResult; onDone(): void }) {
   const { checkIn } = usePlanning();
@@ -78,7 +79,7 @@ function GoalDetailBody({ goal }: { goal: Goal }) {
     <div className="flex-1 overflow-y-auto scroll-thin px-5 py-5 sm:px-7">
       <div className="flex flex-wrap items-center gap-2"><HealthBadge health={health} /></div>
       <h2 className="mt-2 text-xl font-semibold leading-tight text-navy-950">{goal.title}</h2>
-      {goal.description && <p className="mt-2 whitespace-pre-wrap text-[14px] leading-6 text-ink">{goal.description}</p>}
+      {goal.description && <RichText text={goal.description} className="mt-2 text-[14px] leading-6 text-ink" />}
 
       <dl className="mt-5 grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
         <div className="flex items-center gap-3"><dt className="flex w-28 flex-none items-center gap-1.5 text-muted"><UserRound size={14} /> Responsável</dt><dd className="min-w-0"><OwnerLabel owner={goal.owner} /></dd></div>

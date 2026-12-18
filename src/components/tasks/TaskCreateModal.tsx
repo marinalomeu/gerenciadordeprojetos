@@ -9,6 +9,7 @@ import { AvatarStack, PriorityFlag, ProjectChip, StatusDot } from "../ui/atoms";
 import { ConfirmDialog, Modal } from "../ui/Modal";
 import { Popover } from "../ui/Popover";
 import { AssigneeList, MAX_ASSIGNEES, ProjectList } from "./pickers";
+import { SmartTextarea } from "../ui/SmartText";
 
 export interface CreateDefaults { status?: TaskStatus; priority?: TaskPriority; dueDate?: string | null; startDate?: string | null; projectIds?: string[]; assigneeIds?: string[]; lockedProjectId?: string }
 
@@ -117,7 +118,7 @@ function TaskCreateModal({ defaults, onClose }: { defaults: CreateDefaults; onCl
         {more && <div className="space-y-4 animate-fade">
           <div>
             <label htmlFor="new-desc" className="field-label">Descrição</label>
-            <textarea id="new-desc" rows={4} value={form.description} onChange={e => set("description", e.target.value)} className="field-input resize-y"
+            <SmartTextarea id="new-desc" rows={4} value={form.description} onValueChange={v => set("description", v)} className="field-input resize-y"
               placeholder={"Contexto, instruções e critérios de conclusão.\nUse \"- [ ] item\" para criar um checklist."} />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

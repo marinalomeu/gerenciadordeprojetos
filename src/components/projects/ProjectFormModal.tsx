@@ -5,6 +5,7 @@ import { useAuth } from "../../app/session";
 import { useWorkspace } from "../../app/workspace";
 import { Avatar } from "../ui/atoms";
 import { ConfirmDialog, Modal } from "../ui/Modal";
+import { SmartTextarea } from "../ui/SmartText";
 
 const MAX_MEMBERS = 3; // inclui o criador (contrato atual da API)
 
@@ -62,7 +63,7 @@ export function ProjectFormModal({ open, onClose, detail, onSaved }: { open: boo
         </div>
         <div>
           <label htmlFor="project-desc" className="field-label">Descrição e objetivo</label>
-          <textarea id="project-desc" rows={3} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className="field-input resize-y" placeholder="Contexto breve do projeto (opcional)." />
+          <SmartTextarea id="project-desc" rows={3} value={form.description} onValueChange={v => setForm(f => ({ ...f, description: v }))} className="field-input resize-y" placeholder="Contexto breve do projeto (opcional)." />
         </div>
         <fieldset>
           <legend className="field-label">Visibilidade</legend>

@@ -7,6 +7,7 @@ import { formatDateTime, formatRelativeTime, formatShort, normalizeDate, todayIS
 import { Avatar, EmptyState, ProgressBar } from "../ui/atoms";
 import { ConfirmDialog } from "../ui/Modal";
 import { MenuLabel, Popover } from "../ui/Popover";
+import { RichText, SmartTextarea } from "../ui/SmartText";
 
 export function Section({ icon, title, meta, action, children }: { icon: ReactNode; title: string; meta?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return <section className="border-t border-line pt-5">
@@ -259,10 +260,10 @@ export function CommentsPanel({ taskId, detail }: { taskId: string; detail: Task
             </span>}
           </div>
           {editing === c.id ? <div className="mt-1">
-            <textarea autoFocus rows={3} value={draft} onChange={e => setDraft(e.target.value)} className="field-input resize-y" />
+            <SmartTextarea autoFocus rows={3} value={draft} onValueChange={setDraft} className="field-input resize-y" />
             <div className="mt-1.5 flex justify-end gap-2"><button className="btn-ghost py-1 text-[12px]" onClick={() => setEditing(null)}>Cancelar</button>
               <button className="btn-primary py-1 text-[12px]" disabled={!draft.trim()} onClick={async () => { if (await mutateDetail(taskId, () => source.updateComment(taskId, c.id, draft.trim()))) setEditing(null); }}>Salvar</button></div>
-          </div> : <p className="mt-1 whitespace-pre-wrap break-words rounded-xl rounded-tl-sm bg-canvas px-3 py-2 text-[13px] leading-5">{c.body}</p>}
+          </div> : <RichText text={c.body} className="mt-1 rounded-xl rounded-tl-sm bg-canvas px-3 py-2 text-[13px] leading-5" />}
         </div>
       </div>)}
       <div ref={end} />
@@ -270,7 +271,7 @@ export function CommentsPanel({ taskId, detail }: { taskId: string; detail: Task
     {canComment && <form className="border-t border-line p-3" onSubmit={e => { e.preventDefault(); void send(); }}>
       <div className="flex items-end gap-2 rounded-xl border border-line bg-white p-2 focus-within:border-navy-600">
         <Avatar id={user.id} name={user.displayName} size={26} />
-        <textarea rows={1} value={body} disabled={!detail} onChange={e => setBody(e.target.value)} title="Ctrl+Enter envia"
+        <SmartTextarea rows={1} value={body} disabled={!detail} onValueChange={setBody} title="Ctrl+Enter envia"
           onKeyDown={e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }}
           placeholder="Escreva um comentário…" className="max-h-32 min-h-[32px] flex-1 resize-none border-0 bg-transparent p-1 text-[13px] focus:outline-none focus:ring-0" />
         <button disabled={!body.trim() || sending} aria-label="Enviar comentário" className="rounded-lg bg-navy-900 p-2 text-white disabled:opacity-30"><Send size={14} /></button>

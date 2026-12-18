@@ -14,6 +14,7 @@ import { ConfirmDialog, Modal } from "../ui/Modal";
 import { Popover } from "../ui/Popover";
 import { useToast } from "../ui/Toast";
 import { Section } from "./detailSections";
+import { SmartTextarea } from "../ui/SmartText";
 
 type Load<T> = { state: "loading" } | { state: "ready"; data: T } | { state: "error"; message: string };
 
@@ -267,7 +268,7 @@ function FieldInput({ field, value, onChange, error, disabled }: { field: TaskCu
   </div>;
   return <label htmlFor={id} className="block">
     {label}
-    {field.fieldType === "long_text" ? <textarea id={id} className={`${cls} min-h-[76px]`} value={text} disabled={disabled} onChange={e => onChange(e.target.value)} aria-invalid={!!error} />
+    {field.fieldType === "long_text" ? <SmartTextarea id={id} className={`${cls} min-h-[76px]`} value={text} disabled={disabled} onValueChange={onChange} aria-invalid={!!error} />
       : field.fieldType === "select" ? <select id={id} className={cls} value={text} disabled={disabled} onChange={e => onChange(e.target.value)} aria-invalid={!!error}>
         <option value="">{field.isRequired ? "Escolha…" : "—"}</option>{(field.options ?? []).map(o => <option key={o} value={o}>{o}</option>)}
       </select>

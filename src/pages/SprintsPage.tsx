@@ -13,6 +13,8 @@ import { formatShort, normalizeDate } from "../utils/dates";
 import { burndown, sprintDaysLeft, sprintStats, type Sprint } from "../utils/planning";
 import { deadlineState, effectiveStatus, matchesSearch } from "../utils/tasks";
 import { PRIORITY_META } from "../utils/tokens";
+import { RichText } from "../components/ui/SmartText";
+import { firstLine } from "../utils/smartText";
 
 type Tab = "tasks" | "planning" | "history";
 const TABS: { id: Tab; label: string; icon: typeof ListTodo }[] = [
@@ -42,7 +44,7 @@ function ActiveSprint({ sprint, onEdit, onClose }: { sprint: Sprint; onEdit(): v
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800"><span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Ativo</span>
       </div>
       <p className="mt-1 text-[13px] text-muted">{range(sprint)} · <strong className={`font-medium ${left <= 2 ? "text-rose-700" : "text-ink"}`}>{left === 0 ? "termina hoje" : `${left} dia${left === 1 ? "" : "s"} restante${left === 1 ? "" : "s"}`}</strong></p>
-      {sprint.goal && <p className="mt-3 flex gap-2 rounded-xl border border-line px-3 py-2.5 text-[13px] leading-5 text-ink"><Target size={15} className="mt-0.5 flex-none text-navy-700" />{sprint.goal}</p>}
+      {sprint.goal && <div className="mt-3 flex gap-2 rounded-xl border border-line px-3 py-2.5 text-[13px] leading-5 text-ink"><Target size={15} className="mt-0.5 flex-none text-navy-700" /><RichText text={sprint.goal} className="min-w-0 flex-1" /></div>}
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label="Tarefas" value={s.total} /><Stat label="Concluídas" value={s.done} /><Stat label="Em andamento" value={s.doing} /><Stat label="Atrasadas" value={s.overdue} tone="danger" />
       </div>
@@ -143,7 +145,7 @@ function HistoryList() {
       const sharedWith = (taskId: string) => { const later = sprintsOf(taskId).filter(x => x.startDate > s.startDate); return later.length ? `também em ${later.map(x => x.name).join(", ")}` : null; };
       return <details key={s.id} className="group/h">
         <summary className="grid cursor-pointer list-none items-center gap-3 px-5 py-3.5 hover:bg-canvas/60 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto]">
-          <div className="min-w-0"><p className="text-[13px] font-medium">{s.name} <span className="font-normal text-muted">· {range(s)}</span></p>{s.goal && <p className="truncate text-[12px] text-muted">{s.goal}</p>}</div>
+          <div className="min-w-0"><p className="text-[13px] font-medium">{s.name} <span className="font-normal text-muted">· {range(s)}</span></p>{s.goal && <p className="truncate text-[12px] text-muted">{firstLine(s.goal)}</p>}</div>
           <ProgressBar value={pct} color="#16a34a" label="Concluído" />
           <p className="text-[12px] tabular-nums text-muted">{sum ? <><strong className="font-semibold text-ink">{sum.done}</strong> de {sum.total} concluídas{sum.carriedOver ? ` · ${sum.carriedOver} levadas adiante` : ""}</> : "—"}</p>
         </summary>

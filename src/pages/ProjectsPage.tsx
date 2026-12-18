@@ -17,6 +17,8 @@ import { formatDateTime, formatShort, normalizeDate } from "../utils/dates";
 import { deadlineState, effectiveStatus } from "../utils/tasks";
 import { STATUS_META, STATUS_ORDER, projectColor } from "../utils/tokens";
 import { openTask } from "../app/router";
+import { RichText } from "../components/ui/SmartText";
+import { firstLine } from "../utils/smartText";
 
 function projectStats(tasks: TaskSummary[], id: string) {
   const list = tasks.filter(t => t.projects.some(p => p.id === id));
@@ -34,7 +36,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
       <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl text-[15px] font-semibold text-white" style={{ background: projectColor(project.id) }}>{project.name.charAt(0).toUpperCase()}</span>
       <div className="min-w-0 flex-1">
         <h3 className="flex items-center gap-1.5 truncate text-[15px] font-semibold text-navy-950">{project.name}{project.isRestricted && <Lock size={13} className="flex-none text-muted" aria-label="Restrito" />}</h3>
-        <p className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-muted">{locked ? "Projeto restrito. Você não é membro." : project.description || "Sem descrição."}</p>
+        <p className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-muted">{locked ? "Projeto restrito. Você não é membro." : firstLine(project.description) || "Sem descrição."}</p>
       </div>
     </div>
     {locked ? <p className="mt-5 flex items-center gap-1.5 text-[12px] text-muted"><Lock size={12} /> Conteúdo disponível apenas para membros</p> : <>
@@ -135,7 +137,7 @@ function Overview({ projectId, description, members, createdAt }: { projectId: s
   return <div className="mx-auto grid max-w-[1500px] gap-4 px-4 py-6 md:px-8 xl:grid-cols-3">
     <section className="card p-5 xl:col-span-2">
       <h2 className="section-title">Descrição e objetivo</h2>
-      <p className="mt-2 whitespace-pre-wrap text-[14px] leading-6 text-ink">{description || <span className="text-muted">Sem descrição.</span>}</p>
+      {description ? <RichText text={description} className="mt-2 text-[14px] leading-6 text-ink" /> : <p className="mt-2 text-[14px] leading-6 text-muted">Sem descrição.</p>}
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Total", s.list.length], ["Abertas", s.open], ["Concluídas", s.done], ["Atrasadas", s.overdue]].map(([label, n]) => <div key={label as string} className="rounded-xl bg-canvas px-3 py-2.5">
           <p className="text-[11px] text-muted">{label}</p><p className={`text-xl font-semibold tabular-nums ${label === "Atrasadas" && (n as number) > 0 ? "text-rose-700" : "text-navy-950"}`}>{n}</p></div>)}
@@ -199,7 +201,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
     <PageHeader breadcrumb={<a href={hrefTo("/projects")} className="hover:underline">Projects</a>}
       title={<><span className="h-3.5 w-3.5 flex-none rounded" style={{ background: projectColor(summary.id) }} /><span className="truncate">{summary.name}</span>
         <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-muted">{summary.isRestricted ? <><Lock size={11} /> Restrito</> : <><Globe2 size={11} /> Geral</>}</span></>}
-      description={summary.description ?? undefined}
+      description={firstLine(summary.description) || undefined}
       actions={<>
         {detail?.members && <AvatarStack people={detail.members} size={28} />}
         {canManage && <button className="btn-secondary" onClick={() => setEditing(true)} disabled={!detail}><Settings2 size={15} /> Configurar</button>}
