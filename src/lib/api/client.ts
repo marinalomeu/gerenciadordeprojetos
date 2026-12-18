@@ -95,6 +95,11 @@ export const api = {
     });
   },
 
+  /** D-161: número de revisão dos dados, usado pela atualização automática. */
+  getRevision() {
+    return request<{ revision: string }>("/api/changes");
+  },
+
   me() {
     return request<LoginResponse>("/api/auth/me");
   },

@@ -39,6 +39,7 @@ import * as rGoalKrTasks from "../functions/api/goals/[id]/key-result-tasks";
 import * as rClaudeAuthorize from "../functions/api/claude/authorize";
 import * as rClaudeConnections from "../functions/api/claude/connections";
 import * as rClaudeConnection from "../functions/api/claude/connections/[id]";
+import * as rChanges from "../functions/api/changes";
 import * as r25 from "../functions/api/trash";
 import * as r26 from "../functions/api/trash/[id]";
 
@@ -77,6 +78,7 @@ export const ROUTES: Route[] = [
   route("/api/tasks/:id", r12),
   route("/api/trash/:id", r26),
   route("/api/custom-fields", r4),
+  route("/api/changes", rChanges),
   route("/api/health", r6),
   route("/api/members", rMembers),
   route("/api/projects", r7),

@@ -152,6 +152,10 @@ Subtarefas são tarefas comuns com `parent_task_id` (D-157), em uma única camad
 
 `GET /api/trash` lista até 500 tarefas excluídas visíveis ao membro. `PATCH /api/trash/:id` restaura uma tarefa, limpando `deleted_at`. `DELETE /api/trash/:id` exclui definitivamente. Restauração e exclusão definitiva são permitidas ao criador, Manager ou Admin, respeitando a visibilidade de projetos restritos. Todas as ações são auditadas.
 
+### Atualização automática (D-161)
+
+`GET /api/changes` (autenticado) devolve `{ revision: "<número>" }`. O número muda sempre que algum dado de trabalho é alterado, por qualquer pessoa ou pelo Claude; a interface recarrega quando ele muda.
+
 ### Conexão com Claude (D-160)
 
 Endereço do conector: `https://<domínio>/mcp`. O Claude descobre o resto sozinho.
