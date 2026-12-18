@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import type { MemberRole, TrashListResponse, UpdateMemberInput, WorkspaceMember } from "../lib/api/contracts";
-import { Bot, Building2, Compass, Globe, KeyRound, RotateCcw, Shield, Trash2, UserCheck, UserPlus, UserX, Users } from "lucide-react";
+import { Building2, Compass, Globe, KeyRound, RotateCcw, Shield, Trash2, UserCheck, UserPlus, UserX, Users } from "lucide-react";
 import { hrefTo } from "../app/router";
 import { useAuth } from "../app/session";
 import { errorMessage, useWorkspace } from "../app/workspace";
 import { ConfirmDialog, Modal } from "../components/ui/Modal";
 import { useToast } from "../components/ui/Toast";
 import { PageHeader } from "../components/layout/AppShell";
+import { ClaudeConnectionCard } from "../components/claude/ClaudeConnectionCard";
 import { Avatar, EmptyState, ErrorState, PendingApiBadge, PendingApiNotice, ProjectChip, Skeleton, StatusBadge } from "../components/ui/atoms";
 import { addDays, diffDays, formatDateTime, normalizeDate, todayISO } from "../utils/dates";
 import { effectiveStatus } from "../utils/tasks";
@@ -299,15 +300,11 @@ export function SettingsPage() {
         </dl>
         <p className="mt-3 text-[11px] text-muted">Edição de nome e fuso horário: <PendingApiBadge /></p>
       </section>
-      <section className="card p-5">
+      <ClaudeConnectionCard />
+      <section className="card p-5 lg:col-span-2">
         <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Globe size={15} /> Calendário pessoal</h2>
         <p className="mb-3 text-[12px] text-muted">Dias úteis, fins de semana e feriados são configurados individualmente.</p>
         <PendingApiNotice feature="Preferências de calendário" />
-      </section>
-      <section className="card p-5">
-        <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Bot size={15} /> Conexão com Claude</h2>
-        <p className="mb-3 text-[12px] leading-5 text-muted">Cada pessoa conecta a própria conta, com escopos configuráveis, auditoria e revogação. A IA nunca excede as suas permissões.</p>
-        <PendingApiNotice feature="A conexão MCP com Claude">A conexão está em validação (prova de conceito) e será habilitada após aprovação.</PendingApiNotice>
       </section>
       <ChangePasswordCard />
     </div>

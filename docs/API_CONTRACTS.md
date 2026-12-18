@@ -152,6 +152,20 @@ Subtarefas são tarefas comuns com `parent_task_id` (D-157), em uma única camad
 
 `GET /api/trash` lista até 500 tarefas excluídas visíveis ao membro. `PATCH /api/trash/:id` restaura uma tarefa, limpando `deleted_at`. `DELETE /api/trash/:id` exclui definitivamente. Restauração e exclusão definitiva são permitidas ao criador, Manager ou Admin, respeitando a visibilidade de projetos restritos. Todas as ações são auditadas.
 
+### Conexão com Claude (D-160)
+
+Endereço do conector: `https://<domínio>/mcp`. O Claude descobre o resto sozinho.
+
+- `GET /.well-known/oauth-protected-resource` e `GET /.well-known/oauth-authorization-server` publicam os metadados (RFC 9728 / RFC 8414).
+- `POST /oauth/register`: registro dinâmico de cliente público (`token_endpoint_auth_method: none`). Só aceita `redirect_uris` https em claude.ai/claude.com (e subdomínios) ou http em localhost/127.0.0.1. Limite de 30 registros por hora; clientes nunca autorizados somem depois de 1 dia.
+- `GET /oauth/authorize`: exige `response_type=code`, `client_id`, `redirect_uri` registrado e PKCE `S256`. Pedido válido redireciona para `/#/conectar-claude?<mesmos parâmetros>`; cliente ou retorno inválido mostra página de erro, outros erros voltam ao Claude.
+- `GET /api/claude/authorize?<parâmetros>` (cookie de sessão): `{ clientName, redirectHost, requestedScopes, allowedScopes, existing }`.
+- `POST /api/claude/authorize` `{ query, decision: "approve" | "deny", scopes, confirmDestructive }`: devolve `{ redirectUrl }` com `code` + `state` (válido por 5 minutos, uso único) ou `error=access_denied`. Reautorizar o mesmo cliente atualiza a conexão em vez de criar outra. Viewer só aprova `read`.
+- `POST /oauth/token` (form ou JSON): `authorization_code` (com `code_verifier`) ou `refresh_token` (rotação: o usado deixa de valer). Resposta `{ access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope }`.
+- `POST /mcp` com `Authorization: Bearer`: JSON-RPC `initialize`, `ping`, `tools/list`, `tools/call` (lote aceito; notificações → 202). Sem token válido: 401 com `WWW-Authenticate: Bearer resource_metadata="…"`.
+- Ferramentas: `list_projects`, `list_members`, `list_tasks` (busca, status, projeto, responsável ou `me`, prazo até, incluir concluídas, limite), `get_task` (escopo `read`); `create_task`, `update_task`, `add_comment` (escopo `write`); `move_task_to_trash` (escopo `delete`, exige `confirmed: true` quando a conexão pede confirmação).
+- `GET /api/claude/connections`: conexões ativas da própria pessoa. `PATCH /api/claude/connections/:id` `{ scopes?, confirmDestructive? }` (leitura sempre mantida). `DELETE` revoga a conexão e todos os tokens na hora.
+
 ## Limitações atuais conhecidas
 
 - Projetos ainda não têm arquivamento/restauração; DELETE é definitivo e exclusivo de Admin.

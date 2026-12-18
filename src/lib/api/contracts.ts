@@ -282,3 +282,31 @@ export interface CreateMemberInput { email: string; displayName: string; passwor
 /** PATCH /api/members/:id (Admin). `password` define uma senha provisória. */
 export interface UpdateMemberInput { displayName?: string; role?: MemberRole; isActive?: boolean; password?: string }
 export interface ChangePasswordInput { currentPassword: string; newPassword: string }
+
+/* ---------- D-160: conexão individual com Claude (MCP + OAuth) ---------- */
+export type ClaudeScope = "read" | "write" | "delete";
+/** GET /api/claude/authorize?<parâmetros OAuth>: descreve o pedido de conexão para a tela de consentimento. */
+export interface ClaudeAuthorizationRequest {
+  clientName: string;
+  redirectHost: string;
+  requestedScopes: ClaudeScope[];
+  /** Escopos que o papel da pessoa permite (Viewer: só leitura). */
+  allowedScopes: ClaudeScope[];
+  existing: { scopes: ClaudeScope[]; confirmDestructive: boolean } | null;
+}
+/** POST /api/claude/authorize: aprova ou recusa; a resposta traz o endereço de volta ao Claude. */
+export interface ClaudeAuthorizationDecision {
+  query: string;
+  decision: "approve" | "deny";
+  scopes: ClaudeScope[];
+  confirmDestructive: boolean;
+}
+export interface ClaudeConnection {
+  id: string;
+  clientName: string;
+  scopes: ClaudeScope[];
+  confirmDestructive: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+export interface UpdateClaudeConnectionInput { scopes?: ClaudeScope[]; confirmDestructive?: boolean }

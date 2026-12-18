@@ -3,7 +3,20 @@ import { neon } from "@neondatabase/serverless";
 import type { AppEnv, AuthenticatedMember } from "./types";
 import { getCookie, SESSION_COOKIE, sha256 } from "./security";
 
+/**
+ * D-160: chamadas internas feitas pelo servidor MCP em nome de quem conectou o Claude.
+ * O vínculo fica num WeakMap do próprio Worker, indexado pelo objeto Request: não há
+ * cabeçalho nem token que um cliente externo possa forjar para entrar por aqui.
+ */
+const internalMembers = new WeakMap<Request, AuthenticatedMember>();
+export function actAs(request: Request, member: AuthenticatedMember): Request {
+  internalMembers.set(request, member);
+  return request;
+}
+
 export async function getAuthenticatedMember(request: Request, env: AppEnv): Promise<AuthenticatedMember | null> {
+  const internal = internalMembers.get(request);
+  if (internal) return internal;
   if (!env.DATABASE_URL) return null;
   const token = getCookie(request, SESSION_COOKIE);
   if (!token) return null;
