@@ -19,6 +19,7 @@ import { copyTaskLink } from "./TaskCard";
 import { SprintField, TaskGoalsField } from "../planning/TaskPlanningFields";
 import { CustomFieldsSection, DependenciesSection, RecurrenceField } from "./advancedSections";
 import { CommentsPanel, LinksSection, Section, SubtasksSection, TagsField, TimeSection } from "./detailSections";
+import { RichText, SmartTextarea } from "../ui/SmartText";
 
 function FieldRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return <div className="flex min-h-[34px] items-center gap-3">
@@ -178,12 +179,12 @@ function TaskDetailBody({ task, onClose, registerDirty }: { task: TaskSummary; o
             {editable && !editingDesc && <button className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-muted hover:bg-canvas hover:text-ink" onClick={() => setEditingDesc(true)}><Pencil size={12} /> Editar</button>}
           </div>
           {editingDesc
-            ? <textarea autoFocus rows={8} value={description} onChange={e => setDescription(e.target.value)} className="field-input resize-y font-[inherit]"
-              placeholder={"Contexto, instruções e critérios de conclusão.\n- [ ] item de checklist"} />
-            : <div onClick={() => editable && setEditingDesc(true)} className={`whitespace-pre-wrap rounded-xl px-3 py-2.5 text-[13px] leading-6 ${editable ? "cursor-text hover:bg-canvas" : ""} ${plainDescription ? "text-ink" : "text-muted"}`}>
-              {plainDescription || (editable ? "Adicionar descrição…" : "Sem descrição.")}
+            ? <SmartTextarea autoFocus rows={8} value={description} onValueChange={setDescription} className="field-input resize-y font-[inherit]"
+              placeholder={"Contexto, instruções e critérios de conclusão.\n[] item de checklist"} />
+            : <div onClick={() => editable && setEditingDesc(true)} className={`rounded-xl px-3 py-2.5 text-[13px] leading-6 ${editable ? "cursor-text hover:bg-canvas" : ""} ${plainDescription ? "text-ink" : "text-muted"}`}>
+              {plainDescription ? <RichText text={plainDescription} /> : (editable ? "Adicionar descrição…" : "Sem descrição.")}
             </div>}
-          {editingDesc && <p className="mt-1.5 text-[11px] text-muted">Dica: linhas no formato “- [ ] item” viram itens de checklist.</p>}
+          {editingDesc && <p className="mt-1.5 text-[11px] text-muted">{"Atalhos: “- ” vira tópico •, “1. ” numera, “[] ” cria item de checklist, “->” vira →. Tab recua o tópico."}</p>}
         </section>
 
         {dirty && <div className="sticky bottom-3 z-10 mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 shadow-card">

@@ -4,6 +4,7 @@ import { addDays, diffDays } from "../../utils/dates";
 import { nextSprintDates, nextSprintName, SPRINT_LENGTH_DAYS, type Sprint } from "../../utils/planning";
 import { effectiveStatus } from "../../utils/tasks";
 import { Modal } from "../ui/Modal";
+import { SmartTextarea } from "../ui/SmartText";
 
 export function SprintFormModal({ sprint, onClose }: { sprint?: Sprint; onClose(): void }) {
   const { sprints, createSprint, updateSprint } = usePlanning();
@@ -42,7 +43,7 @@ export function SprintFormModal({ sprint, onClose }: { sprint?: Sprint; onClose(
       {submitted && errors.dates && <p className="-mt-2 text-[12px] text-rose-700">{errors.dates}</p>}
       {overlapping && <p className="rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-900">As datas se sobrepõem a {overlapping.name}. A área trabalha com um sprint por vez.</p>}
       <label className="block"><span className="field-label">Objetivo do sprint <span className="font-normal text-muted">(opcional)</span></span>
-        <textarea className="field-input mt-1 min-h-[76px]" value={goal} onChange={e => setGoal(e.target.value)} placeholder="O que a área quer entregar ao fim deste ciclo?" /></label>
+        <SmartTextarea className="field-input mt-1 min-h-[76px]" value={goal} onValueChange={setGoal} placeholder="O que a área quer entregar ao fim deste ciclo?" /></label>
     </div>
   </Modal>;
 }

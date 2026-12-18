@@ -4,7 +4,7 @@ import type { CustomFieldDefinition, CustomFieldType } from "../lib/api/contract
 import { useAuth } from "../app/session";
 import { errorMessage, useWorkspace } from "../app/workspace";
 import { PageHeader } from "../components/layout/AppShell";
-import { EmptyState, ErrorState, ProjectChip, Skeleton } from "../components/ui/atoms";
+import { EmptyState, ErrorState, ProjectChip, Skeleton, Tag } from "../components/ui/atoms";
 import { ConfirmDialog, Modal } from "../components/ui/Modal";
 import { MenuDivider, MenuItem, Popover } from "../components/ui/Popover";
 import { useToast } from "../components/ui/Toast";
@@ -169,7 +169,7 @@ export function CustomFieldsPage() {
           <ul className="divide-y divide-line/70">{g.items.map(f => <li key={f.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 ${f.archivedAt ? "bg-canvas/60" : ""}`}>
             <div className="min-w-0 flex-1">
               <p className={`flex flex-wrap items-center gap-2 text-[14px] font-medium ${f.archivedAt ? "text-muted" : "text-navy-950"}`}>{f.name}
-                {f.isRequired && <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">Obrigatório</span>}
+                {f.isRequired && <Tag color="#e11d48" text="#be123c" compact>Obrigatório</Tag>}
                 {f.archivedAt && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">Arquivado</span>}
               </p>
               <p className="mt-0.5 truncate text-[12px] text-muted">{FIELD_TYPE_LABEL[f.fieldType]}{f.options?.length ? ` · ${f.options.join(", ")}` : ""}{f.archivedAt ? ` · arquivado em ${formatDateTime(f.archivedAt)}` : ""}</p>

@@ -6,6 +6,7 @@ import { addDays, todayISO } from "../../utils/dates";
 import { parseDecimal, quarterOf, type Goal, type GoalKind, type GoalPeriod, type KeyResult } from "../../utils/planning";
 import { Modal } from "../ui/Modal";
 import { TaskLinker } from "./goalParts";
+import { SmartTextarea } from "../ui/SmartText";
 
 type DraftKr = Omit<KeyResult, "start" | "target" | "current"> & { start: string; target: string; current: string };
 
@@ -83,7 +84,7 @@ export function GoalFormModal({ goal, defaults, onClose }: { goal?: Goal; defaul
       <label className="block"><span className="field-label">Meta</span>
         <input className="field-input mt-1" value={title} onChange={e => setTitle(e.target.value)} placeholder="Ex.: Ampliar a rede de parceiros internacionais" data-autofocus />{err(errors.title)}</label>
       <label className="block"><span className="field-label">Descrição <span className="font-normal text-muted">(opcional)</span></span>
-        <textarea className="field-input mt-1 min-h-[64px]" value={description} onChange={e => setDescription(e.target.value)} placeholder="Por que esta meta importa?" /></label>
+        <SmartTextarea className="field-input mt-1 min-h-[64px]" value={description} onValueChange={setDescription} placeholder="Por que esta meta importa?" /></label>
 
       <div className="grid gap-5 md:grid-cols-2">
         <div>

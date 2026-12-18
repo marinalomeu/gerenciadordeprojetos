@@ -31,8 +31,8 @@ const MANAGE_LINKS: NavLink[] = [
 
 function SidebarLink({ link, active, onNavigate }: { link: NavLink; active: boolean; onNavigate?(): void }) {
   return <a href={link.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-    className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition ${active ? "bg-white/[.13] font-medium text-white" : "text-slate-300 hover:bg-white/[.07] hover:text-white"}`}>
-    <link.icon size={17} strokeWidth={1.8} className={active ? "text-white" : "text-slate-400 group-hover:text-slate-200"} />{link.label}
+    className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition ${active ? "bg-white/[.12] font-medium text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-[#8cc4d4]" : "text-slate-300 hover:bg-white/[.07] hover:text-white"}`}>
+    <link.icon size={17} strokeWidth={1.8} className={active ? "text-[#a9d6e2]" : "text-slate-400 group-hover:text-slate-200"} />{link.label}
   </a>;
 }
 
@@ -44,7 +44,7 @@ function Sidebar({ onNavigate, onCreateTask }: { onNavigate?(): void; onCreateTa
   const userAnchor = useRef<HTMLButtonElement>(null);
   const [userOpen, setUserOpen] = useState(false);
 
-  return <div className="flex h-full flex-col bg-navy-950 text-white">
+  return <div className="flex h-full flex-col bg-[linear-gradient(180deg,#1b3245_0%,#152635_100%)] text-white">
     <div className="flex h-[64px] flex-none items-center px-5">
       <a href={hrefTo("/dashboard")} onClick={onNavigate} className="flex items-center" aria-label="Início"><BrandLogo /></a>
     </div>
@@ -68,7 +68,7 @@ function Sidebar({ onNavigate, onCreateTask }: { onNavigate?(): void; onCreateTa
             const active = segments[0] === "projects" && segments[1] === project.id;
             return <a key={project.id} href={hrefTo(`/projects/${project.id}`)} onClick={onNavigate} aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 rounded-lg px-3 py-1.5 text-[13px] transition ${active ? "bg-white/[.13] text-white" : "text-slate-300 hover:bg-white/[.07] hover:text-white"}`}>
-              <span className="h-2.5 w-2.5 flex-none rounded-[3px] ring-1 ring-white/20" style={{ background: projectColor(project.id) }} />
+              <span className="h-2.5 w-2.5 flex-none rounded-full ring-2 ring-white/10" style={{ background: projectColor(project.id) }} />
               <span className="flex-1 truncate">{project.name}</span>
               {project.isRestricted && <Lock size={12} className="text-slate-500" aria-label="Projeto restrito" />}
             </a>;
@@ -135,11 +135,11 @@ export function AppShell({ children, onCreateTask }: { children: ReactNode; onCr
 
 /** Cabeçalho de página consistente: trilha, título, descrição e ações. */
 export function PageHeader({ breadcrumb, title, description, actions, children }: { breadcrumb?: ReactNode; title: ReactNode; description?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
-  return <header className="border-b border-line bg-white/80 px-4 pb-0 pt-5 backdrop-blur md:px-8">
+  return <header className="border-b border-line bg-white/80 bg-[radial-gradient(900px_220px_at_100%_0%,rgba(58,124,165,.09),transparent_70%),radial-gradient(600px_180px_at_0%_0%,rgba(123,104,212,.05),transparent_70%)] px-4 pb-0 pt-6 backdrop-blur md:px-8">
     <div className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {breadcrumb && <div className="mb-1.5 flex items-center gap-1.5 text-[12px] text-muted">{breadcrumb}</div>}
-        <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-navy-950 md:text-2xl">{title}</h1>
+        <h1 className="flex items-center gap-2 text-[24px] font-bold text-navy-950 md:text-[28px]">{title}</h1>
         {description && <p className="mt-1 text-[13px] text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

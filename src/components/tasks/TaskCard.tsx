@@ -6,7 +6,7 @@ import { useWorkspace } from "../../app/workspace";
 import { normalizeDate } from "../../utils/dates";
 import { checklistProgress } from "../../utils/checklist";
 import { deadlineState, effectiveStatus } from "../../utils/tasks";
-import { STATUS_ORDER } from "../../utils/tokens";
+import { STATUS_ORDER, projectColor } from "../../utils/tokens";
 import { DueLabel, ProjectChip, StatusDot } from "../ui/atoms";
 import { MenuDivider, MenuItem, MenuLabel, Popover } from "../ui/Popover";
 import { AssigneePicker, PriorityPicker } from "./pickers";
@@ -55,7 +55,8 @@ export function TaskCard({ task, onTrash, dragging, onDragStart, onDragEnd }: { 
   return <article draggable={editable} onDragStart={e => { e.dataTransfer.setData("text/task-id", task.id); e.dataTransfer.effectAllowed = "move"; onDragStart?.(); }} onDragEnd={onDragEnd}
     onClick={() => openTask(task.id)} onKeyDown={e => { if (e.key === "Enter" && e.target === e.currentTarget) openTask(task.id); }} tabIndex={0}
     aria-label={`Tarefa: ${task.title}`}
-    className={`group cursor-pointer rounded-xl border border-line bg-white p-3 shadow-card transition hover:border-slate-300 hover:shadow-md focus-visible:border-navy-600 ${dragging ? "opacity-40" : ""} ${editable ? "active:cursor-grabbing" : ""}`}>
+    style={task.projects[0] ? { boxShadow: `inset 3px 0 0 ${projectColor(task.projects[0].id)}, 0 1px 2px rgba(24,44,60,.06)` } : undefined}
+    className={`group cursor-pointer rounded-xl border border-[#e9eae6] bg-white p-3 pl-3.5 shadow-card transition hover:-translate-y-px hover:border-slate-300 hover:shadow-md focus-visible:border-navy-600 ${dragging ? "opacity-40" : ""} ${editable ? "active:cursor-grabbing" : ""}`}>
     <div className="flex items-start gap-2">
       <h4 className={`flex-1 text-[13px] font-medium leading-5 ${done ? "text-muted line-through decoration-slate-300" : "text-ink"}`}>{task.title}</h4>
       <TaskActionsMenu task={task} onTrash={onTrash} />
@@ -67,11 +68,11 @@ export function TaskCard({ task, onTrash, dragging, onDragStart, onDragEnd }: { 
       {detail && detail.comments.length > 0 && <span className="inline-flex items-center gap-1" title="Comentários"><MessageSquare size={12} />{detail.comments.length}</span>}
     </div>}
     <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line/80 pt-2" onClick={e => e.stopPropagation()}>
-      <div className="flex items-center gap-1">
-        <PriorityPicker value={task.priority} disabled={!editable} showLabel={task.priority !== "None"} onChange={priority => void updateTask(task.id, { priority }, { silent: true })} />
-        <span className="px-1"><DueLabel date={due} state={state} compact /></span>
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
+        <PriorityPicker compact value={task.priority} disabled={!editable} showLabel={task.priority !== "None"} onChange={priority => void updateTask(task.id, { priority }, { silent: true })} />
+        <DueLabel date={due} state={state} compact />
       </div>
-      <AssigneePicker value={task.assignees} disabled={!editable} size={22} onChange={assigneeIds => void updateTask(task.id, { assigneeIds }, { silent: true })} />
+      <span className="flex-none"><AssigneePicker value={task.assignees} disabled={!editable} size={22} onChange={assigneeIds => void updateTask(task.id, { assigneeIds }, { silent: true })} /></span>
     </div>
   </article>;
 }
