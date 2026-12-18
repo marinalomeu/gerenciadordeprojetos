@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ApiError } from "../lib/api/client";
+import { api, ApiError } from "../lib/api/client";
+import { createLiveSync, DATA_CHANGED_EVENT, LIVE_POLL_MS } from "./liveSync";
 import type {
   CreateProjectInput, CreateTaskInput, ProjectDetailResponse, ProjectSummary, TaskDetailResponse, TaskSummary, UpdateProjectInput, UpdateTaskInput,
   WorkspaceMember
@@ -173,6 +174,37 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [source, expire, reloadDirectory]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  /**
+   * D-161: atualização automática. Quando alguém (ou o Claude) muda algo, recarrega tarefas e
+   * projetos, o detalhe da tarefa aberta e avisa o planejamento (sprints e metas).
+   */
+  useEffect(() => {
+    if (source.mode !== "api") return;
+    const sync = createLiveSync({
+      getRevision: async () => (await api.getRevision()).revision,
+      onChange: async () => {
+        await refresh({ details: false });
+        const openTask = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("task");
+        if (openTask && detailsRef.current[openTask]) await loadDetail(openTask);
+        window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
+      }
+    });
+    void sync.tick();
+    const timer = window.setInterval(() => void sync.tick(), LIVE_POLL_MS);
+    const onActivity = () => { if (sync.activity()) void sync.tick(); };
+    const onVisible = () => { if (!document.hidden) { sync.activity(); void sync.tick(); } };
+    const activityEvents = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    activityEvents.forEach(e => window.addEventListener(e, onActivity, { passive: true }));
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      activityEvents.forEach(e => window.removeEventListener(e, onActivity));
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [source.mode, refresh, loadDetail]);
 
   /**
    * Pessoas do workspace: a lista oficial (GET /api/members) somada às conhecidas por projetos,

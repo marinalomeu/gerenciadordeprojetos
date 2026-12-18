@@ -5,6 +5,7 @@ import { useToast } from "../components/ui/Toast";
 import { addDays, startOfWeek, todayISO } from "../utils/dates";
 import { expectedProgress, nextSprintDates, nextSprintName, quarterOf, SPRINT_LENGTH_DAYS, type CheckIn, type Goal, type KeyResult, type Sprint } from "../utils/planning";
 import { effectiveStatus, isClosed } from "../utils/tasks";
+import { DATA_CHANGED_EVENT } from "./liveSync";
 import { useAuth } from "./session";
 import { useWorkspace } from "./workspace";
 
@@ -130,6 +131,14 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
       handleError(err, "Não foi possível carregar sprints e metas.");
     }
   }, [isApi, handleError]);
+
+  // D-161: mudanças feitas por outra pessoa (ou pelo Claude) também atualizam sprints e metas.
+  useEffect(() => {
+    if (!isApi) return;
+    const onChanged = () => { if (seeded.current) void reload(); };
+    window.addEventListener(DATA_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(DATA_CHANGED_EVENT, onChanged);
+  }, [isApi, reload]);
 
   useEffect(() => {
     if (isApi) { if (status === "ready" && !seeded.current) { seeded.current = true; void reload(); } return; }
