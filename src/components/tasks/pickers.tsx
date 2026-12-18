@@ -5,7 +5,7 @@ import type { PersonRef } from "../../app/extras";
 import { useWorkspace } from "../../app/workspace";
 import { PRIORITY_ORDER, STATUS_META, STATUS_ORDER, projectColor } from "../../utils/tokens";
 import { addDays, formatRelative, startOfWeek, todayISO } from "../../utils/dates";
-import { Avatar, AvatarStack, PriorityFlag, StatusBadge, StatusDot } from "../ui/atoms";
+import { Avatar, AvatarStack, PriorityFlag, StatusBadge, StatusDot, tint } from "../ui/atoms";
 import { MenuItem, MenuLabel, Popover } from "../ui/Popover";
 
 export const MAX_ASSIGNEES = 3;
@@ -23,10 +23,10 @@ export function StatusPicker({ value, onChange, disabled, variant = "badge" }: {
   return <>
     <button ref={t.anchor} type="button" disabled={disabled} aria-haspopup="listbox" aria-label={`Status: ${value}`} onClick={e => { e.stopPropagation(); t.setOpen(o => !o); }}
       className={variant === "pill"
-        ? "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12px] font-semibold text-white shadow-card transition hover:brightness-95 disabled:cursor-default"
+        ? "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition hover:brightness-95 disabled:cursor-default"
         : `${triggerBase} p-0.5`}
-      style={variant === "pill" ? { background: STATUS_META[value].color } : undefined}>
-      {variant === "pill" ? <>{value}{!disabled && <ChevronDown size={14} />}</> : <StatusBadge status={value} />}
+      style={variant === "pill" ? { ...tint(STATUS_META[value].color, 1.4), color: STATUS_META[value].text } : undefined}>
+      {variant === "pill" ? <><StatusDot status={value} size={8} />{value}{!disabled && <ChevronDown size={14} />}</> : <StatusBadge status={value} />}
     </button>
     <Popover anchor={t.anchor} open={t.open} onClose={t.close} width={220}>
       <MenuLabel>Status</MenuLabel>
@@ -38,11 +38,11 @@ export function StatusPicker({ value, onChange, disabled, variant = "badge" }: {
   </>;
 }
 
-export function PriorityPicker({ value, onChange, disabled, showLabel = true }: { value: TaskPriority; onChange(p: TaskPriority): void; disabled?: boolean; showLabel?: boolean }) {
+export function PriorityPicker({ value, onChange, disabled, showLabel = true, compact }: { value: TaskPriority; onChange(p: TaskPriority): void; disabled?: boolean; showLabel?: boolean; compact?: boolean }) {
   const t = useToggle();
   return <>
-    <button ref={t.anchor} type="button" disabled={disabled} aria-label={`Prioridade: ${value}`} onClick={e => { e.stopPropagation(); t.setOpen(o => !o); }} className={`${triggerBase} px-1.5 py-1`}>
-      <PriorityFlag priority={value} showLabel={showLabel} />
+    <button ref={t.anchor} type="button" disabled={disabled} aria-label={`Prioridade: ${value}`} onClick={e => { e.stopPropagation(); t.setOpen(o => !o); }} className={`${triggerBase} p-0.5`}>
+      <PriorityFlag priority={value} showLabel={showLabel} compact={compact} />
     </button>
     <Popover anchor={t.anchor} open={t.open} onClose={t.close} width={200}>
       <MenuLabel>Prioridade</MenuLabel>

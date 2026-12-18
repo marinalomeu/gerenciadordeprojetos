@@ -8,6 +8,7 @@ import { useToast } from "../components/ui/Toast";
 import type { DemoTaskExtras, PersonRef } from "./extras";
 import { useAuth, useSession } from "./session";
 import type { WorkspaceSource } from "./sources";
+import { assignProjectColors } from "../utils/tokens";
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -85,6 +86,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const { notify } = useToast();
   const [tasks, setTasks] = useState<TaskSummary[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  assignProjectColors(projects);
   const [projectDetails, setProjectDetails] = useState<Record<string, ProjectDetailResponse>>({});
   const [details, setDetails] = useState<Record<string, TaskDetailResponse>>({});
   const [directory, setDirectory] = useState<{ members: WorkspaceMember[]; maxMembers: number } | null>(null);

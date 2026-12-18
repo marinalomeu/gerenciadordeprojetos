@@ -51,8 +51,19 @@ export function initials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-const PROJECT_COLORS = ["#20384a", "#3f7a68", "#7a6a9a", "#9a6b4f", "#46608f", "#8a5a6e", "#5f7347", "#5b7f8c"];
+// Tons de média saturação: distintos entre si, harmônicos com o azul empoeirado.
+const PROJECT_COLORS = ["#3a7ca5", "#2f9e7a", "#7b68d4", "#d9822b", "#d1566b", "#4a6fd1", "#8f9a2f", "#b05fa0"];
+// Cores atribuídas pela ordem de criação: projetos diferentes não repetem cor até a 9ª.
+const assigned = new Map<string, string>();
+export function assignProjectColors(projects: Array<{ id: string; createdAt: string }>): void {
+  const ordered = [...projects].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  assigned.clear();
+  ordered.forEach((project, index) => assigned.set(project.id, PROJECT_COLORS[index % PROJECT_COLORS.length]));
+}
+
 export function projectColor(id: string): string {
+  const known = assigned.get(id);
+  if (known) return known;
   let hash = 7;
   for (let i = 0; i < id.length; i++) hash = (hash * 17 + id.charCodeAt(i)) | 0;
   return PROJECT_COLORS[Math.abs(hash) % PROJECT_COLORS.length];

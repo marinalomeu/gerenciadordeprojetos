@@ -3,7 +3,7 @@ import type { TaskStatus, TaskSummary } from "../../lib/api/contracts";
 import { useWorkspace } from "../../app/workspace";
 import { groupByStatus } from "../../utils/tasks";
 import { STATUS_META, STATUS_ORDER } from "../../utils/tokens";
-import { StatusDot } from "../ui/atoms";
+import { StatusBadge } from "../ui/atoms";
 import { TaskCard } from "./TaskCard";
 import { QuickAdd, type TaskScope } from "./QuickAdd";
 
@@ -30,12 +30,11 @@ export function BoardView({ tasks, scope, onTrash }: { tasks: TaskSummary[]; sco
         onDragOver={e => { if (dragId) { e.preventDefault(); setOver(status); } }}
         onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
         onDrop={e => drop(status, e)}
-        className={`flex w-[272px] flex-none snap-start flex-col rounded-2xl border p-2 transition ${over === status ? "border-navy-600/50 bg-navy-50" : "border-transparent bg-[#eeefea]"}`}>
+        style={over === status ? undefined : { background: `linear-gradient(180deg, ${meta.soft} 0, #f0f1ec 140px)`, borderTopColor: meta.color }}
+        className={`flex w-[272px] flex-none snap-start flex-col rounded-2xl border border-t-[3px] p-2 transition ${over === status ? "border-navy-600/50 bg-navy-50" : "border-transparent"}`}>
         <header className="sticky top-0 flex items-center gap-2 px-1.5 pb-2 pt-1">
-          <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: meta.soft, color: meta.text }}>
-            <StatusDot status={status} size={7} />{status}
-          </span>
-          <span className="text-[12px] font-medium tabular-nums text-muted">{items.length}</span>
+          <StatusBadge status={status} />
+          <span className="rounded-full bg-white/70 px-1.5 text-[11px] font-semibold tabular-nums text-muted ring-1 ring-black/5">{items.length}</span>
         </header>
         <div className="flex flex-1 flex-col gap-2">
           {items.map(task => <TaskCard key={task.id} task={task} dragging={dragId === task.id}

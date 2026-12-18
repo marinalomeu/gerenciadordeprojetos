@@ -1,13 +1,25 @@
 import { useState, type ReactNode } from "react";
+import type React from "react";
 import { AlertTriangle, CalendarClock, Flag, Hourglass, Loader2, Lock, RefreshCw } from "lucide-react";
 import type { TaskPriority, TaskStatus } from "../../lib/api/contracts";
 import { DEADLINE_META, PRIORITY_META, STATUS_META, avatarColor, initials, projectColor, type DeadlineState } from "../../utils/tokens";
 import { formatRelative, type ISODate } from "../../utils/dates";
 
+/** Fundo translúcido na cor do elemento, com contorno sutil (estilo das etiquetas de status). */
+export function tint(color: string, strength = 1): React.CSSProperties {
+  const a = (n: number) => Math.round(Math.min(255, n * strength)).toString(16).padStart(2, "0");
+  return { background: `${color}${a(30)}`, boxShadow: `inset 0 0 0 1px ${color}${a(38)}` };
+}
+
+export function Tag({ color, text, children, compact, className = "", title }: { color: string; text?: string; children: ReactNode; compact?: boolean; className?: string; title?: string }) {
+  return <span title={title} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md font-semibold backdrop-blur-[2px] ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-[3px] text-[11px]"} ${className}`}
+    style={{ ...tint(color), color: text ?? color }}>{children}</span>;
+}
+
 export function Avatar({ name, id, size = 28, ring }: { name: string; id?: string; size?: number; ring?: boolean }) {
   return <span title={name} aria-label={name}
-    className={`inline-flex flex-none select-none items-center justify-center rounded-full font-semibold text-white ${ring ? "ring-2 ring-white" : ""}`}
-    style={{ width: size, height: size, fontSize: Math.max(9, size * 0.36), background: avatarColor(id ?? name) }}>
+    className={`inline-flex flex-none select-none items-center justify-center rounded-full font-bold ${ring ? "ring-2 ring-white" : ""}`}
+    style={{ width: size, height: size, fontSize: Math.max(9, size * 0.36), background: `color-mix(in srgb, ${avatarColor(id ?? name)} 16%, white)`, color: avatarColor(id ?? name), boxShadow: ring ? undefined : `inset 0 0 0 1px ${avatarColor(id ?? name)}30` }}>
     {initials(name)}
   </span>;
 }
@@ -26,38 +38,32 @@ export function StatusDot({ status, size = 8 }: { status: TaskStatus; size?: num
 
 export function StatusBadge({ status, compact }: { status: TaskStatus; compact?: boolean }) {
   const meta = STATUS_META[status];
-  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md font-semibold ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1 text-[11px]"}`}
-    style={{ background: meta.soft, color: meta.text }}>
-    <StatusDot status={status} size={compact ? 6 : 7} />{status}
-  </span>;
+  return <Tag color={meta.color} text={meta.text} compact={compact}><StatusDot status={status} size={compact ? 6 : 7} />{status}</Tag>;
 }
 
 export function PriorityFlag({ priority, showLabel = true, compact }: { priority: TaskPriority; showLabel?: boolean; compact?: boolean }) {
   const meta = PRIORITY_META[priority];
-  return <span title={`Prioridade: ${priority}`} className={`inline-flex items-center gap-1 whitespace-nowrap font-medium ${compact ? "text-[11px]" : "text-xs"}`} style={{ color: meta.text }}>
-    <Flag size={compact ? 12 : 13} strokeWidth={2.2} fill={priority === "None" ? "none" : meta.color} color={meta.color} />
-    {showLabel && <span>{priority}</span>}
-  </span>;
+  const flag = <Flag size={compact ? 11 : 12} strokeWidth={2.2} fill={priority === "None" ? "none" : meta.color} color={meta.color} />;
+  if (!showLabel) return <span title={`Prioridade: ${priority}`} className="inline-flex items-center">{flag}</span>;
+  return <Tag title={`Prioridade: ${priority}`} color={meta.color} text={meta.text} compact={compact} className="gap-1">{flag}{priority}</Tag>;
 }
 
 export function DeadlineBadge({ state }: { state: DeadlineState }) {
   const meta = DEADLINE_META[state];
-  return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: meta.soft, color: meta.text }}>
-    {state === "Overdue" ? <AlertTriangle size={12} /> : <CalendarClock size={12} />}{meta.label}
-  </span>;
+  return <Tag color={meta.color} text={meta.text} className="gap-1">{state === "Overdue" ? <AlertTriangle size={12} /> : <CalendarClock size={12} />}{meta.label}</Tag>;
 }
 
 export function DueLabel({ date, state, compact }: { date: ISODate | null; state: DeadlineState; compact?: boolean }) {
   if (!date) return <span className={`text-muted ${compact ? "text-[11px]" : "text-xs"}`}>Sem prazo</span>;
-  const tone = state === "Overdue" ? "text-rose-700 font-semibold" : state === "Done late" ? "text-orange-700" : "text-ink/80";
-  return <span className={`inline-flex items-center gap-1 whitespace-nowrap ${compact ? "text-[11px]" : "text-xs"} ${tone}`}>
-    <CalendarClock size={compact ? 12 : 13} className="opacity-70" />{formatRelative(date)}
-  </span>;
+  const color = state === "Overdue" ? "#dc2626" : state === "Done late" ? "#ea580c" : state === "Done on time" ? "#16a34a" : "#64748b";
+  const text = state === "Overdue" ? "#b91c1c" : state === "Done late" ? "#c2410c" : state === "Done on time" ? "#15803d" : "#475569";
+  return <Tag color={color} text={text} compact={compact} className="gap-1 font-medium"><CalendarClock size={compact ? 11 : 12} />{formatRelative(date)}</Tag>;
 }
 
 export function ProjectChip({ id, name, restricted }: { id: string; name: string; restricted?: boolean }) {
-  return <span className="inline-flex max-w-[160px] items-center gap-1.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">
-    <span className="h-2 w-2 flex-none rounded-[3px]" style={{ background: projectColor(id) }} />
+  const color = projectColor(id);
+  return <span className="inline-flex max-w-[160px] items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-slate-700" style={tint(color, 0.7)}>
+    <span className="h-2 w-2 flex-none rounded-full" style={{ background: color }} />
     <span className="truncate">{name}</span>{restricted && <Lock size={10} className="flex-none" />}
   </span>;
 }

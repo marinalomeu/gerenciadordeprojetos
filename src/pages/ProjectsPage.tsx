@@ -31,9 +31,11 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
   const s = projectStats(tasks, project.id);
   const members = projectDetails[project.id]?.members ?? [];
   const locked = !project.canViewContent;
-  return <a href={hrefTo(`/projects/${project.id}`)} className={`card group flex flex-col p-5 transition hover:border-slate-300 hover:shadow-soft ${locked ? "bg-canvas/60" : ""}`}>
+  const color = projectColor(project.id);
+  return <a href={hrefTo(`/projects/${project.id}`)} className={`card group relative flex flex-col overflow-hidden p-5 pt-6 transition hover:-translate-y-px hover:shadow-soft ${locked ? "bg-canvas/60" : ""}`}>
+    <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: color }} />
     <div className="flex items-start gap-3">
-      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl text-[15px] font-semibold text-white" style={{ background: projectColor(project.id) }}>{project.name.charAt(0).toUpperCase()}</span>
+      <span className="font-display flex h-10 w-10 flex-none items-center justify-center rounded-xl text-[15px] font-bold" style={{ background: `${color}1f`, color }}>{project.name.charAt(0).toUpperCase()}</span>
       <div className="min-w-0 flex-1">
         <h3 className="flex items-center gap-1.5 truncate text-[15px] font-semibold text-navy-950">{project.name}{project.isRestricted && <Lock size={13} className="flex-none text-muted" aria-label="Restrito" />}</h3>
         <p className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-muted">{locked ? "Projeto restrito. Você não é membro." : firstLine(project.description) || "Sem descrição."}</p>

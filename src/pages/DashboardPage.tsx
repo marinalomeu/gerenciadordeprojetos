@@ -40,11 +40,12 @@ function Widget({ title, action, children, className = "" }: { title: string; ac
 }
 
 function Kpi({ label, value, hint, icon, tone, href }: { label: string; value: number; hint: string; icon: ReactNode; tone: string; href: string }) {
-  return <a href={href} className="card group flex items-start gap-3 p-4 transition hover:border-slate-300 hover:shadow-soft md:p-5">
-    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: `${tone}1a`, color: tone }}>{icon}</span>
+  return <a href={href} className="card group relative flex items-start gap-3 overflow-hidden p-4 transition hover:-translate-y-px hover:shadow-soft md:p-5"
+    style={{ background: `linear-gradient(135deg, ${tone}14 0%, #ffffff 55%)` }}>
+    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl" style={{ background: `${tone}1f`, boxShadow: `inset 0 0 0 1px ${tone}33`, color: tone }}>{icon}</span>
     <span className="min-w-0">
-      <span className="block text-[12px] text-muted">{label}</span>
-      <span className="mt-0.5 block text-[26px] font-semibold leading-tight tracking-tight text-navy-950 tabular-nums">{value}</span>
+      <span className="block text-[12px] font-medium text-muted">{label}</span>
+      <span className="font-display mt-0.5 block text-[30px] font-bold leading-tight text-navy-950 tabular-nums">{value}</span>
       <span className="block text-[11px] text-muted group-hover:text-navy-700">{hint} →</span>
     </span>
   </a>;
