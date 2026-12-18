@@ -34,6 +34,8 @@ No painel do Worker → **Settings → Variables and Secrets**, adicione como **
 - `DATABASE_URL`: connection string da branch `main` do Neon;
 - `BOOTSTRAP_SECRET`: frase longa e aleatória (guarde-a).
 
+Atenção: são variáveis **de execução** (Settings → Variables and Secrets), não as de **Build** (Settings → Build → Variables), que só existem durante a compilação. Depois de salvar, a Cloudflare publica uma nova versão; para conferir, abra `https://<endereço do Worker>/api/health`, que deve mostrar `"databaseConfigured": true` e `"bootstrapSecretConfigured": true` (sem revelar valores). O `wrangler.jsonc` usa `keep_vars: true` para que um deploy não apague variáveis criadas no painel.
+
 A `main` publica em produção (`https://gerenciadordeprojetos.<sua-conta>.workers.dev`). Branches e PRs geram versões de pré-visualização, que **usam as mesmas variáveis da produção** (o banco `preview` do Neon fica para testes de migration pelo GitHub Actions).
 
 ## 4. Primeiro acesso
