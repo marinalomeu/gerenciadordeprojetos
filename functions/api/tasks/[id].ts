@@ -1,6 +1,7 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { z } from "zod";
 import { getAuthenticatedMember } from "../_shared/auth";
+import { validateParent } from "../_shared/subtasks";
 import { daysBetween, nextOccurrenceDate, shiftDateByDays, type RecurrenceFrequency } from "../_shared/recurrence";
 import type { AppEnv } from "../_shared/types";
 
@@ -13,8 +14,29 @@ const updateInput = z.object({
   startDate: z.string().date().nullable().optional(),
   dueDate: z.string().date().nullable().optional(),
   projectIds: z.array(z.string().uuid()).max(20).optional(),
-  assigneeIds: z.array(z.string().uuid()).max(3).optional()
+  assigneeIds: z.array(z.string().uuid()).max(3).optional(),
+  parentTaskId: z.string().uuid().nullable().optional()
 });
+
+/** D-157: copia as subtarefas da ocorrência atual para a próxima ocorrência de uma série recorrente. */
+function copyChildren(sql: NeonQueryFunction<false, false>, sourceId: string, targetId: string, workspaceId: string, actorId: string, shiftDays: number) {
+  return sql`
+    WITH src AS MATERIALIZED (
+      SELECT c.id AS old_id, gen_random_uuid() AS new_id, c.title, c.description, c.priority, c.start_date, c.due_date, c.created_by
+      FROM tasks c WHERE c.parent_task_id = ${sourceId}::uuid AND c.deleted_at IS NULL
+    ), ins AS (
+      INSERT INTO tasks (id, workspace_id, title, description, status, priority, start_date, due_date, created_by, parent_task_id)
+      SELECT new_id, ${workspaceId}::uuid, title, description, 'To do', priority,
+        start_date + ${shiftDays}::int, due_date + ${shiftDays}::int, created_by, ${targetId}::uuid FROM src
+      RETURNING id
+    ), proj AS (
+      INSERT INTO task_projects (task_id, project_id) SELECT s.new_id, tp.project_id FROM src s JOIN task_projects tp ON tp.task_id = s.old_id
+    ), asg AS (
+      INSERT INTO task_assignees (task_id, member_id) SELECT s.new_id, ta.member_id FROM src s JOIN task_assignees ta ON ta.task_id = s.old_id
+    )
+    INSERT INTO task_status_history (task_id, changed_by, from_status, to_status)
+    SELECT new_id, ${actorId}::uuid, NULL, 'To do' FROM src`;
+}
 
 
 export const onRequestGet = async ({ request, env, params }: Context): Promise<Response> => {
@@ -27,7 +49,7 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
   const rows = await sql`
     SELECT t.id, t.title, t.description, t.status, t.priority,
       t.start_date, t.due_date, t.completed_at, t.created_at, t.updated_at,
-      t.created_by,
+      t.created_by, t.parent_task_id,
       EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id AND ta.member_id = ${member.id}) AS is_assignee,
       NOT EXISTS (
         SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
@@ -46,15 +68,38 @@ export const onRequestGet = async ({ request, env, params }: Context): Promise<R
   const [projects, assignees, subtasks, comments, tags, links, timeEntries] = await Promise.all([
     sql`SELECT p.id, p.name FROM task_projects tp JOIN projects p ON p.id = tp.project_id WHERE tp.task_id = ${params.id}::uuid ORDER BY p.name`,
     sql`SELECT m.id, m.display_name AS "displayName" FROM task_assignees ta JOIN members m ON m.id = ta.member_id WHERE ta.task_id = ${params.id}::uuid AND m.is_active = true ORDER BY m.display_name`,
-    sql`SELECT id, title, is_completed AS "isCompleted", position, created_by AS "createdBy", completed_at AS "completedAt" FROM task_subtasks WHERE task_id = ${params.id}::uuid ORDER BY position, created_at`,
+    // D-157: subtarefas são tarefas filhas; só as visíveis para quem consulta.
+    sql`SELECT c.id, c.title, c.status, c.priority, c.start_date, c.due_date, c.completed_at, c.created_at,
+        COALESCE((SELECT json_agg(json_build_object('id', m.id, 'displayName', m.display_name))
+          FROM task_assignees ta JOIN members m ON m.id = ta.member_id WHERE ta.task_id = c.id), '[]'::json) AS assignees,
+        (SELECT count(*)::int FROM task_dependencies d JOIN tasks dt ON dt.id = d.depends_on_task_id
+          WHERE d.task_id = c.id AND dt.deleted_at IS NULL AND dt.status <> 'Done') AS blocked_by_count
+      FROM tasks c
+      WHERE c.parent_task_id = ${params.id}::uuid AND c.deleted_at IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+          WHERE tp.task_id = c.id AND p.is_restricted = true
+            AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
+        )
+      ORDER BY c.created_at, c.id`,
     sql`SELECT c.id, c.body, c.author_id AS "authorId", m.display_name AS "authorName", c.created_at AS "createdAt", c.edited_at AS "editedAt" FROM task_comments c JOIN members m ON m.id = c.author_id WHERE c.task_id = ${params.id}::uuid ORDER BY c.created_at`,
     sql`SELECT g.id, g.name, g.color FROM task_tags tt JOIN tags g ON g.id = tt.tag_id WHERE tt.task_id = ${params.id}::uuid ORDER BY g.name`,
     sql`SELECT id, url, label, created_by AS "createdBy", created_at AS "createdAt" FROM task_external_links WHERE task_id = ${params.id}::uuid ORDER BY created_at`,
     sql`SELECT te.id, te.member_id AS "memberId", m.display_name AS "memberName", te.started_at AS "startedAt", te.ended_at AS "endedAt", te.duration_seconds AS "durationSeconds", te.description FROM time_entries te JOIN members m ON m.id = te.member_id WHERE te.task_id = ${params.id}::uuid ORDER BY te.started_at DESC`
   ]);
 
+  const parentId = (rows[0] as { parent_task_id: string | null }).parent_task_id;
+  const parentRows = parentId ? await sql`
+    SELECT pt.id, pt.title, pt.status FROM tasks pt
+    WHERE pt.id = ${parentId}::uuid AND pt.deleted_at IS NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+        WHERE tp.task_id = pt.id AND p.is_restricted = true
+          AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
+      )` : [];
   return Response.json({
     task: { ...rows[0], projects, assignees },
+    parent: parentRows[0] ?? null,
     subtasks, comments, tags, externalLinks: links, timeEntries,
     permissions: {
       canEdit: member.role !== "Viewer" && (member.role === "Admin" || member.role === "Manager" || task.created_by === member.id || Boolean((rows[0] as { is_assignee?: boolean }).is_assignee)),
@@ -95,6 +140,10 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   if (finalStart && finalDue && finalStart > finalDue) return Response.json({ error: "A data de início não pode ser posterior ao prazo." }, { status: 400 });
   if (input.assigneeIds && new Set(input.assigneeIds).size !== input.assigneeIds.length) return Response.json({ error: "Responsáveis repetidos." }, { status: 400 });
   if (input.projectIds && new Set(input.projectIds).size !== input.projectIds.length) return Response.json({ error: "Projetos repetidos." }, { status: 400 });
+  if (input.parentTaskId) {
+    const invalid = await validateParent(sql, member, input.parentTaskId, params.id);
+    if (invalid) return invalid;
+  }
 
   if (input.assigneeIds) {
     const valid = await sql`SELECT id FROM members WHERE workspace_id = ${member.workspace_id} AND is_active = true AND id = ANY(${input.assigneeIds}::uuid[])`;
@@ -146,8 +195,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
         sql`INSERT INTO task_projects (task_id, project_id) SELECT ${nextTaskId}::uuid, project_id FROM task_projects WHERE task_id = ${params.id}::uuid`,
         sql`INSERT INTO task_assignees (task_id, member_id) SELECT ${nextTaskId}::uuid, member_id FROM task_assignees WHERE task_id = ${params.id}::uuid`,
         sql`INSERT INTO task_tags (task_id, tag_id) SELECT ${nextTaskId}::uuid, tag_id FROM task_tags WHERE task_id = ${params.id}::uuid`,
-        sql`INSERT INTO task_subtasks (task_id, title, is_completed, position, created_by)
-          SELECT ${nextTaskId}::uuid, title, false, position, created_by FROM task_subtasks WHERE task_id = ${params.id}::uuid`,
+        copyChildren(sql, params.id, nextTaskId, member.workspace_id, member.id, dayShift),
         sql`INSERT INTO task_recurrence_occurrences (rule_id, task_id, occurrence_date, sequence)
           VALUES (${recurrence.rule_id}::uuid, ${nextTaskId}::uuid, ${nextDate}::date, ${recurrence.sequence + 1})`,
         sql`UPDATE task_recurrence_rules SET next_occurrence = ${hasFollowing ? followingDate : null}::date,
@@ -168,6 +216,7 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
       priority = CASE WHEN ${input.priority !== undefined} THEN ${input.priority ?? null} ELSE priority END,
       start_date = CASE WHEN ${input.startDate !== undefined} THEN ${input.startDate ?? null}::date ELSE start_date END,
       due_date = CASE WHEN ${input.dueDate !== undefined} THEN ${input.dueDate ?? null}::date ELSE due_date END,
+      parent_task_id = CASE WHEN ${input.parentTaskId !== undefined} THEN ${input.parentTaskId ?? null}::uuid ELSE parent_task_id END,
       completed_at = CASE WHEN ${statusChanged && input.status === "Done"} THEN now()
         WHEN ${statusChanged && input.status !== "Done"} THEN NULL ELSE completed_at END,
       updated_at = now()
@@ -233,6 +282,8 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
   } | undefined;
   const deleteQueries: Parameters<typeof sql.transaction>[0] = [
     sql`UPDATE tasks SET deleted_at = now(), updated_at = now() WHERE id = ${params.id}::uuid`,
+    // D-157: as subtarefas vão para a lixeira junto (mesmo instante), e voltam junto ao restaurar a mãe.
+    sql`UPDATE tasks SET deleted_at = now(), updated_at = now() WHERE parent_task_id = ${params.id}::uuid AND deleted_at IS NULL`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.trashed', 'task', ${params.id}::uuid)`
   ];
@@ -251,8 +302,7 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
       sql`INSERT INTO task_projects (task_id, project_id) SELECT ${nextTaskId}::uuid, project_id FROM task_projects WHERE task_id = ${params.id}::uuid`,
       sql`INSERT INTO task_assignees (task_id, member_id) SELECT ${nextTaskId}::uuid, member_id FROM task_assignees WHERE task_id = ${params.id}::uuid`,
       sql`INSERT INTO task_tags (task_id, tag_id) SELECT ${nextTaskId}::uuid, tag_id FROM task_tags WHERE task_id = ${params.id}::uuid`,
-      sql`INSERT INTO task_subtasks (task_id, title, is_completed, position, created_by)
-        SELECT ${nextTaskId}::uuid, title, false, position, created_by FROM task_subtasks WHERE task_id = ${params.id}::uuid`,
+      copyChildren(sql, params.id, nextTaskId, member.workspace_id, member.id, shift),
       sql`INSERT INTO task_recurrence_occurrences (rule_id, task_id, occurrence_date, sequence)
         VALUES (${recurrence.rule_id}::uuid, ${nextTaskId}::uuid, ${nextDate}::date, ${recurrence.sequence + 1})`,
       sql`UPDATE task_recurrence_rules SET next_occurrence = ${hasFollowing ? followingDate : null}::date,

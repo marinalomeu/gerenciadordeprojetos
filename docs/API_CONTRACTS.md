@@ -28,8 +28,6 @@
 | GET | `/api/trash` | Sim, respeita projeto restrito | Implementado |
 | PATCH | `/api/trash/:id` | Criador, Manager ou Admin | Implementado (restauração) |
 | DELETE | `/api/trash/:id` | Criador, Manager ou Admin | Implementado (exclusão definitiva) |
-| POST | `/api/tasks/:id/subtasks` | Criador, responsável, Manager ou Admin | Implementado |
-| PATCH/DELETE | `/api/tasks/:id/subtasks/:subtaskId` | Criador, responsável, Manager ou Admin | Implementado |
 | POST | `/api/tasks/:id/comments` | Membro com acesso à tarefa | Implementado |
 | PATCH/DELETE | `/api/tasks/:id/comments/:commentId` | Autor, Manager ou Admin | Implementado |
 | POST | `/api/tasks/:id/links` | Criador, responsável, Manager ou Admin | Implementado |
@@ -118,7 +116,7 @@ O criador é incluído automaticamente. O total máximo é três membros, contan
 
 `PATCH /api/tasks/:id` aceita os mesmos campos parcialmente. Arrays `projectIds` e `assigneeIds`, quando enviados, substituem as associações atuais. Resposta 200: `{ "updated": true }`.
 
-`GET /api/tasks/:id` retorna `task`, `subtasks`, `comments`, `tags`, `externalLinks`, `timeEntries` e permissões contextuais. O endpoint oculta tarefas associadas a projetos restritos sem acesso.
+`GET /api/tasks/:id` retorna `task`, `parent` (`{ id, title, status }` ou null), `subtasks` (tarefas filhas visíveis: `id, title, status, priority, start_date, due_date, completed_at, created_at, assignees, blocked_by_count`), `comments`, `tags`, `externalLinks`, `timeEntries` e permissões contextuais. O endpoint oculta tarefas associadas a projetos restritos sem acesso.
 
 `DELETE /api/tasks/:id` marca `deleted_at`; não exclui definitivamente. Resposta 200: `{ "deleted": true, "retentionDays": 60 }`.
 
@@ -134,7 +132,7 @@ Ao concluir uma ocorrência, a API cria a próxima tarefa dentro da mesma transa
 
 ### Subtarefas, comentários e links externos
 
-Subtarefas usam uma única camada (sem subtarefa de subtarefa). `POST /api/tasks/:id/subtasks` recebe `{ title, position? }`; `PATCH /api/tasks/:id/subtasks/:subtaskId` aceita `title`, `isCompleted` e `position`; DELETE remove a subtarefa. Mutação exige permissão de edição da tarefa (criador, responsável, Manager ou Admin).
+Subtarefas são tarefas comuns com `parent_task_id` (D-157), em uma única camada. `POST /api/tasks` e `PATCH /api/tasks/:id` aceitam `parentTaskId` (uuid ou null para desvincular). Recusas: 400 se a tarefa for a própria mãe, se a mãe já for subtarefa ou se a tarefa tiver subtarefas; 404 se a mãe não existir, estiver na lixeira ou em projeto restrito sem acesso. `GET /api/tasks` inclui em cada tarefa `parent_task_id`, `parent_title`, `subtask_total`, `subtask_done`, `dependency_total` e `blocked_by_count`. Enviar a mãe para a lixeira envia as subtarefas junto; `GET /api/trash` lista só a mãe, com `trashed_subtasks`; restaurar ou excluir definitivamente a mãe vale para elas também. As rotas antigas `/api/tasks/:id/subtasks` foram removidas.
 
 `POST /api/tasks/:id/comments` recebe `{ body }`; membros com acesso à tarefa podem comentar. Edição e remoção são exclusivas do autor, Manager ou Admin.
 

@@ -7,7 +7,7 @@ import { applyFilters, deadlineState, EMPTY_FILTERS, filtersFromParams, filtersT
 const base: TaskSummary = {
   id: "a", title: "Revisar relatório", description: null, status: "To do", priority: "None",
   start_date: null, due_date: null, completed_at: null, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z",
-  projects: [], assignees: []
+  projects: [], assignees: [], parent_task_id: null, parent_title: null, subtask_total: 0, subtask_done: 0, dependency_total: 0, blocked_by_count: 0
 };
 const task = (patch: Partial<TaskSummary>): TaskSummary => ({ ...base, ...patch });
 const today = "2026-12-17";

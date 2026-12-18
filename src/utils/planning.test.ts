@@ -4,7 +4,7 @@ import { burndown, parseDecimal, expectedProgress, goalHealth, goalProgress, key
 
 const base: TaskSummary = {
   id: "a", title: "T", description: null, status: "To do", priority: "None", start_date: null, due_date: null, completed_at: null,
-  created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", projects: [], assignees: []
+  created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", projects: [], assignees: [], parent_task_id: null, parent_title: null, subtask_total: 0, subtask_done: 0, dependency_total: 0, blocked_by_count: 0
 };
 const task = (patch: Partial<TaskSummary>): TaskSummary => ({ ...base, ...patch });
 const kr = (patch: Partial<KeyResult>): KeyResult => ({ id: "k", title: "KR", type: "number", start: 0, target: 10, current: 0, unit: null, taskIds: [], ...patch });

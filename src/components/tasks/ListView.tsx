@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, Columns3, CornerDownRight, Eye, EyeOff, Pencil, RotateCcw } from "lucide-react";
-import type { TaskDetailResponse, TaskStatus, TaskSummary } from "../../lib/api/contracts";
+import type { TaskStatus, TaskSummary } from "../../lib/api/contracts";
 import { openTask } from "../../app/router";
 import { useWorkspace } from "../../app/workspace";
 import { formatShort, normalizeDate } from "../../utils/dates";
@@ -12,6 +12,7 @@ import { MenuLabel, Popover } from "../ui/Popover";
 import { AssigneePicker, DatePicker, PriorityPicker, ProjectPicker, StatusPicker } from "./pickers";
 import { QuickAdd, type TaskScope } from "./QuickAdd";
 import { TaskActionsMenu } from "./TaskCard";
+import { DependencyBadge, SubtaskBadge } from "./relations";
 
 type ColumnId = "status" | "priority" | "assignees" | "due" | "projects" | "tags" | "creator" | "start" | "created";
 interface ColumnDef { id: ColumnId; label: string; width: string }
@@ -101,7 +102,7 @@ function Cell({ children, width }: { children: ReactNode; width: string }) {
   return <div className="flex flex-none items-center px-2" style={{ width }}>{children}</div>;
 }
 
-function TaskRow({ task, columns, onTrash }: { task: TaskSummary; columns: ColumnDef[]; onTrash(): void }) {
+function TaskRow({ task, columns, onTrash, nested }: { task: TaskSummary; columns: ColumnDef[]; onTrash(): void; nested?: boolean }) {
   const { updateTask, canEditTask, details, memberName } = useWorkspace();
   const editable = canEditTask(task);
   const detail = details[task.id];
@@ -126,51 +127,37 @@ function TaskRow({ task, columns, onTrash }: { task: TaskSummary; columns: Colum
     }
   };
 
-  return <div role="row" className="group flex min-h-[44px] items-center border-b border-line/70 bg-white transition hover:bg-[#fafbf9]">
-    <div className="sticky left-0 z-[1] flex min-w-[280px] flex-1 items-center gap-2 bg-inherit py-1.5 pl-4 pr-2 md:pl-5">
+  return <div role="row" className={`group flex min-h-[44px] items-center border-b border-line/70 transition hover:bg-[#fafbf9] ${nested ? "bg-[#fcfcfa]" : "bg-white"}`}>
+    <div className={`sticky left-0 z-[1] flex min-w-[320px] flex-1 items-center gap-2 bg-inherit py-1.5 pr-2 ${nested ? "pl-9 md:pl-10" : "pl-4 md:pl-5"}`}>
+      {nested && <CornerDownRight size={13} className="flex-none text-[#7b68d4]" />}
       <StatusDot status={effectiveStatus(task)} size={9} />
       <div className="min-w-0 flex-1"><InlineTitle task={task} editable={editable} /></div>
+      {!nested && <SubtaskBadge task={task} compact />}
+      <DependencyBadge task={task} compact />
+      {task.subtask_total > 0 && <span className="flex-none text-[11px] font-medium tabular-nums text-[#7b68d4]" title="Subtarefas concluídas">{task.subtask_done}/{task.subtask_total}</span>}
       <TaskActionsMenu task={task} onTrash={onTrash} />
     </div>
     {columns.map(col => <Cell key={col.id} width={col.width}>{render(col)}</Cell>)}
   </div>;
 }
 
-type DetailSubtask = TaskDetailResponse["subtasks"][number];
-
-function SubtaskRow({ subtask, parent, columns }: { subtask: DetailSubtask; parent: TaskSummary; columns: ColumnDef[] }) {
-  const { source, mutateDetail, canEditTask } = useWorkspace();
-  const editable = canEditTask(parent);
-  const toggle = () => void mutateDetail(parent.id, () => source.updateSubtask(parent.id, subtask.id, { isCompleted: !subtask.isCompleted }));
-  return <div role="row" className="flex min-h-[38px] items-center border-b border-line/70 bg-[#fcfcfa] text-[12px]">
-    <div className="sticky left-0 z-[1] flex min-w-[280px] flex-1 items-center gap-2 bg-inherit py-1.5 pl-8 pr-2 md:pl-9">
-      <CornerDownRight size={13} className="flex-none text-muted" />
-      <input type="checkbox" checked={subtask.isCompleted} disabled={!editable} onChange={toggle} aria-label={`Concluir subtarefa ${subtask.title}`} className="h-3.5 w-3.5 flex-none rounded border-slate-300 text-navy-800 focus:ring-navy-600" />
-      <button onClick={() => openTask(parent.id)} className="min-w-0 text-left">
-        <span className={`block truncate text-[13px] ${subtask.isCompleted ? "text-muted line-through" : "text-ink"}`}>{subtask.title}</span>
-      </button>
-    </div>
-    {columns.map(col => <Cell key={col.id} width={col.width}><span className="text-slate-300">—</span></Cell>)}
-  </div>;
-}
-
 /** List View: sempre agrupada por status (D-112), colunas personalizáveis e edição inline. */
 export function ListView({ tasks, scope, onTrash }: { tasks: TaskSummary[]; scope: TaskScope; onTrash(task: TaskSummary): void }) {
-  const { details, ensureDetails } = useWorkspace();
+  const { ensureDetails } = useWorkspace();
   const [layout, setLayout] = useColumnLayout();
   const [collapsed, setCollapsed] = useState<Set<TaskStatus>>(new Set());
   const columns = layout.filter(c => c.visible).map(c => COLUMNS[c.id]);
   const groups = groupByStatus(tasks);
-  const [showSubtasks, setShowSubtasks] = useState(false);
-  const needsDetails = showSubtasks || columns.some(c => c.id === "tags" || c.id === "creator");
+  const [showSubtasks, setShowSubtasks] = useState(true);
+  const needsDetails = columns.some(c => c.id === "tags" || c.id === "creator");
   const idsKey = tasks.slice(0, 100).map(t => t.id).join(",");
-  // Etiquetas, criador e subtarefas vêm de GET /api/tasks/:id: carrega sob demanda, só quando a coluna/opção está ativa.
+  // Etiquetas e criador vêm de GET /api/tasks/:id: carrega sob demanda, só quando a coluna está ativa.
   useEffect(() => { if (needsDetails && idsKey) void ensureDetails(idsKey.split(",")); }, [needsDetails, idsKey, ensureDetails]);
-  const subtaskCount = tasks.reduce((n, t) => n + (details[t.id]?.subtasks.length ?? 0), 0);
+  const subtaskCount = tasks.filter(t => t.parent_task_id).length;
 
   return <div className="px-4 pb-8 pt-4 md:px-8">
     <div className="mb-3 flex items-center justify-between gap-2">
-      <p className="text-[12px] text-muted">{tasks.length} tarefa{tasks.length === 1 ? "" : "s"}{showSubtasks && subtaskCount ? ` · ${subtaskCount} subtarefas` : ""}</p>
+      <p className="text-[12px] text-muted">{tasks.length} tarefa{tasks.length === 1 ? "" : "s"}{subtaskCount ? ` · ${subtaskCount} subtarefa${subtaskCount === 1 ? "" : "s"}${showSubtasks ? "" : " ocultas"}` : ""}</p>
       <div className="flex items-center gap-2">
         <button className="chip-button" data-active={showSubtasks} aria-pressed={showSubtasks} onClick={() => setShowSubtasks(v => !v)}><CornerDownRight size={13} /> Subtarefas</button>
         <ColumnsMenu layout={layout} setLayout={setLayout} /></div>
@@ -179,11 +166,14 @@ export function ListView({ tasks, scope, onTrash }: { tasks: TaskSummary[]; scop
       <div className="scroll-thin overflow-x-auto" role="table" aria-label="Lista de tarefas">
         <div className="min-w-max">
           <div role="row" className="sticky top-0 z-[2] flex h-9 items-center border-b border-line bg-canvas/80 text-[11px] font-semibold uppercase tracking-wide text-muted">
-            <div className="sticky left-0 min-w-[280px] flex-1 bg-[#f7f7f4] pl-4 md:pl-5">Tarefa</div>
+            <div className="sticky left-0 min-w-[320px] flex-1 bg-[#f7f7f4] pl-4 md:pl-5">Tarefa</div>
             {columns.map(col => <div key={col.id} className="flex-none px-2" style={{ width: col.width }}>{col.label}</div>)}
           </div>
           {STATUS_ORDER.map(status => {
-            const items = groups[status];
+            // Subtarefas aparecem logo abaixo da tarefa mãe quando ambas estão no mesmo grupo.
+            const all = groups[status].filter(t => showSubtasks || !t.parent_task_id);
+            const inGroup = new Set(all.map(t => t.id));
+            const items = all.filter(t => !t.parent_task_id || !inGroup.has(t.parent_task_id));
             const isCollapsed = collapsed.has(status);
             return <div key={status} role="rowgroup">
               <div className="flex h-10 items-center gap-2 border-b border-line/70 bg-white pl-3 md:pl-4">
@@ -191,13 +181,13 @@ export function ListView({ tasks, scope, onTrash }: { tasks: TaskSummary[]; scop
                   aria-expanded={!isCollapsed} className="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-canvas">
                   <ChevronRight size={14} className={`text-muted transition ${isCollapsed ? "" : "rotate-90"}`} />
                   <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: STATUS_META[status].soft, color: STATUS_META[status].text }}><StatusDot status={status} size={7} />{status}</span>
-                  <span className="text-[12px] tabular-nums text-muted">{items.length}</span>
+                  <span className="text-[12px] tabular-nums text-muted">{all.length}</span>
                 </button>
               </div>
               {!isCollapsed && <>
                 {items.map(task => <Fragment key={task.id}>
                   <TaskRow task={task} columns={columns} onTrash={() => onTrash(task)} />
-                  {showSubtasks && details[task.id]?.subtasks.map(sub => <SubtaskRow key={sub.id} subtask={sub} parent={task} columns={columns} />)}
+                  {all.filter(c => c.parent_task_id === task.id).map(sub => <TaskRow key={sub.id} task={sub} columns={columns} nested onTrash={() => onTrash(sub)} />)}
                 </Fragment>)}
                 <div className="border-b border-line/70 bg-white py-1 pl-8 pr-3 md:pl-9"><div className="max-w-md"><QuickAdd status={status} scope={scope} compact /></div></div>
               </>}

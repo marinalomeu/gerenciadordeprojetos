@@ -7,7 +7,6 @@ type ApiMethods = Pick<typeof api,
   | "getProject" | "createTask" | "updateTask" | "moveTaskToTrash" | "getTask"
   | "createProject" | "updateProject" | "deleteProject"
   | "listTrash" | "restoreTask" | "permanentlyDeleteTask"
-  | "createSubtask" | "updateSubtask" | "deleteSubtask"
   | "createComment" | "updateComment" | "deleteComment"
   | "createExternalLink" | "deleteExternalLink"
   | "listTags" | "createTag" | "setTaskTags"

@@ -126,6 +126,28 @@ export interface TaskSummary {
   updated_at: string;
   projects: TaskProjectRef[];
   assignees: TaskAssigneeRef[];
+  /** Subtarefas são tarefas completas; só a relação com a tarefa mãe muda (D-157). */
+  parent_task_id: string | null;
+  /** Título da tarefa mãe, quando ela está visível para quem consulta. */
+  parent_title: string | null;
+  subtask_total: number;
+  subtask_done: number;
+  dependency_total: number;
+  /** Dependências ainda não concluídas. */
+  blocked_by_count: number;
+}
+
+export interface SubtaskSummary {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  start_date: string | null;
+  due_date: string | null;
+  completed_at: string | null;
+  created_at: string;
+  assignees: TaskAssigneeRef[];
+  blocked_by_count: number;
 }
 
 export interface CreateTaskInput {
@@ -137,6 +159,8 @@ export interface CreateTaskInput {
   dueDate?: string | null;
   projectIds?: string[];
   assigneeIds?: string[];
+  /** Torna a tarefa subtarefa de outra; null desvincula. */
+  parentTaskId?: string | null;
 }
 
 export type UpdateTaskInput = Partial<CreateTaskInput>;
@@ -190,7 +214,8 @@ export interface TaskCustomFieldValue {
 
 export interface TaskDetailResponse {
   task: TaskSummary & { created_by: string; is_assignee: boolean; can_view: boolean };
-  subtasks: Array<{ id: string; title: string; isCompleted: boolean; position: number; createdBy: string; completedAt: string | null }>;
+  subtasks: SubtaskSummary[];
+  parent: { id: string; title: string; status: TaskStatus } | null;
   comments: Array<{ id: string; body: string; authorId: string; authorName: string; createdAt: string; editedAt: string | null }>;
   tags: Array<{ id: string; name: string; color: string }>;
   externalLinks: Array<{ id: string; url: string; label: string | null; createdBy: string; createdAt: string }>;
@@ -199,7 +224,7 @@ export interface TaskDetailResponse {
 }
 
 export interface TrashListResponse {
-  tasks: Array<TaskSummary & { createdBy: string; deleted_at: string }>;
+  tasks: Array<TaskSummary & { createdBy: string; deleted_at: string; trashed_subtasks?: number }>;
 }
 
 export interface RestoredResponse { restored: true }

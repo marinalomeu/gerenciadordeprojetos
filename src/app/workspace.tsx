@@ -74,6 +74,7 @@ function patchTask(task: TaskSummary, input: UpdateTaskInput, projects: ProjectS
   if (input.projectIds !== undefined) {
     next.projects = input.projectIds.map(id => ({ id, name: projects.find(p => p.id === id)?.name ?? task.projects.find(p => p.id === id)?.name ?? "Projeto" }));
   }
+  if (input.parentTaskId !== undefined) next.parent_task_id = input.parentTaskId;
   if (input.assigneeIds !== undefined) {
     next.assignees = input.assigneeIds.map(id => members.find(m => m.id === id) ?? task.assignees.find(a => a.id === id) ?? { id, displayName: "Membro" });
   }
@@ -198,7 +199,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const trashTask = useCallback(async (id: string) => {
     const previous = tasksRef.current;
-    setTasks(list => list.filter(t => t.id !== id));
+    // Subtarefas vão para a lixeira junto com a tarefa mãe (D-157).
+    setTasks(list => list.filter(t => t.id !== id && t.parent_task_id !== id));
     try {
       const result = await source.moveTaskToTrash(id);
       notify("success", `Tarefa enviada para a lixeira (restauração possível por ${result.retentionDays} dias).`);

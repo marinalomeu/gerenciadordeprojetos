@@ -37,7 +37,13 @@ export const onRequestPatch = async ({ request, env, params }: Context): Promise
   if (!authorized) return Response.json({ error: "Permissão insuficiente." }, { status: 403 });
 
   await sql.transaction([
-    sql`UPDATE tasks SET deleted_at = NULL, updated_at = now() WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}`,
+    // D-157: restaura junto as subtarefas que foram para a lixeira com a mãe.
+    sql`UPDATE tasks c SET deleted_at = NULL, updated_at = now()
+      FROM tasks p WHERE p.id = ${params.id}::uuid AND c.parent_task_id = p.id AND c.deleted_at = p.deleted_at`,
+    // Se a mãe continua na lixeira, a subtarefa volta como tarefa independente.
+    sql`UPDATE tasks SET deleted_at = NULL, updated_at = now(),
+        parent_task_id = CASE WHEN EXISTS (SELECT 1 FROM tasks p WHERE p.id = tasks.parent_task_id AND p.deleted_at IS NOT NULL) THEN NULL ELSE parent_task_id END
+      WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id}`,
     // Restaurada, a tarefa volta a ser comum (sem projeto): quem restaura decide torná-la visível.
     sql`DELETE FROM task_private_access WHERE task_id = ${params.id}::uuid`,
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id)
@@ -63,6 +69,8 @@ export const onRequestDelete = async ({ request, env, params }: Context): Promis
     sql`INSERT INTO audit_logs (workspace_id, actor_id, action, entity_type, entity_id, metadata)
       VALUES (${member.workspace_id}::uuid, ${member.id}::uuid, 'task.permanently_deleted', 'task', ${params.id}::uuid,
         jsonb_build_object('retentionDays', 60, 'deletedAt', (SELECT deleted_at FROM tasks WHERE id = ${params.id}::uuid)))`,
+    // D-157: subtarefas que estavam na lixeira junto com a mãe são excluídas com ela.
+    sql`DELETE FROM tasks c USING tasks p WHERE p.id = ${params.id}::uuid AND c.parent_task_id = p.id AND c.deleted_at = p.deleted_at`,
     sql`DELETE FROM tasks WHERE id = ${params.id}::uuid AND workspace_id = ${member.workspace_id} AND deleted_at IS NOT NULL`
   ]);
   return Response.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });

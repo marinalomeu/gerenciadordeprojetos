@@ -34,7 +34,9 @@ const ref = (id: string): PersonRef => {
 };
 
 interface DemoProject extends ProjectSummary { createdBy: string; memberIds: string[] }
-type Detail = Omit<TaskDetailResponse, "task" | "permissions"> & { createdBy: string };
+type Detail = Omit<TaskDetailResponse, "task" | "permissions" | "subtasks" | "parent"> & { createdBy: string };
+/** Campos de relação calculados a cada leitura (como a API faz). */
+const NO_RELATIONS = { parent_task_id: null, parent_title: null, subtask_total: 0, subtask_done: 0, dependency_total: 0, blocked_by_count: 0 } as const;
 
 function seedProjects(): DemoProject[] {
   const now = new Date().toISOString();
@@ -91,20 +93,33 @@ export function createDemoSource(): WorkspaceSource {
       completed_at: status === "Done" ? `${addDays(dueDate ?? today, index % 3 === 0 ? 1 : 0)}T15:00:00.000Z` : null,
       created_at: created, updated_at: created,
       projects: projectIds.map(id => ({ id, name: projects.find(p => p.id === id)!.name })),
-      assignees: assignees.map(ref)
+      assignees: assignees.map(ref), ...NO_RELATIONS
     };
   });
+  // Subtarefas são tarefas completas ligadas a uma tarefa mãe (D-157).
+  const child = (parent: TaskSummary, title: string, status: TaskStatus, due: number | null, assigneeIds: string[]): TaskSummary => {
+    const dueDate = due === null ? null : addDays(today, due);
+    return { ...parent, id: demoId("t"), title, description: null, status, priority: "None", start_date: null, due_date: dueDate,
+      completed_at: status === "Done" ? `${today}T12:00:00.000Z` : null, assignees: assigneeIds.map(ref), parent_task_id: parent.id };
+  };
+  const children = [
+    child(tasks[0], "Validar dados com o financeiro", "Done", -1, ["demo-carla"]),
+    child(tasks[0], "Revisar identidade visual dos slides", "Doing", 0, ["demo-bruno"]),
+    child(tasks[0], "Enviar para aprovação", "To do", 2, ["demo-ana"]),
+    child(tasks[6], "Levantar orçamento do espaço", "To do", 5, ["demo-carla"]),
+    child(tasks[6], "Lista de convidados", "Backlog", 8, [])
+  ];
+  const seededCount = tasks.length;
+  tasks = [...tasks, ...children];
   const trashed: (TaskSummary & { createdBy: string; deleted_at: string })[] = [];
   const details = new Map<string, Detail>();
   const extras = new Map<string, DemoTaskExtras>();
 
   tasks.forEach((task, index) => {
     const creator = index % 2 ? "demo-bruno" : "demo-ana";
-    const sub = (title: string, done: boolean, position: number) => ({ id: demoId("s"), title, isCompleted: done, position, createdBy: creator, completedAt: done ? now() : null });
+    if (index >= seededCount) { details.set(task.id, { createdBy: creator, comments: [], tags: [], externalLinks: [], timeEntries: [] }); extras.set(task.id, { estimateMinutes: null, activity: [{ id: demoId("a"), actor: ref(creator), text: "criou a subtarefa", at: task.created_at }] }); return; }
     details.set(task.id, {
       createdBy: creator,
-      subtasks: index === 0 ? [sub("Validar dados com o financeiro", true, 0), sub("Revisar identidade visual dos slides", false, 1), sub("Enviar para aprovação", false, 2)]
-        : index === 6 ? [sub("Levantar orçamento do espaço", false, 0), sub("Lista de convidados", false, 1)] : [],
       comments: index % 3 === 0 ? [
         { id: demoId("c"), body: "Atualizei os dados da planilha, podem conferir?", authorId: "demo-bruno", authorName: "Bruno Costa", createdAt: new Date(Date.now() - 20 * hour).toISOString(), editedAt: null },
         { id: demoId("c"), body: "Conferido. Seguimos com a revisão amanhã cedo.", authorId: "demo-ana", authorName: "Ana Ribeiro", createdAt: new Date(Date.now() - 3 * hour).toISOString(), editedAt: null }
@@ -123,7 +138,22 @@ export function createDemoSource(): WorkspaceSource {
   });
 
   // Dependências (lista "depende de" por tarefa), recorrência e campos personalizados.
-  const dependencies = new Map<string, string[]>([[tasks[0].id, [tasks[1].id]], [tasks[6].id, [tasks[0].id, tasks[3].id]]]);
+  const dependencies = new Map<string, string[]>([[tasks[0].id, [tasks[1].id]], [tasks[6].id, [tasks[0].id, tasks[3].id]], [children[2].id, [children[0].id, children[1].id]]]);
+  const withRelations = (t: TaskSummary): TaskSummary => {
+    const kids = tasks.filter(c => c.parent_task_id === t.id);
+    const deps = (dependencies.get(t.id) ?? []).flatMap(id => tasks.filter(x => x.id === id));
+    return { ...t, parent_title: t.parent_task_id ? tasks.find(x => x.id === t.parent_task_id)?.title ?? null : null,
+      subtask_total: kids.length, subtask_done: kids.filter(c => c.status === "Done").length,
+      dependency_total: deps.length, blocked_by_count: deps.filter(d => d.status !== "Done").length };
+  };
+  const checkParent = (parentId: string | null | undefined, childId?: string) => {
+    if (!parentId) return;
+    if (parentId === childId) throw badRequest("Uma tarefa não pode ser subtarefa dela mesma.");
+    const parent = tasks.find(t => t.id === parentId);
+    if (!parent) throw notFound("Tarefa mãe");
+    if (parent.parent_task_id) throw badRequest("Uma subtarefa não pode ter subtarefas.");
+    if (childId && tasks.some(t => t.parent_task_id === childId)) throw badRequest("Uma tarefa com subtarefas não pode virar subtarefa.");
+  };
   const recurrences = new Map<string, TaskRecurrence>();
   const weeklyTask = tasks.find(t => t.title.startsWith("Preparar pauta"));
   if (weeklyTask) {
@@ -171,7 +201,7 @@ export function createDemoSource(): WorkspaceSource {
 
   const source: WorkspaceSource = {
     mode: "demo",
-    listTasks: () => delay(tasks.map(t => ({ ...t }))),
+    listTasks: () => delay(tasks.map(withRelations)),
     listProjects: (includeArchived = false) => delay(projects.filter(p => includeArchived || !p.archivedAt).map(strip)),
     async getProject(id) {
       const p = projects.find(x => x.id === id);
@@ -187,14 +217,19 @@ export function createDemoSource(): WorkspaceSource {
       const task = tasks.find(t => t.id === id);
       if (!task) throw notFound("Tarefa");
       const d = detailOf(id);
+      const parent = task.parent_task_id ? tasks.find(t => t.id === task.parent_task_id) : undefined;
       return delay<TaskDetailResponse>({
-        task: { ...task, created_by: d.createdBy, is_assignee: task.assignees.some(a => a.id === DEMO_USER.id), can_view: true },
-        subtasks: d.subtasks.map(s => ({ ...s })), comments: d.comments.map(c => ({ ...c })), tags: d.tags.map(t => ({ ...t })),
+        task: { ...withRelations(task), created_by: d.createdBy, is_assignee: task.assignees.some(a => a.id === DEMO_USER.id), can_view: true },
+        parent: parent ? { id: parent.id, title: parent.title, status: parent.status } : null,
+        subtasks: tasks.filter(t => t.parent_task_id === id).map(withRelations).sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map(({ id, title, status, priority, start_date, due_date, completed_at, created_at, assignees, blocked_by_count }) => ({ id, title, status, priority, start_date, due_date, completed_at, created_at, assignees, blocked_by_count })),
+        comments: d.comments.map(c => ({ ...c })), tags: d.tags.map(t => ({ ...t })),
         externalLinks: d.externalLinks.map(l => ({ ...l })), timeEntries: d.timeEntries.map(e => ({ ...e })),
         permissions: { canEdit: true, canDelete: true }
       }, 120);
     },
     async createTask(input) {
+      checkParent(input.parentTaskId);
       const id = demoId("t");
       const created = now();
       const status = input.status ?? "Backlog";
@@ -202,13 +237,15 @@ export function createDemoSource(): WorkspaceSource {
         id, title: input.title.trim(), description: input.description ?? null, status, priority: input.priority ?? "None",
         start_date: input.startDate ?? null, due_date: input.dueDate ?? null,
         completed_at: status === "Done" ? created : null, created_at: created, updated_at: created,
-        projects: projectRefs(input.projectIds ?? []), assignees: personRefs(input.assigneeIds ?? [])
+        projects: projectRefs(input.projectIds ?? []), assignees: personRefs(input.assigneeIds ?? []),
+        ...NO_RELATIONS, parent_task_id: input.parentTaskId ?? null
       }, ...tasks];
-      details.set(id, { createdBy: DEMO_USER.id, subtasks: [], comments: [], tags: [], externalLinks: [], timeEntries: [] });
+      details.set(id, { createdBy: DEMO_USER.id, comments: [], tags: [], externalLinks: [], timeEntries: [] });
       extras.set(id, { estimateMinutes: null, activity: [{ id: demoId("a"), actor: ref(DEMO_USER.id), text: "criou a tarefa", at: created }] });
       return delay({ id, created: true as const });
     },
     async updateTask(id, input) {
+      checkParent(input.parentTaskId, id);
       tasks = tasks.map(task => {
         if (task.id !== id) return task;
         const next: TaskSummary = { ...task, updated_at: now() };
@@ -218,6 +255,7 @@ export function createDemoSource(): WorkspaceSource {
         if (input.startDate !== undefined) next.start_date = input.startDate;
         if (input.dueDate !== undefined) next.due_date = input.dueDate;
         if (input.projectIds !== undefined) next.projects = projectRefs(input.projectIds);
+        if (input.parentTaskId !== undefined) next.parent_task_id = input.parentTaskId;
         if (input.assigneeIds !== undefined) { next.assignees = personRefs(input.assigneeIds); log(id, "alterou os responsáveis"); }
         if (input.status !== undefined && input.status !== task.status) {
           next.status = input.status;
@@ -234,9 +272,11 @@ export function createDemoSource(): WorkspaceSource {
         const nextId = demoId("t");
         const created = now();
         const move = (v: string | null) => { const d = normalizeDate(v); return d ? addDays(d, shift) : null; };
-        tasks = [{ ...done, id: nextId, status: "To do", completed_at: null, created_at: created, updated_at: created, start_date: move(done.start_date), due_date: move(done.due_date) }, ...tasks];
+        const copies = tasks.filter(t => t.parent_task_id === id).map(c => ({ ...c, id: demoId("t"), parent_task_id: nextId, status: "To do" as const, completed_at: null, created_at: created, updated_at: created, start_date: move(c.start_date), due_date: move(c.due_date) }));
+        tasks = [{ ...done, id: nextId, status: "To do", completed_at: null, created_at: created, updated_at: created, start_date: move(done.start_date), due_date: move(done.due_date) }, ...copies, ...tasks];
+        copies.forEach(c => details.set(c.id, { createdBy: DEMO_USER.id, comments: [], tags: [], externalLinks: [], timeEntries: [] }));
         const prev = details.get(id);
-        details.set(nextId, { createdBy: prev?.createdBy ?? DEMO_USER.id, subtasks: (prev?.subtasks ?? []).map(sub => ({ ...sub, id: demoId("s"), isCompleted: false, completedAt: null })), comments: [], tags: (prev?.tags ?? []).map(t => ({ ...t })), externalLinks: [], timeEntries: [] });
+        details.set(nextId, { createdBy: prev?.createdBy ?? DEMO_USER.id, comments: [], tags: (prev?.tags ?? []).map(t => ({ ...t })), externalLinks: [], timeEntries: [] });
         extras.set(nextId, { estimateMinutes: extras.get(id)?.estimateMinutes ?? null, activity: [{ id: demoId("a"), actor: ref(DEMO_USER.id), text: "criou a próxima ocorrência da série", at: created }] });
         const anchor = rule.frequency === "monthly" ? Number(rule.occurrence_date.slice(8, 10)) : undefined;
         const following = nextOccurrence(rule.next_occurrence, rule.frequency, rule.interval_count, rule.weekdays, anchor);
@@ -246,23 +286,29 @@ export function createDemoSource(): WorkspaceSource {
       return delay({ updated: true as const }, 100);
     },
     async moveTaskToTrash(id) {
-      const task = tasks.find(t => t.id === id);
-      if (task) trashed.unshift({ ...task, createdBy: details.get(id)?.createdBy ?? DEMO_USER.id, deleted_at: now() });
-      tasks = tasks.filter(t => t.id !== id);
+      const at = now();
+      // A tarefa mãe leva as subtarefas junto para a lixeira (D-157).
+      const moving = tasks.filter(t => t.id === id || t.parent_task_id === id);
+      moving.forEach(t => trashed.unshift({ ...t, createdBy: details.get(t.id)?.createdBy ?? DEMO_USER.id, deleted_at: at }));
+      tasks = tasks.filter(t => !moving.includes(t));
       return delay({ deleted: true as const, retentionDays: 60 as const });
     },
-    listTrash: () => delay({ tasks: trashed.map(t => ({ ...t })) }),
+    listTrash: () => delay({ tasks: trashed
+      .filter(t => !trashed.some(p => p.id === t.parent_task_id && p.deleted_at === t.deleted_at))
+      .map(t => ({ ...t, trashed_subtasks: trashed.filter(c => c.parent_task_id === t.id && c.deleted_at === t.deleted_at).length })) }),
     async restoreTask(id) {
-      const index = trashed.findIndex(t => t.id === id);
-      if (index < 0) throw notFound("Tarefa");
-      const { createdBy: _c, deleted_at: _d, ...task } = trashed.splice(index, 1)[0];
-      tasks = [task, ...tasks];
+      const main = trashed.find(t => t.id === id);
+      if (!main) throw notFound("Tarefa");
+      const back = trashed.filter(t => t === main || (t.parent_task_id === id && t.deleted_at === main.deleted_at));
+      const restored = back.map(({ createdBy: _c, deleted_at: _d, ...task }) => task.id === id && task.parent_task_id && !tasks.some(t => t.id === task.parent_task_id) ? { ...task, parent_task_id: null } : task);
+      back.forEach(t => trashed.splice(trashed.indexOf(t), 1));
+      tasks = [...restored, ...tasks];
       return delay({ restored: true as const });
     },
     async permanentlyDeleteTask(id) {
-      const index = trashed.findIndex(t => t.id === id);
-      if (index >= 0) trashed.splice(index, 1);
-      details.delete(id);
+      const main = trashed.find(t => t.id === id);
+      const gone = trashed.filter(t => t === main || (main && t.parent_task_id === id && t.deleted_at === main.deleted_at));
+      gone.forEach(t => { trashed.splice(trashed.indexOf(t), 1); details.delete(t.id); });
       return delay({ deleted: true as const });
     },
     async createProject(input) {
@@ -286,25 +332,6 @@ export function createDemoSource(): WorkspaceSource {
       if (index >= 0) projects.splice(index, 1);
       tasks = tasks.map(t => ({ ...t, projects: t.projects.filter(p => p.id !== id) }));
       return delay({ deleted: true as const });
-    },
-    async createSubtask(taskId, input) {
-      const d = detailOf(taskId);
-      const id = demoId("s");
-      d.subtasks.push({ id, title: input.title.trim(), isCompleted: false, position: input.position ?? d.subtasks.length, createdBy: DEMO_USER.id, completedAt: null });
-      return delay({ id, created: true as const }, 80);
-    },
-    async updateSubtask(taskId, subtaskId, input) {
-      const s = detailOf(taskId).subtasks.find(x => x.id === subtaskId);
-      if (!s) throw notFound("Subtarefa");
-      if (input.title !== undefined) s.title = input.title.trim();
-      if (input.isCompleted !== undefined) { s.isCompleted = input.isCompleted; s.completedAt = input.isCompleted ? now() : null; }
-      if (input.position !== undefined) s.position = input.position;
-      return delay({ updated: true as const }, 80);
-    },
-    async deleteSubtask(taskId, subtaskId) {
-      const d = detailOf(taskId);
-      d.subtasks = d.subtasks.filter(s => s.id !== subtaskId);
-      return delay({ deleted: true as const }, 80);
     },
     async createComment(taskId, body) {
       const id = demoId("c");

@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 import { getAuthenticatedMember } from "./_shared/auth";
+import { validateParent } from "./_shared/subtasks";
 import type { AppEnv } from "./_shared/types";
 
 interface Context { request: Request; env: AppEnv }
@@ -14,7 +15,8 @@ const taskInput = z.object({
   startDate: z.string().date().optional().nullable(),
   dueDate: z.string().date().optional().nullable(),
   projectIds: z.array(z.string().uuid()).max(20).default([]),
-  assigneeIds: z.array(z.string().uuid()).max(3).default([])
+  assigneeIds: z.array(z.string().uuid()).max(3).default([]),
+  parentTaskId: z.string().uuid().nullable().optional()
 });
 
 export const onRequestGet = async ({ request, env }: Context): Promise<Response> => {
@@ -38,7 +40,20 @@ export const onRequestGet = async ({ request, env }: Context): Promise<Response>
   const sql = neon(env.DATABASE_URL);
   const rows = await sql`
     SELECT t.created_at::text AS _cursor_ts, t.id, t.title, t.description, t.status, t.priority, t.start_date, t.due_date,
-      t.completed_at, t.created_at, t.updated_at,
+      t.completed_at, t.created_at, t.updated_at, t.parent_task_id,
+      -- D-157: título da mãe só se ela estiver visível para quem consulta.
+      (SELECT pt.title FROM tasks pt WHERE pt.id = t.parent_task_id AND pt.deleted_at IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM task_projects tp JOIN projects p ON p.id = tp.project_id
+          WHERE tp.task_id = pt.id AND p.is_restricted = true
+            AND NOT EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.member_id = ${member.id})
+        )) AS parent_title,
+      (SELECT count(*)::int FROM tasks c WHERE c.parent_task_id = t.id AND c.deleted_at IS NULL) AS subtask_total,
+      (SELECT count(*)::int FROM tasks c WHERE c.parent_task_id = t.id AND c.deleted_at IS NULL AND c.status = 'Done') AS subtask_done,
+      (SELECT count(*)::int FROM task_dependencies d JOIN tasks dt ON dt.id = d.depends_on_task_id
+        WHERE d.task_id = t.id AND dt.deleted_at IS NULL) AS dependency_total,
+      (SELECT count(*)::int FROM task_dependencies d JOIN tasks dt ON dt.id = d.depends_on_task_id
+        WHERE d.task_id = t.id AND dt.deleted_at IS NULL AND dt.status <> 'Done') AS blocked_by_count,
       COALESCE((SELECT json_agg(json_build_object('id', p.id, 'name', p.name))
         FROM task_projects tp JOIN projects p ON p.id = tp.project_id
         WHERE tp.task_id = t.id), '[]'::json) AS projects,
@@ -84,6 +99,10 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
     return Response.json({ error: "Responsáveis ou projetos repetidos." }, { status: 400 });
   }
   const sql = neon(env.DATABASE_URL);
+  if (input.parentTaskId) {
+    const invalid = await validateParent(sql, member, input.parentTaskId);
+    if (invalid) return invalid;
+  }
   if (input.assigneeIds.length) {
     const valid = await sql`SELECT id FROM members WHERE workspace_id = ${member.workspace_id} AND is_active = true AND id = ANY(${input.assigneeIds}::uuid[])`;
     if (valid.length !== input.assigneeIds.length) return Response.json({ error: "Um ou mais responsáveis são inválidos." }, { status: 400 });
@@ -102,9 +121,9 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
 
   const taskId = crypto.randomUUID();
   const queries = [
-    sql`INSERT INTO tasks (id, workspace_id, title, description, status, priority, start_date, due_date, created_by)
+    sql`INSERT INTO tasks (id, workspace_id, title, description, status, priority, start_date, due_date, created_by, parent_task_id)
       VALUES (${taskId}::uuid, ${member.workspace_id}::uuid, ${input.title}, ${input.description ?? null},
-      ${input.status}, ${input.priority}, ${input.startDate ?? null}, ${input.dueDate ?? null}, ${member.id}::uuid)
+      ${input.status}, ${input.priority}, ${input.startDate ?? null}, ${input.dueDate ?? null}, ${member.id}::uuid, ${input.parentTaskId ?? null}::uuid)
       RETURNING id`,
     ...input.projectIds.map(projectId => sql`INSERT INTO task_projects (task_id, project_id) VALUES (${taskId}::uuid, ${projectId}::uuid)`),
     ...input.assigneeIds.map(memberId => sql`INSERT INTO task_assignees (task_id, member_id) VALUES (${taskId}::uuid, ${memberId}::uuid)`),
