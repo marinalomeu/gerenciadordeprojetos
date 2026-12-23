@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { MemberRole, TrashListResponse, UpdateMemberInput, WorkspaceMember } from "../lib/api/contracts";
 import { Building2, Compass, Globe, KeyRound, RotateCcw, Shield, Trash2, UserCheck, UserPlus, UserX, Users } from "lucide-react";
 import { hrefTo } from "../app/router";
+import { PORTFOLIO } from "../app/portfolio";
 import { useAuth } from "../app/session";
 import { errorMessage, useWorkspace } from "../app/workspace";
 import { ConfirmDialog, Modal } from "../components/ui/Modal";
@@ -223,12 +224,12 @@ export function TeamPage() {
         <section className="card p-5">
           <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Shield size={15} /> Perfis-base</h2>
           <dl className="space-y-2.5">{Object.entries(ROLE_INFO).map(([role, info]) => <div key={role}><dt className="text-[13px] font-medium">{role}</dt><dd className="text-[12px] text-muted">{info}</dd></div>)}</dl>
-          <p className="mt-3 text-[11px] text-muted">Permissões personalizáveis por perfil. <PendingApiBadge /></p>
+          {!PORTFOLIO && <p className="mt-3 text-[11px] text-muted">Permissões personalizáveis por perfil. <PendingApiBadge /></p>}
         </section>
-        <section className="card p-5">
+        {!PORTFOLIO && <section className="card p-5">
           <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Building2 size={15} /> Departamentos</h2>
           <PendingApiNotice feature="Departamentos e subequipes" />
-        </section>
+        </section>}
       </div>
     </div>
     {adding && <AddMemberModal onClose={() => setAdding(false)} />}
@@ -298,14 +299,14 @@ export function SettingsPage() {
           <div className="rounded-xl bg-canvas px-3 py-2.5"><dt className="text-[11px] text-muted">Fuso deste dispositivo</dt><dd className="mt-0.5 font-medium">{tz}</dd></div>
           <div className="rounded-xl bg-canvas px-3 py-2.5"><dt className="text-[11px] text-muted">Idioma</dt><dd className="mt-0.5 font-medium">Português (Brasil)</dd></div>
         </dl>
-        <p className="mt-3 text-[11px] text-muted">Edição de nome e fuso horário: <PendingApiBadge /></p>
+        {!PORTFOLIO && <p className="mt-3 text-[11px] text-muted">Edição de nome e fuso horário: <PendingApiBadge /></p>}
       </section>
       <ClaudeConnectionCard />
-      <section className="card p-5 lg:col-span-2">
+      {!PORTFOLIO &&       <section className="card p-5 lg:col-span-2">
         <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Globe size={15} /> Calendário pessoal</h2>
         <p className="mb-3 text-[12px] text-muted">Dias úteis, fins de semana e feriados são configurados individualmente.</p>
         <PendingApiNotice feature="Preferências de calendário" />
-      </section>
+      </section>}
       <ChangePasswordCard />
     </div>
   </>;

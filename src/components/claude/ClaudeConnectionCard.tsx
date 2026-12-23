@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bot, Check, Copy, Unplug } from "lucide-react";
+import { hrefTo } from "../../app/router";
 import { useAuth } from "../../app/session";
 import { api } from "../../lib/api/client";
 import type { ClaudeConnection, ClaudeScope } from "../../lib/api/contracts";
@@ -19,11 +20,16 @@ export function ClaudeConnectionCard() {
   const [saving, setSaving] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<ClaudeConnection | null>(null);
   const [busyRevoke, setBusyRevoke] = useState(false);
-  const connectorUrl = `${window.location.origin}/mcp`;
+  const connectorUrl = source.mode === "api" ? `${window.location.origin}/mcp` : "https://seu-dominio.exemplo/mcp";
   const allowed: ClaudeScope[] = user.role === "Viewer" ? ["read"] : ["read", "write", "delete"];
 
+  const demo = source.mode !== "api";
   const load = useCallback(() => {
-    if (source.mode !== "api") return;
+    // Demonstração: uma conexão de exemplo, alterada só na memória.
+    if (source.mode !== "api") {
+      setConnections([{ id: "demo-conn", clientName: "Claude", scopes: ["read", "write"], confirmDestructive: true, createdAt: new Date(Date.now() - 3 * 864e5).toISOString(), lastUsedAt: new Date(Date.now() - 2 * 36e5).toISOString() }]);
+      return;
+    }
     api.listClaudeConnections().then(d => { setConnections(d.connections); setError(null); })
       .catch(err => setError(err instanceof Error ? err.message : "Não foi possível carregar as conexões."));
   }, [source.mode]);
@@ -37,6 +43,7 @@ export function ClaudeConnectionCard() {
   async function save(connection: ClaudeConnection, value: ClaudeScopeValue) {
     const previous = connections;
     setConnections(list => list?.map(c => c.id === connection.id ? { ...c, ...value } : c) ?? null);
+    if (demo) { notify("success", "Permissões atualizadas (demonstração: nada é salvo)."); return; }
     setSaving(connection.id);
     try { await api.updateClaudeConnection(connection.id, value); notify("success", "Permissões do Claude atualizadas."); }
     catch (err) { setConnections(previous); notify("error", err instanceof Error ? err.message : "Não foi possível salvar."); }
@@ -47,7 +54,7 @@ export function ClaudeConnectionCard() {
     if (!revoking) return;
     setBusyRevoke(true);
     try {
-      await api.revokeClaudeConnection(revoking.id);
+      if (!demo) await api.revokeClaudeConnection(revoking.id);
       setConnections(list => list?.filter(c => c.id !== revoking.id) ?? null);
       notify("success", "Claude desconectado. O acesso foi encerrado na hora.");
       setRevoking(null);
@@ -64,15 +71,16 @@ export function ClaudeConnectionCard() {
       </div>
     </div>
 
-    {source.mode !== "api" ? <p className="mt-4 rounded-xl bg-canvas px-4 py-3 text-[12px] text-muted">Disponível só no app conectado ao servidor (não na prévia demonstrativa).</p> : <>
+    {<>
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="self-start rounded-xl bg-canvas px-4 py-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-muted">Como conectar</p>
           <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12px] leading-5 text-ink">
             <li>No Claude, abra <strong>Configurações → Conectores</strong> e escolha <strong>Adicionar conector personalizado</strong>.</li>
-            <li>Dê um nome (por exemplo, “Valor Internacional”) e cole o endereço abaixo.</li>
+            <li>Dê um nome (por exemplo, “{demo ? "Meu gerenciador" : "Valor Internacional"}”) e cole o endereço abaixo.</li>
             <li>Clique em <strong>Conectar</strong>: esta tela pede o seu login e as permissões.</li>
           </ol>
+          {demo && <a href={hrefTo("/conectar-claude", { client: "demo" })} className="mt-2 inline-block text-[12px] font-medium text-navy-800 underline underline-offset-2">Ver a tela de autorização (exemplo)</a>}
           <div className="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-white py-1 pl-3 pr-1">
             <code className="min-w-0 flex-1 truncate text-[12px] text-navy-950" title={connectorUrl}>{connectorUrl}</code>
             <button type="button" className="btn-secondary !px-2.5 !py-1.5 text-[12px]" onClick={() => void copy()} aria-label="Copiar endereço do conector">

@@ -1,8 +1,9 @@
 node_modules
 dist
+dist-portfolio
 .wrangler
 .dev.vars
 .env
 .env.*
 !.env.example
-.DS_Store
+.DS_Store!.env.portfolio

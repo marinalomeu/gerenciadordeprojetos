@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api, ApiError } from "../lib/api/client";
 import type { SessionUser } from "../lib/api/contracts";
 import { DEMO_USER, createDemoSource } from "./demo";
+import { PORTFOLIO, safeSession } from "./portfolio";
 import { apiSource, type WorkspaceSource } from "./sources";
 
 type SessionState =
@@ -39,10 +40,10 @@ const DEMO_FLAG = "valor.demo-session";
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>(() =>
-    sessionStorage.getItem(DEMO_FLAG) ? { status: "authenticated", user: DEMO_USER, source: createDemoSource() } : { status: "loading" });
+    PORTFOLIO || safeSession.get(DEMO_FLAG) ? { status: "authenticated", user: DEMO_USER, source: createDemoSource() } : { status: "loading" });
 
   useEffect(() => {
-    if (sessionStorage.getItem(DEMO_FLAG)) return;
+    if (PORTFOLIO || safeSession.get(DEMO_FLAG)) return;
     let cancelled = false;
     api.me()
       .then(response => {
@@ -68,14 +69,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (current.status === "authenticated" && current.source.mode === "api") {
       await api.logout().catch(() => undefined);
     }
-    sessionStorage.removeItem(DEMO_FLAG);
+    safeSession.remove(DEMO_FLAG);
     window.location.hash = "#/dashboard";
+    // Portfólio: "Sair" recomeça a demonstração do zero.
+    if (PORTFOLIO) { setState({ status: "authenticated", user: DEMO_USER, source: createDemoSource() }); return; }
     setState({ status: "anonymous", apiAvailable: current.status === "authenticated" ? current.source.mode === "api" : true });
   }, [state]);
 
   const enterDemo = useCallback(() => {
     // Só o modo é lembrado nesta aba; os dados demonstrativos são recriados a cada carregamento.
-    sessionStorage.setItem(DEMO_FLAG, "1");
+    safeSession.set(DEMO_FLAG, "1");
     setState({ status: "authenticated", user: DEMO_USER, source: createDemoSource() });
   }, []);
 

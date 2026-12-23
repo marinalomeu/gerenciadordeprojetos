@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowLeftRight, Bot, LockKeyhole } from "lucide-react";
-import { hrefTo, useRoute } from "../app/router";
+import { hrefTo, navigate, useRoute } from "../app/router";
+import { useToast } from "../components/ui/Toast";
+import { PORTFOLIO } from "../app/portfolio";
 import { useAuth } from "../app/session";
 import { BrandLogo } from "../components/ui/BrandLogo";
 import { Avatar, Spinner } from "../components/ui/atoms";
@@ -15,6 +17,7 @@ import type { ClaudeAuthorizationRequest } from "../lib/api/contracts";
 export function ClaudeConnectPage() {
   const { params } = useRoute();
   const { user, source } = useAuth();
+  const { notify } = useToast();
   const query = params.toString();
   const [request, setRequest] = useState<ClaudeAuthorizationRequest | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,8 +26,14 @@ export function ClaudeConnectPage() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    document.title = "Conectar o Claude | Valor Internacional";
-    if (source.mode !== "api") { setError("A conexão com o Claude só funciona no app conectado ao servidor, não na prévia demonstrativa."); return; }
+    document.title = PORTFOLIO ? "Conectar o Claude (demo)" : "Conectar o Claude | Valor Internacional";
+    if (source.mode !== "api") {
+      // Demonstração: um pedido de exemplo, para mostrar a tela.
+      const allowed = (user.role === "Viewer" ? ["read"] : ["read", "write", "delete"]) as ClaudeAuthorizationRequest["allowedScopes"];
+      setRequest({ clientName: "Claude", redirectHost: "claude.ai", requestedScopes: ["read", "write", "delete"], allowedScopes: allowed, existing: null });
+      setValue({ scopes: ["read", "write"], confirmDestructive: true });
+      return;
+    }
     let alive = true;
     api.getClaudeAuthorization(query).then(data => {
       if (!alive) return;
@@ -33,10 +42,15 @@ export function ClaudeConnectPage() {
       setValue(data.existing ?? { scopes: data.allowedScopes.includes("write") ? ["read", "write"] : ["read"], confirmDestructive: true });
     }).catch(err => alive && setError(err instanceof Error ? err.message : "Pedido de conexão inválido."));
     return () => { alive = false; };
-  }, [query, source.mode]);
+  }, [query, source.mode, user.role]);
 
   async function decide(decision: "approve" | "deny") {
     setBusy(decision); setError(null);
+    if (source.mode !== "api") {
+      notify("success", decision === "approve" ? "Na demonstração a conexão não é criada; no app real você volta ao Claude já conectado." : "Conexão recusada (demonstração).");
+      navigate("/settings");
+      return;
+    }
     try {
       const { redirectUrl } = await api.decideClaudeAuthorization({ query, decision, scopes: value.scopes, confirmDestructive: value.confirmDestructive });
       setDone(true);
@@ -53,7 +67,7 @@ export function ClaudeConnectPage() {
       <div className="card overflow-hidden">
         <div className="border-b border-slate-100 px-6 pb-5 pt-6 text-center">
           <div className="mx-auto flex w-fit items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-navy-950 text-[13px] font-bold tracking-wide text-white">VI</span>
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-navy-950 text-[13px] font-bold tracking-wide text-white">{PORTFOLIO ? "G" : "VI"}</span>
             <ArrowLeftRight size={16} className="text-muted" />
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl" style={{ color: CLAUDE_ACCENT, background: `${CLAUDE_ACCENT}1c`, boxShadow: `inset 0 0 0 1px ${CLAUDE_ACCENT}33` }}><Bot size={20} /></span>
           </div>
