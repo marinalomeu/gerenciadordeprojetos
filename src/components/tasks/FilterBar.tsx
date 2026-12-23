@@ -4,6 +4,7 @@ import { useWorkspace } from "../../app/workspace";
 import { activeFilterCount, EMPTY_FILTERS, type SortKey, type TaskFilters } from "../../utils/tasks";
 import { DEADLINE_META, DEADLINE_ORDER, PRIORITY_ORDER, STATUS_ORDER, projectColor } from "../../utils/tokens";
 import { Avatar, PendingApiBadge, PriorityFlag, StatusDot } from "../ui/atoms";
+import { PORTFOLIO } from "../../app/portfolio";
 import { MenuItem, MenuLabel, Popover } from "../ui/Popover";
 
 interface Option { value: string; label: string; icon?: ReactNode }
@@ -106,7 +107,7 @@ export function FilterBar({ filters, onChange, hide = [], resultCount }: { filte
         options={DEADLINE_ORDER.map(d => ({ value: d, label: d, icon: <span className="h-2 w-2 rounded-full" style={{ background: DEADLINE_META[d].color }} /> }))} />
       <DateRange label="Start date" from={filters.startFrom} to={filters.startTo} onChange={(a, b) => onChange({ ...filters, startFrom: a, startTo: b })} />
       <DateRange label="Due date" from={filters.dueFrom} to={filters.dueTo} onChange={(a, b) => onChange({ ...filters, dueFrom: a, dueTo: b })} />
-      <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">Criador <PendingApiBadge /></span>
+      {!PORTFOLIO && <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">Criador <PendingApiBadge /></span>}
     </div>}
   </div>;
 }

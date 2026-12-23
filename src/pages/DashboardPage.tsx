@@ -204,7 +204,7 @@ function useWidgetLayout() {
     } catch { /* ignora */ }
     return DEFAULT_WIDGETS;
   });
-  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(layout)); }, [layout]);
+  useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(layout)); } catch { /* sem armazenamento */ } }, [layout]);
   return [layout, setLayout] as const;
 }
 

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useRoute } from "./app/router";
+import { PORTFOLIO } from "./app/portfolio";
 import { SessionProvider, useSession } from "./app/session";
 import { PlanningProvider } from "./app/planning";
 import { WorkspaceProvider } from "./app/workspace";
@@ -37,7 +38,7 @@ const TITLES: Record<string, string> = {
 function Routes() {
   const { segments } = useRoute();
   const [first, second] = segments;
-  useEffect(() => { document.title = `${TITLES[first ?? "dashboard"] ?? "Workspace"} | Valor Internacional`; }, [first]);
+  useEffect(() => { document.title = `${TITLES[first ?? "dashboard"] ?? "Workspace"} | ${PORTFOLIO ? "Gerenciador de projetos (demo)" : "Valor Internacional"}`; }, [first]);
   switch (first ?? "dashboard") {
     case "dashboard": return <DashboardPage />;
     case "tasks": return <AllTasksPage />;
