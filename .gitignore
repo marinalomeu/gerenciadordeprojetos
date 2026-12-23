@@ -6,4 +6,5 @@ dist-portfolio
 .env
 .env.*
 !.env.example
-.DS_Store!.env.portfolio
+.DS_Store
+!.env.portfolio
