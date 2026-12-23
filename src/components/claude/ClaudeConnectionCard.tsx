@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bot, Check, Copy, Unplug } from "lucide-react";
+import { PORTFOLIO } from "../../app/portfolio";
 import { hrefTo } from "../../app/router";
 import { useAuth } from "../../app/session";
 import { api } from "../../lib/api/client";
@@ -77,7 +78,7 @@ export function ClaudeConnectionCard() {
           <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-muted">Como conectar</p>
           <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12px] leading-5 text-ink">
             <li>No Claude, abra <strong>Configurações → Conectores</strong> e escolha <strong>Adicionar conector personalizado</strong>.</li>
-            <li>Dê um nome (por exemplo, “{demo ? "Meu gerenciador" : "Valor Internacional"}”) e cole o endereço abaixo.</li>
+            <li>Dê um nome (por exemplo, “{PORTFOLIO ? "Meu gerenciador" : "Valor Internacional"}”) e cole o endereço abaixo.</li>
             <li>Clique em <strong>Conectar</strong>: esta tela pede o seu login e as permissões.</li>
           </ol>
           {demo && <a href={hrefTo("/conectar-claude", { client: "demo" })} className="mt-2 inline-block text-[12px] font-medium text-navy-800 underline underline-offset-2">Ver a tela de autorização (exemplo)</a>}

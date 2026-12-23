@@ -19,7 +19,8 @@ const DashboardPage = lazy(() => import("./pages/DashboardPage").then(m => ({ de
 const GoalsPage = lazy(() => import("./pages/GoalsPage").then(m => ({ default: m.GoalsPage })));
 const SprintsPage = lazy(() => import("./pages/SprintsPage").then(m => ({ default: m.SprintsPage })));
 const ClaudeConnectPage = lazy(() => import("./pages/ClaudeConnectPage").then(m => ({ default: m.ClaudeConnectPage })));
-const SetupPage = lazy(() => import("./pages/SetupPage").then(m => ({ default: m.SetupPage })));
+// Portfólio: a instalação inicial nem entra no build.
+const SetupPage = PORTFOLIO ? null : lazy(() => import("./pages/SetupPage").then(m => ({ default: m.SetupPage })));
 const NotFoundPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.NotFoundPage })));
 const SettingsPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.SettingsPage })));
 const TeamPage = lazy(() => import("./pages/OtherPages").then(m => ({ default: m.TeamPage })));
@@ -66,7 +67,7 @@ function Workspace() {
 function Root() {
   const { state } = useSession();
   const { segments } = useRoute();
-  if (segments[0] === "setup" && state.status !== "authenticated") return <Suspense fallback={<PageFallback />}><SetupPage /></Suspense>;
+  if (SetupPage && segments[0] === "setup" && state.status !== "authenticated") return <Suspense fallback={<PageFallback />}><SetupPage /></Suspense>;
   if (state.status === "loading") {
     return <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-navy-950">
       <BrandLogo className="h-10" /><span className="text-slate-300 [&_*]:text-slate-300"><Spinner label="Carregando workspace…" /></span>

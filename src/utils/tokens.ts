@@ -1,3 +1,4 @@
+import { PORTFOLIO } from "../app/portfolio";
 import type { TaskPriority, TaskStatus } from "../lib/api/contracts";
 
 /** Ordem oficial dos status (D-007). Rótulos permanecem em inglês. */
@@ -43,7 +44,7 @@ const AVATAR_COLORS = ["#2d4a5e", "#5b7f8c", "#7a6a9a", "#3f7a68", "#9a6b4f", "#
  * Cor fixa de cada pessoa da equipe (D-159), pelo primeiro nome, sem acento e sem diferenciar maiúsculas.
  * Quem não está na lista recebe uma cor da paleta calculada pelo id.
  */
-export const PERSON_COLORS: Record<string, string> = {
+export const PERSON_COLORS: Record<string, string> = PORTFOLIO ? {} : {
   marina: "#d6487f", // rosa
   vyctor: "#2f9e7a", // verde
   daniel: "#3a6fd1"  // azul
